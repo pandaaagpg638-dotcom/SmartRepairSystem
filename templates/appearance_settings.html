@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        Appearance | Smart Repair System
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+</head>
+
+
+<body class="devices-page {% if current_theme == 'dark' %}dark-mode{% elif current_theme == 'light' %}light-mode{% endif %}">
+
+
+<div class="devices-wrapper">
+
+
+    <!-- =====================================================
+         HEADER
+         ===================================================== -->
+
+    <div class="devices-header">
+
+        <div>
+
+            <span class="page-badge">
+                APPEARANCE SETTINGS
+            </span>
+
+            <h1>
+                Appearance
+            </h1>
+
+            <p>
+                Customize how Smart Repair System looks on your device.
+            </p>
+
+        </div>
+
+
+        <div class="device-header-icon">
+            🎨
+        </div>
+
+    </div>
+
+
+
+    <!-- =====================================================
+         APPEARANCE SECTION
+         ===================================================== -->
+
+    <div class="devices-section">
+
+
+        <div class="section-heading">
+
+            <div>
+
+                <h2>
+                    Choose Your Appearance
+                </h2>
+
+                <p>
+                    Select the theme you prefer for your Smart Repair System.
+                </p>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- =================================================
+             APPEARANCE FORM
+             ================================================= -->
+
+        <form
+            method="POST"
+            action="{{ url_for('appearance_settings') }}"
+        >
+
+
+            <!-- =================================================
+                 LIGHT MODE
+                 ================================================= -->
+
+            <label
+                class="settings-option-card appearance-choice"
+            >
+
+                <div class="settings-option-icon">
+                    ☀️
+                </div>
+
+
+                <div class="settings-option-content">
+
+                    <h3>
+                        Light Mode
+                    </h3>
+
+                    <p>
+                        Use a bright and clean appearance.
+                    </p>
+
+                </div>
+
+
+                <div class="appearance-radio">
+
+                    <input
+                        type="radio"
+                        name="theme"
+                        value="light"
+
+                        {% if current_theme == "light" %}
+                            checked
+                        {% endif %}
+                    >
+
+                </div>
+
+            </label>
+
+
+
+            <!-- =================================================
+                 DARK MODE
+                 ================================================= -->
+
+            <label
+                class="settings-option-card appearance-choice"
+            >
+
+                <div class="settings-option-icon">
+                    🌙
+                </div>
+
+
+                <div class="settings-option-content">
+
+                    <h3>
+                        Dark Mode
+                    </h3>
+
+                    <p>
+                        Use a darker appearance that is comfortable in low light.
+                    </p>
+
+                </div>
+
+
+                <div class="appearance-radio">
+
+                    <input
+                        type="radio"
+                        name="theme"
+                        value="dark"
+
+                        {% if current_theme == "dark" %}
+                            checked
+                        {% endif %}
+                    >
+
+                </div>
+
+            </label>
+
+
+
+            <!-- =================================================
+                 SYSTEM DEFAULT
+                 ================================================= -->
+
+            <label
+                class="settings-option-card appearance-choice"
+            >
+
+                <div class="settings-option-icon">
+                    💻
+                </div>
+
+
+                <div class="settings-option-content">
+
+                    <h3>
+                        System Default
+                    </h3>
+
+                    <p>
+                        Automatically follow your device's appearance setting.
+                    </p>
+
+                </div>
+
+
+                <div class="appearance-radio">
+
+                    <input
+                        type="radio"
+                        name="theme"
+                        value="system"
+
+                        {% if current_theme == "system" %}
+                            checked
+                        {% endif %}
+                    >
+
+                </div>
+
+            </label>
+
+
+
+            <!-- =================================================
+                 INFORMATION BOX
+                 ================================================= -->
+
+            <div class="professional-info-box">
+
+                <div class="info-icon">
+                    🎨
+                </div>
+
+
+                <div>
+
+                    <h3>
+                        Appearance Preference
+                    </h3>
+
+                    <p>
+                        Your selected appearance preference will be saved
+                        securely to your customer account.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- =================================================
+                 ACTION BUTTONS
+                 ================================================= -->
+
+            <div class="form-actions">
+
+                <button
+                    type="submit"
+                    class="primary-button"
+                >
+                    ✓ Save Appearance
+                </button>
+
+
+                <a
+                    href="{{ url_for('customer_settings') }}"
+                    class="secondary-button"
+                >
+                    Cancel
+                </a>
+
+            </div>
+
+
+        </form>
+
+
+    </div>
+
+
+
+    <!-- =====================================================
+         FOOTER
+         ===================================================== -->
+
+    <div class="devices-footer">
+
+        <a
+            href="{{ url_for('customer_settings') }}"
+            class="back-dashboard-button"
+        >
+
+            ← Back to Settings
+
+        </a>
+
+    </div>
+
+
+</div>
+
+
+</body>
+
+</html>

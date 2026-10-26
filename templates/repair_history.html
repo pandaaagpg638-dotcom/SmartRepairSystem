@@ -1,0 +1,689 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        Repair History | Smart Repair System
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+</head>
+
+
+<body class="devices-page">
+
+
+<div class="devices-wrapper">
+
+
+    <!-- =====================================================
+         HEADER
+         ===================================================== -->
+
+    <div class="devices-header">
+
+        <div>
+
+            <span class="page-badge">
+                REPAIR MANAGEMENT
+            </span>
+
+            <h1>
+                Repair History
+            </h1>
+
+            <p>
+                View and track all your previous repair requests in one place.
+            </p>
+
+        </div>
+
+
+        <div class="device-header-icon">
+            📜
+        </div>
+
+    </div>
+
+
+
+    <!-- =====================================================
+         SUMMARY CARDS
+         ===================================================== -->
+
+    <div class="device-summary">
+
+
+        <!-- =================================================
+             TOTAL REPAIRS
+             ================================================= -->
+
+        <a
+            href="{{ url_for('repair_history') }}"
+            class="summary-card summary-card-link"
+            aria-label="View all repair history"
+        >
+
+            <div class="summary-icon">
+                📋
+            </div>
+
+            <div class="summary-card-content">
+
+                <span>
+                    Total Repairs
+                </span>
+
+                <strong>
+                    {{ total_repairs }}
+                </strong>
+
+            </div>
+
+            <span class="summary-arrow">
+                →
+            </span>
+
+        </a>
+
+
+
+        <!-- =================================================
+             COMPLETED REPAIRS
+             ================================================= -->
+
+        <a
+            href="{{ url_for('repair_history', status='Completed') }}"
+            class="summary-card summary-card-link"
+            aria-label="View completed repairs"
+        >
+
+            <div class="summary-icon">
+                ✅
+            </div>
+
+            <div class="summary-card-content">
+
+                <span>
+                    Completed
+                </span>
+
+                <strong>
+                    {{ completed_repairs }}
+                </strong>
+
+            </div>
+
+            <span class="summary-arrow">
+                →
+            </span>
+
+        </a>
+
+
+
+        <!-- =================================================
+             ACTIVE REPAIRS
+             ================================================= -->
+
+        <a
+            href="{{ url_for('repair_history', status='active') }}"
+            class="summary-card summary-card-link"
+            aria-label="View active repairs"
+        >
+
+            <div class="summary-icon">
+                🔧
+            </div>
+
+            <div class="summary-card-content">
+
+                <span>
+                    Active Repairs
+                </span>
+
+                <strong>
+                    {{ active_repairs }}
+                </strong>
+
+            </div>
+
+            <span class="summary-arrow">
+                →
+            </span>
+
+        </a>
+
+
+
+        <!-- =================================================
+             CANCELLED REPAIRS
+             ================================================= -->
+
+        <a
+            href="{{ url_for('repair_history', status='Cancelled') }}"
+            class="summary-card summary-card-link"
+            aria-label="View cancelled repairs"
+        >
+
+            <div class="summary-icon">
+                ❌
+            </div>
+
+            <div class="summary-card-content">
+
+                <span>
+                    Cancelled
+                </span>
+
+                <strong>
+                    {{ cancelled_repairs }}
+                </strong>
+
+            </div>
+
+            <span class="summary-arrow">
+                →
+            </span>
+
+        </a>
+
+
+    </div>
+
+
+
+    <!-- =====================================================
+         REPAIR HISTORY SECTION
+         ===================================================== -->
+
+    <div class="devices-section">
+
+
+        <div class="section-heading">
+
+            <div>
+
+                <h2>
+                    Your Repair History
+                </h2>
+
+                <p>
+                    All repair requests submitted from your customer account.
+                </p>
+
+            </div>
+
+
+            <span class="device-count">
+
+                {{ repair_history|length }}
+
+                Repair{% if repair_history|length != 1 %}s{% endif %}
+
+            </span>
+
+        </div>
+
+
+
+        <!-- =================================================
+             REPAIR HISTORY EXISTS
+             ================================================= -->
+
+        {% if repair_history %}
+
+
+            <div class="devices-grid">
+
+
+                {% for repair in repair_history %}
+
+
+                    <div class="professional-device-card">
+
+
+                        <!-- =================================
+                             CARD TOP
+                             ================================= -->
+
+                        <div class="device-card-top">
+
+
+                            <div class="device-type-icon">
+
+                                {% if repair.device_type|lower == "mobile" %}
+
+                                    📱
+
+                                {% elif repair.device_type|lower == "laptop" %}
+
+                                    💻
+
+                                {% elif repair.device_type|lower == "tablet" %}
+
+                                    📲
+
+                                {% elif repair.device_type|lower == "tv" %}
+
+                                    📺
+
+                                {% elif repair.device_type|lower == "computer" %}
+
+                                    🖥️
+
+                                {% else %}
+
+                                    ⚙️
+
+                                {% endif %}
+
+                            </div>
+
+
+                            <span class="device-status">
+
+                                ● {{ repair.status }}
+
+                            </span>
+
+
+                        </div>
+
+
+
+                        <!-- =================================
+                             SERVICE NAME
+                             ================================= -->
+
+                        <h3>
+
+                            {{ repair.service_name }}
+
+                        </h3>
+
+
+
+                        <!-- =================================
+                             DEVICE NAME
+                             ================================= -->
+
+                        <p class="device-type">
+
+                            {% if repair.brand %}
+
+                                {{ repair.brand }}
+
+                            {% endif %}
+
+                            {% if repair.model %}
+
+                                {{ repair.model }}
+
+                            {% endif %}
+
+                            {% if not repair.brand and not repair.model %}
+
+                                Electronic Device
+
+                            {% endif %}
+
+                        </p>
+
+
+
+                        <!-- =================================
+                             DETAILS
+                             ================================= -->
+
+                        <div class="device-details">
+
+
+                            <div class="device-detail-row">
+
+                                <span>
+                                    📱 Device
+                                </span>
+
+                                <strong>
+
+                                    {{ repair.device_type or "Device" }}
+
+                                </strong>
+
+                            </div>
+
+
+
+                            {% if repair.brand %}
+
+                            <div class="device-detail-row">
+
+                                <span>
+                                    🏷️ Brand
+                                </span>
+
+                                <strong>
+
+                                    {{ repair.brand }}
+
+                                </strong>
+
+                            </div>
+
+                            {% endif %}
+
+
+
+                            {% if repair.model %}
+
+                            <div class="device-detail-row">
+
+                                <span>
+                                    💻 Model
+                                </span>
+
+                                <strong>
+
+                                    {{ repair.model }}
+
+                                </strong>
+
+                            </div>
+
+                            {% endif %}
+
+
+
+                            {% if repair.serial_number %}
+
+                            <div class="device-detail-row">
+
+                                <span>
+                                    🔢 Serial Number
+                                </span>
+
+                                <strong>
+
+                                    {{ repair.serial_number }}
+
+                                </strong>
+
+                            </div>
+
+                            {% endif %}
+
+
+
+                            <div class="device-detail-row">
+
+                                <span>
+                                    📅 Requested
+                                </span>
+
+                                <strong>
+
+                                    {{ repair.requested_at }}
+
+                                </strong>
+
+                            </div>
+
+
+
+                            <div class="device-detail-row">
+
+                                <span>
+                                    🔧 Status
+                                </span>
+
+                                <strong>
+
+                                    {{ repair.status }}
+
+                                </strong>
+
+                            </div>
+
+
+                        </div>
+
+
+
+                        <!-- =================================
+                             PROBLEM DESCRIPTION
+                             ================================= -->
+
+                        {% if repair.problem_description %}
+
+                        <div class="device-problem">
+
+                            <span>
+                                Problem Description
+                            </span>
+
+                            <p>
+
+                                {{ repair.problem_description }}
+
+                            </p>
+
+                        </div>
+
+                        {% endif %}
+
+
+
+                        <!-- =================================
+                             STATUS MESSAGE
+                             ================================= -->
+
+                        {% if repair.status == "Completed" %}
+
+                            <div class="review-completed-badge">
+
+                                ✓ Repair Completed Successfully
+
+                            </div>
+
+
+                        {% elif repair.status == "Cancelled" %}
+
+                            <div class="review-completed-badge">
+
+                                ✕ Repair Request Cancelled
+
+                            </div>
+
+
+                        {% elif repair.status == "In Progress" %}
+
+                            <div class="review-completed-badge">
+
+                                🔧 Repair Currently In Progress
+
+                            </div>
+
+
+                        {% elif repair.status == "Accepted" %}
+
+                            <div class="review-completed-badge">
+
+                                ✓ Repair Accepted by Technician
+
+                            </div>
+
+
+                        {% else %}
+
+                            <div class="review-completed-badge">
+
+                                ⏳ Waiting for Technician
+
+                            </div>
+
+                        {% endif %}
+
+
+                    </div>
+
+
+                {% endfor %}
+
+
+            </div>
+
+
+{% else %}
+
+    <div class="professional-empty-state">
+
+        <!-- EMPTY STATE ICON -->
+
+        <div class="empty-device-icon">
+
+            {% if selected_status == "completed" %}
+
+                ✅
+
+            {% elif selected_status == "active" %}
+
+                🔧
+
+            {% elif selected_status == "cancelled" %}
+
+                ❌
+
+            {% else %}
+
+                📜
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- EMPTY STATE TITLE -->
+
+        <h2>
+
+            {% if selected_status == "completed" %}
+
+                No Completed Repairs
+
+            {% elif selected_status == "active" %}
+
+                No Active Repairs
+
+            {% elif selected_status == "cancelled" %}
+
+                No Cancelled Repairs
+
+            {% else %}
+
+                No Repair History Yet
+
+            {% endif %}
+
+        </h2>
+
+
+        <!-- EMPTY STATE DESCRIPTION -->
+
+        <p>
+
+            {% if selected_status == "completed" %}
+
+                You don't have any completed repairs yet.
+
+            {% elif selected_status == "active" %}
+
+                You currently have no accepted or in-progress repairs.
+
+            {% elif selected_status == "cancelled" %}
+
+                You don't have any cancelled repair requests.
+
+            {% else %}
+
+                You haven't submitted any repair requests yet.
+                Start by finding a suitable repair service.
+
+            {% endif %}
+
+        </p>
+
+
+        <!-- ACTION BUTTON -->
+
+        {% if selected_status == "all" or not selected_status %}
+
+            <!-- NO REPAIR HISTORY AT ALL -->
+
+            <a
+                href="{{ url_for('repair_services') }}"
+                class="add-device-button"
+            >
+                Find Repair Service →
+            </a>
+
+        {% else %}
+
+            <!-- FILTERED PAGE IS EMPTY -->
+
+            <a
+                href="{{ url_for('repair_history') }}"
+                class="add-device-button"
+            >
+                ← Back to Repair History
+            </a>
+
+        {% endif %}
+
+
+    </div>
+    
+{% endif %}
+
+
+
+
+    <!-- =====================================================
+         FOOTER
+         ===================================================== -->
+
+    <div class="devices-footer">
+
+
+        <a
+            href="{{ url_for('customer_dashboard') }}"
+            class="back-dashboard-button"
+        >
+
+            ← Back to Dashboard
+
+        </a>
+
+
+    </div>
+
+
+</div>
+
+
+</body>
+
+</html>

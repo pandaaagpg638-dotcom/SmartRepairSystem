@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Payment Receipts | Smart Repair</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+    <!-- =========================================================
+     TECHNICIAN THEME SYSTEM
+     LIGHT / DARK / SYSTEM
+     ========================================================= -->
+
+<script>
+(function () {
+
+    const THEME_KEY = "technicianTheme";
+
+    function getSavedTheme() {
+
+        const theme = localStorage.getItem(THEME_KEY);
+
+        if (
+            theme === "light" ||
+            theme === "dark" ||
+            theme === "system"
+        ) {
+            return theme;
+        }
+
+        return "system";
+    }
+
+
+    function getActualTheme(savedTheme) {
+
+        if (savedTheme === "dark") {
+            return "dark";
+        }
+
+        if (savedTheme === "light") {
+            return "light";
+        }
+
+        return window.matchMedia(
+            "(prefers-color-scheme: dark)"
+        ).matches
+            ? "dark"
+            : "light";
+    }
+
+
+    function applyTechnicianTheme() {
+
+        const savedTheme = getSavedTheme();
+
+        const actualTheme =
+            getActualTheme(savedTheme);
+
+
+        document.documentElement.setAttribute(
+            "data-technician-theme",
+            actualTheme
+        );
+
+
+        document.documentElement.setAttribute(
+            "data-technician-saved-theme",
+            savedTheme
+        );
+
+
+        if (document.body) {
+
+            document.body.classList.remove(
+                "technician-dark-mode",
+                "technician-light-mode"
+            );
+
+            document.body.classList.add(
+                actualTheme === "dark"
+                    ? "technician-dark-mode"
+                    : "technician-light-mode"
+            );
+
+            document.body.setAttribute(
+                "data-technician-theme",
+                actualTheme
+            );
+        }
+
+
+        document.documentElement.style.colorScheme =
+            actualTheme;
+    }
+
+
+    /* Apply immediately */
+    applyTechnicianTheme();
+
+
+    /* Apply after body loads */
+    document.addEventListener(
+        "DOMContentLoaded",
+        function () {
+            applyTechnicianTheme();
+        }
+    );
+
+
+    /* If theme is changed from another technician page/tab */
+    window.addEventListener(
+        "storage",
+        function (event) {
+
+            if (event.key === THEME_KEY) {
+                applyTechnicianTheme();
+            }
+
+        }
+    );
+
+
+    /* System theme support */
+    const systemTheme = window.matchMedia(
+        "(prefers-color-scheme: dark)"
+    );
+
+
+    function systemThemeChanged() {
+
+        if (getSavedTheme() === "system") {
+            applyTechnicianTheme();
+        }
+
+    }
+
+
+    if (systemTheme.addEventListener) {
+
+        systemTheme.addEventListener(
+            "change",
+            systemThemeChanged
+        );
+
+    } else {
+
+        systemTheme.addListener(
+            systemThemeChanged
+        );
+
+    }
+
+})();
+</script>
+
+<style>
+
+/* ============================================================
+   PAYMENT RECEIPTS
+   FINAL TECHNICIAN DARK / LIGHT THEME OVERRIDE
+   ============================================================ */
+
+
+/* ============================================================
+   DARK MODE
+   ============================================================ */
+
+html[data-technician-theme="dark"] body,
+body.technician-dark-mode {
+    background: #0f172a !important;
+    color: #e2e8f0 !important;
+}
+
+
+/* Main page */
+
+html[data-technician-theme="dark"] .technician-layout,
+body.technician-dark-mode .technician-layout {
+    background: #0f172a !important;
+}
+
+
+html[data-technician-theme="dark"] .technician-main,
+body.technician-dark-mode .technician-main {
+    background: #0f172a !important;
+}
+
+
+/* ============================================================
+   PAGE HEADER
+   ============================================================ */
+
+html[data-technician-theme="dark"] .technician-page-header,
+body.technician-dark-mode .technician-page-header {
+    color: #e2e8f0 !important;
+}
+
+
+html[data-technician-theme="dark"] .technician-page-header h1,
+body.technician-dark-mode .technician-page-header h1 {
+    color: #f8fafc !important;
+}
+
+
+html[data-technician-theme="dark"] .technician-page-header p,
+body.technician-dark-mode .technician-page-header p {
+    color: #94a3b8 !important;
+}
+
+
+html[data-technician-theme="dark"] .technician-page-label,
+body.technician-dark-mode .technician-page-label {
+    color: #60a5fa !important;
+}
+
+
+/* ============================================================
+   COMPLETED REPAIR COUNT
+   ============================================================ */
+
+html[data-technician-theme="dark"] .technician-page-count,
+body.technician-dark-mode .technician-page-count {
+    background: #1e293b !important;
+    border: 1px solid #334155 !important;
+    color: #e2e8f0 !important;
+}
+
+
+html[data-technician-theme="dark"] .technician-page-count strong,
+body.technician-dark-mode .technician-page-count strong {
+    color: #f8fafc !important;
+}
+
+
+html[data-technician-theme="dark"] .technician-page-count span,
+body.technician-dark-mode .technician-page-count span {
+    color: #94a3b8 !important;
+}
+
+
+/* ============================================================
+   MAIN PAYMENT CARD
+   ============================================================ */
+
+html[data-technician-theme="dark"] .technician-dashboard-card,
+body.technician-dark-mode .technician-dashboard-card {
+    background: #1e293b !important;
+    border: 1px solid #334155 !important;
+    color: #e2e8f0 !important;
+}
+
+
+/* ============================================================
+   CARD HEADING
+   ============================================================ */
+
+html[data-technician-theme="dark"] .technician-card-heading,
+body.technician-dark-mode .technician-card-heading {
+    background: #1e293b !important;
+    color: #e2e8f0 !important;
+    border-bottom: 1px solid #334155 !important;
+}
+
+
+html[data-technician-theme="dark"] .technician-card-heading h3,
+body.technician-dark-mode .technician-card-heading h3 {
+    color: #f8fafc !important;
+}
+
+
+html[data-technician-theme="dark"] .technician-card-heading span,
+body.technician-dark-mode .technician-card-heading span {
+    color: #60a5fa !important;
+}
+
+
+html[data-technician-theme="dark"] .technician-card-heading p,
+body.technician-dark-mode .technician-card-heading p {
+    color: #94a3b8 !important;
+}
+
+
+html[data-technician-theme="dark"] .technician-heading-icon,
+body.technician-dark-mode .technician-heading-icon {
+    background: #172554 !important;
+    color: #e2e8f0 !important;
+}
+
+
+/* ============================================================
+   REQUEST LIST
+   ============================================================ */
+
+html[data-technician-theme="dark"] .technician-request-list,
+body.technician-dark-mode .technician-request-list {
+    background: transparent !important;
+}
+
+
+/* ============================================================
+   REQUEST CARD
+   THIS FIXES THE WHITE BOXES
+   ============================================================ */
+
+html[data-technician-theme="dark"] .technician-request-card,
+body.technician-dark-mode .technician-request-card {
+    background: #172033 !important;
+    border: 1px solid #334155 !important;
+    color: #e2e8f0 !important;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25) !important;
+}
+
+
+/* ============================================================
+   REQUEST CARD TOP
+   ============================================================ */
+
+html[data-technician-theme="dark"] .technician-request-card-top,
+body.technician-dark-mode .technician-request-card-top {
+    background: #172033 !important;
+    color: #e2e8f0 !important;
+    border-bottom: 1px solid #334155 !important;
+}
+
+
+/* ============================================================
+   DEVICE AREA
+   ============================================================ */
+
+html[data-technician-theme="dark"] .technician-request-device,
+body.technician-dark-mode .technician-request-device {
+    background: transparent !important;
+    color: #e2e8f0 !important;
+}
+
+
+html[data-technician-theme="dark"] .technician-request-device-icon,
+body.technician-dark-mode .technician-request-device-icon {
+    background: #1e293b !important;
+    color: #ffffff !important;
+    border: 1px solid #334155 !important;
+}
+
+
+html[data-technician-theme="dark"] .technician-request-device span,
+body.technician-dark-mode .technician-request-device span {
+    color: #60a5fa !important;
+}
+
+
+html[data-technician-theme="dark"] .technician-request-device h4,
+body.technician-dark-mode .technician-request-device h4 {
+    color: #f8fafc !important;
+}
+
+
+/* ============================================================
+   COMPLETED STATUS
+   ============================================================ */
+
+html[data-technician-theme="dark"] .technician-request-status,
+body.technician-dark-mode .technician-request-status {
+    background: #065f46 !important;
+    color: #d1fae5 !important;
+    border: 1px solid #047857 !important;
+}
+
+
+/* ============================================================
+   REQUEST BODY
+   THIS FIXES THE LARGE WHITE INFORMATION AREA
+   ============================================================ */
+
+html[data-technician-theme="dark"] .technician-request-card-body,
+body.technician-dark-mode .technician-request-card-body {
+    background: #172033 !important;
+    color: #e2e8f0 !important;
+    border-color: #334155 !important;
+}
+
+
+/* Every information column */
+
+html[data-technician-theme="dark"]
+.technician-request-card-body > div,
+body.technician-dark-mode
+.technician-request-card-body > div {
+    background: transparent !important;
+    color: #e2e8f0 !important;
+    border-color: #334155 !important;
+}
+
+
+/* Labels */
+
+html[data-technician-theme="dark"]
+.technician-request-card-body span,
+body.technician-dark-mode
+.technician-request-card-body span {
+    color: #94a3b8 !important;
+}
+
+
+/* Values */
+
+html[data-technician-theme="dark"]
+.technician-request-card-body strong,
+body.technician-dark-mode
+.technician-request-card-body strong {
+    color: #f1f5f9 !important;
+}
+
+
+/* ============================================================
+   REQUEST FOOTER
+   THIS FIXES THE SECOND WHITE BOX
+   ============================================================ */
+
+html[data-technician-theme="dark"] .technician-request-card-footer,
+body.technician-dark-mode .technician-request-card-footer {
+    background: #172033 !important;
+    color: #e2e8f0 !important;
+    border-top: 1px solid #334155 !important;
+}
+
+
+/* ============================================================
+   PAYMENT RECEIPT SENT
+   ============================================================ */
+
+html[data-technician-theme="dark"]
+.payment-receipt-success-status,
+body.technician-dark-mode
+.payment-receipt-success-status {
+    background: #065f46 !important;
+    color: #d1fae5 !important;
+    border: 1px solid #047857 !important;
+}
+
+
+html[data-technician-theme="dark"]
+.payment-receipt-success-icon,
+body.technician-dark-mode
+.payment-receipt-success-icon {
+    background: #d1fae5 !important;
+    color: #065f46 !important;
+}
+
+
+html[data-technician-theme="dark"]
+.payment-receipt-success-content strong,
+body.technician-dark-mode
+.payment-receipt-success-content strong {
+    color: #d1fae5 !important;
+}
+
+
+html[data-technician-theme="dark"]
+.payment-receipt-success-content span,
+body.technician-dark-mode
+.payment-receipt-success-content span {
+    color: #bbf7d0 !important;
+}
+
+
+/* ============================================================
+   CREATE PAYMENT RECEIPT BUTTON
+   ============================================================ */
+
+html[data-technician-theme="dark"]
+.technician-start-button,
+body.technician-dark-mode
+.technician-start-button {
+    background: #2563eb !important;
+    color: #ffffff !important;
+    border: 1px solid #2563eb !important;
+}
+
+
+html[data-technician-theme="dark"]
+.technician-start-button:hover,
+body.technician-dark-mode
+.technician-start-button:hover {
+    background: #1d4ed8 !important;
+    color: #ffffff !important;
+}
+
+
+/* ============================================================
+   EMPTY STATE
+   ============================================================ */
+
+html[data-technician-theme="dark"] .technician-empty-state,
+body.technician-dark-mode .technician-empty-state {
+    background: #172033 !important;
+    border: 1px solid #334155 !important;
+    color: #e2e8f0 !important;
+}
+
+
+html[data-technician-theme="dark"] .technician-empty-state h3,
+body.technician-dark-mode .technician-empty-state h3 {
+    color: #f8fafc !important;
+}
+
+
+html[data-technician-theme="dark"] .technician-empty-state p,
+body.technician-dark-mode .technician-empty-state p {
+    color: #94a3b8 !important;
+}
+
+
+/* ============================================================
+   BACK TO DASHBOARD
+   ============================================================ */
+
+html[data-technician-theme="dark"] .home-visit-back-wrapper,
+body.technician-dark-mode .home-visit-back-wrapper {
+    background: transparent !important;
+}
+
+
+html[data-technician-theme="dark"] .home-visit-back-btn,
+body.technician-dark-mode .home-visit-back-btn {
+    background: #1e293b !important;
+    color: #f8fafc !important;
+    border: 1px solid #475569 !important;
+}
+
+
+html[data-technician-theme="dark"] .home-visit-back-btn:hover,
+body.technician-dark-mode .home-visit-back-btn:hover {
+    background: #334155 !important;
+    color: #ffffff !important;
+}
+
+
+/* ============================================================
+   DARK MODE - ALL DIRECT WHITE BACKGROUNDS INSIDE PAGE
+   ============================================================ */
+
+html[data-technician-theme="dark"]
+.technician-dashboard-card *,
+body.technician-dark-mode
+.technician-dashboard-card * {
+    border-color: #334155;
+}
+
+
+html[data-technician-theme="dark"]
+.technician-request-card *,
+body.technician-dark-mode
+.technician-request-card * {
+    border-color: #334155;
+}
+
+
+/* ============================================================
+   LIGHT MODE
+   Keep normal professional light appearance
+   ============================================================ */
+
+html[data-technician-theme="light"] .technician-layout,
+body.technician-light-mode .technician-layout {
+    background: #f5f7fb !important;
+}
+
+
+html[data-technician-theme="light"] .technician-main,
+body.technician-light-mode .technician-main {
+    background: #f5f7fb !important;
+}
+
+
+/* ============================================================
+   MOBILE
+   ============================================================ */
+
+@media (max-width: 700px) {
+
+    html[data-technician-theme="dark"] .technician-request-card,
+    body.technician-dark-mode .technician-request-card {
+        background: #172033 !important;
+    }
+
+    html[data-technician-theme="dark"]
+    .technician-request-card-body,
+    body.technician-dark-mode
+    .technician-request-card-body {
+        background: #172033 !important;
+    }
+
+    html[data-technician-theme="dark"]
+    .technician-request-card-footer,
+    body.technician-dark-mode
+    .technician-request-card-footer {
+        background: #172033 !important;
+    }
+
+}
+
+</style>
+
+</head>
+
+
+<body>
+
+<div class="technician-layout">
+
+
+    <!-- =====================================================
+         MAIN CONTENT
+         ===================================================== -->
+
+    <main class="technician-main">
+
+
+        <!-- =================================================
+             PAGE HEADER
+             ================================================= -->
+
+        <div class="technician-page-header">
+
+            <div>
+
+                <span class="technician-page-label">
+                    PAYMENT MANAGEMENT
+                </span>
+
+                <h1>
+                    Payment Receipts
+                </h1>
+
+                <p>
+                    Create payment receipts for your completed repair requests.
+                </p>
+
+            </div>
+
+
+            <div class="technician-page-count">
+
+                <strong>
+                    {{ payment_receipt_requests|length }}
+                </strong>
+
+                <span>
+                    Completed Repairs
+                </span>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- =================================================
+             PAYMENT RECEIPTS CARD
+             ================================================= -->
+
+        <section class="technician-dashboard-card">
+
+
+            <!-- =================================================
+                 CARD HEADING
+                 ================================================= -->
+
+            <div class="technician-card-heading">
+
+                <div>
+
+                    <span>
+                        PAYMENT RECEIPTS
+                    </span>
+
+                    <h3>
+                        Completed Repair Requests
+                    </h3>
+
+                    <p>
+                        Completed repairs are available here for payment receipt confirmation.
+                    </p>
+
+                </div>
+
+
+                <div class="technician-heading-icon">
+                    💳
+                </div>
+
+            </div>
+
+
+
+            <!-- =================================================
+                 COMPLETED REPAIR REQUESTS
+                 ================================================= -->
+
+            {% if payment_receipt_requests %}
+
+
+                <div class="technician-request-list">
+
+
+                    {% for repair in payment_receipt_requests %}
+
+
+                        <article
+                            class="technician-request-card"
+                        >
+
+
+                            <!-- =================================
+                                 REQUEST TOP
+                                 ================================= -->
+
+                            <div
+                                class="technician-request-card-top"
+                            >
+
+
+                                <div
+                                    class="technician-request-device"
+                                >
+
+
+                                    <div
+                                        class="technician-request-device-icon"
+                                    >
+                                        💳
+                                    </div>
+
+
+                                    <div>
+
+                                        <span>
+                                            REPAIR REQUEST #{{ repair.id }}
+                                        </span>
+
+                                        <h4>
+                                            {{ repair.device_type or 'Device' }}
+                                        </h4>
+
+                                    </div>
+
+                                </div>
+
+
+                                <span
+                                    class="technician-request-status"
+                                >
+                                    {{ repair.status }}
+                                </span>
+
+
+                            </div>
+
+
+
+                            <!-- =================================
+                                 REQUEST INFORMATION
+                                 ================================= -->
+
+                            <div
+                                class="technician-request-card-body"
+                            >
+
+
+                                <div>
+
+                                    <span>
+                                        CUSTOMER
+                                    </span>
+
+                                    <strong>
+                                        {{ repair.customer_name }}
+                                    </strong>
+
+                                </div>
+
+
+                                <div>
+
+                                    <span>
+                                        EMAIL
+                                    </span>
+
+                                    <strong>
+                                        {{ repair.customer_email }}
+                                    </strong>
+
+                                </div>
+
+
+                                <div>
+
+                                    <span>
+                                        SERVICE
+                                    </span>
+
+                                    <strong>
+                                        {{ repair.service_name }}
+                                    </strong>
+
+                                </div>
+
+
+                                <div>
+
+                                    <span>
+                                        SERVICE TYPE
+                                    </span>
+
+                                    <strong>
+                                        {{ repair.service_type }}
+                                    </strong>
+
+                                </div>
+
+
+                                <div>
+
+                                    <span>
+                                        DEVICE
+                                    </span>
+
+                                    <strong>
+                                        {{ repair.brand or '—' }}
+                                        {{ repair.model or '' }}
+                                    </strong>
+
+                                </div>
+
+
+                                <div>
+
+                                    <span>
+                                        REQUEST ID
+                                    </span>
+
+                                    <strong>
+                                        #{{ repair.id }}
+                                    </strong>
+
+                                </div>
+
+
+                            </div>
+
+
+
+                            <!-- =================================
+     PAYMENT RECEIPT ACTION
+     ================================= -->
+
+<div class="technician-request-card-footer">
+
+    {% if repair.payment_receipt_id %}
+
+        <!-- RECEIPT ALREADY CREATED -->
+
+        <div
+            class="payment-receipt-success-status"
+        >
+
+            <span class="payment-receipt-success-icon">
+                ✓
+            </span>
+
+            <div class="payment-receipt-success-content">
+
+                <strong>
+                    Payment Receipt Sent
+                </strong>
+
+                <span>
+                    Receipt has already been created for this repair.
+                </span>
+
+            </div>
+
+        </div>
+
+    {% else %}
+
+        <!-- RECEIPT NOT CREATED -->
+
+        <a
+            href="{{ url_for(
+                'technician_create_payment_receipt',
+                request_id=repair.id
+            ) }}"
+            class="technician-start-button"
+        >
+
+            <span>
+                Create Payment Receipt
+            </span>
+
+            <span class="button-arrow">
+                →
+            </span>
+
+        </a>
+
+    {% endif %}
+
+</div>
+
+
+                        </article>
+
+
+                    {% endfor %}
+
+
+                </div>
+
+
+            {% else %}
+
+
+                <!-- =========================================
+                     EMPTY STATE
+                     ========================================= -->
+
+                <div class="technician-empty-state">
+
+                    <div>
+                        💳
+                    </div>
+
+                    <h3>
+                        No Completed Repairs
+                    </h3>
+
+                    <p>
+                        Completed repair requests will appear here automatically.
+                    </p>
+
+                </div>
+
+
+            {% endif %}
+
+
+
+            <!-- =================================================
+                 BACK TO DASHBOARD
+                 ================================================= -->
+
+            <div class="home-visit-back-wrapper">
+
+                <a
+                    href="{{ url_for('technician_dashboard') }}"
+                    class="home-visit-back-btn"
+                >
+                    ← Back to Dashboard
+                </a>
+
+            </div>
+
+
+        </section>
+
+
+    </main>
+
+</div>
+
+
+</body>
+
+</html>

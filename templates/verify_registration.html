@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Verify Registration - Smart Repair System</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        body {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    background: #ffffff;
+
+    padding: 20px;
+}
+
+        .verify-container {
+            width: 100%;
+            max-width: 460px;
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 40px 35px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.20);
+            text-align: center;
+        }
+
+        .icon {
+            width: 75px;
+            height: 75px;
+            margin: 0 auto 20px;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            border-radius: 50%;
+
+            background: linear-gradient(
+                135deg,
+                #667eea,
+                #764ba2
+            );
+
+            color: white;
+            font-size: 34px;
+        }
+
+        h1 {
+            color: #222;
+            font-size: 28px;
+            margin-bottom: 12px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 15px;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+        .email {
+            color: #667eea;
+            font-weight: bold;
+            word-break: break-word;
+            margin-bottom: 25px;
+        }
+
+        .otp-container {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 25px 0;
+        }
+
+        .otp-input {
+            width: 50px;
+            height: 58px;
+
+            border: 2px solid #ddd;
+            border-radius: 10px;
+
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+
+            outline: none;
+
+            transition: 0.2s;
+        }
+
+        .otp-input:focus {
+            border-color: #667eea;
+
+            box-shadow:
+                0 0 0 3px rgba(102, 126, 234, 0.15);
+        }
+
+        .verify-btn {
+            width: 100%;
+            border: none;
+
+            padding: 14px;
+            border-radius: 10px;
+
+            background: linear-gradient(
+                135deg,
+                #667eea,
+                #764ba2
+            );
+
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+
+            cursor: pointer;
+
+            transition: 0.2s;
+        }
+
+        .verify-btn:hover {
+            transform: translateY(-1px);
+
+            box-shadow:
+                0 8px 20px rgba(102, 126, 234, 0.30);
+        }
+
+        .verify-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .resend-section {
+            margin-top: 22px;
+        }
+
+        .resend-text {
+            color: #777;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .resend-btn {
+            border: none;
+            background: transparent;
+
+            color: #667eea;
+
+            font-size: 14px;
+            font-weight: bold;
+
+            cursor: pointer;
+        }
+
+        .resend-btn:hover {
+            text-decoration: underline;
+        }
+
+        .resend-btn:disabled {
+            color: #aaa;
+            cursor: not-allowed;
+            text-decoration: none;
+        }
+
+        .message {
+            display: none;
+
+            margin-top: 18px;
+            padding: 12px 14px;
+
+            border-radius: 8px;
+
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .message.success {
+            display: block;
+
+            background: #e8f8ef;
+            color: #16803c;
+
+            border: 1px solid #b7e4c7;
+        }
+
+        .message.error {
+            display: block;
+
+            background: #fdecec;
+            color: #c62828;
+
+            border: 1px solid #f5b5b5;
+        }
+
+        .back-login {
+            display: inline-block;
+
+            margin-top: 22px;
+
+            color: #667eea;
+            text-decoration: none;
+
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .back-login:hover {
+            text-decoration: underline;
+        }
+
+        .timer {
+            margin-top: 12px;
+
+            color: #777;
+
+            font-size: 13px;
+        }
+
+        @media (max-width: 500px) {
+
+            .verify-container {
+                padding: 30px 20px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+            .otp-container {
+                gap: 6px;
+            }
+
+            .otp-input {
+                width: 43px;
+                height: 52px;
+                font-size: 21px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="verify-container">
+
+    <div class="icon">
+        ✉
+    </div>
+
+    <h1>Verify Your Email</h1>
+
+    <p class="subtitle">
+        We have sent a 6-digit OTP to your registered email address.
+    </p>
+
+    <div class="email" id="emailText">
+        Please wait...
+    </div>
+
+    <div class="otp-container">
+
+        <input
+            type="text"
+            class="otp-input"
+            maxlength="1"
+            inputmode="numeric"
+            autocomplete="one-time-code"
+            id="otp1"
+        >
+
+        <input
+            type="text"
+            class="otp-input"
+            maxlength="1"
+            inputmode="numeric"
+            id="otp2"
+        >
+
+        <input
+            type="text"
+            class="otp-input"
+            maxlength="1"
+            inputmode="numeric"
+            id="otp3"
+        >
+
+        <input
+            type="text"
+            class="otp-input"
+            maxlength="1"
+            inputmode="numeric"
+            id="otp4"
+        >
+
+        <input
+            type="text"
+            class="otp-input"
+            maxlength="1"
+            inputmode="numeric"
+            id="otp5"
+        >
+
+        <input
+            type="text"
+            class="otp-input"
+            maxlength="1"
+            inputmode="numeric"
+            id="otp6"
+        >
+
+    </div>
+
+    <button
+        type="button"
+        class="verify-btn"
+        id="verifyBtn"
+        onclick="verifyOTP()"
+    >
+        Verify Account
+    </button>
+
+    <div
+        id="message"
+        class="message"
+    ></div>
+
+    <div class="timer" id="timer">
+        OTP is valid for 10 minutes.
+    </div>
+
+    <div class="resend-section">
+
+        <div class="resend-text">
+            Didn't receive the OTP?
+        </div>
+
+        <button
+            type="button"
+            class="resend-btn"
+            id="resendBtn"
+            onclick="resendOTP()"
+        >
+            Resend OTP
+        </button>
+
+    </div>
+
+    <a
+        href="{{ url_for('login') }}"
+        class="back-login"
+    >
+        ← Back to Login
+    </a>
+
+</div>
+
+
+<script>
+    // =====================================================
+    // REGISTRATION EMAIL
+    // =====================================================
+
+    const emailElement =
+        document.getElementById("registrationEmailData");
+
+    const registrationEmail =
+        emailElement
+            ? emailElement.getAttribute("data-email")
+            : "";
+
+    const emailText =
+        document.getElementById("emailText");
+
+    if (emailText) {
+        emailText.textContent =
+            registrationEmail || "your registered email";
+    }
+
+
+    // =====================================================
+    // OTP INPUTS
+    // =====================================================
+
+    const otpInputs =
+        document.querySelectorAll(".otp-input");
+
+
+    // =====================================================
+    // OTP INPUT BEHAVIOUR
+    // =====================================================
+
+    otpInputs.forEach(function(input, index) {
+
+        input.addEventListener("input", function() {
+
+            this.value =
+                this.value.replace(/[^0-9]/g, "");
+
+            if (
+                this.value &&
+                index < otpInputs.length - 1
+            ) {
+                otpInputs[index + 1].focus();
+            }
+
+        });
+
+
+        input.addEventListener(
+            "keydown",
+            function(event) {
+
+                if (
+                    event.key === "Backspace" &&
+                    !this.value &&
+                    index > 0
+                ) {
+                    otpInputs[index - 1].focus();
+                }
+
+            }
+        );
+
+
+        input.addEventListener(
+            "paste",
+            function(event) {
+
+                event.preventDefault();
+
+                const pasted =
+                    (
+                        event.clipboardData ||
+                        window.clipboardData
+                    )
+                    .getData("text")
+                    .replace(/\D/g, "")
+                    .slice(0, 6);
+
+
+                for (
+                    let i = 0;
+                    i < pasted.length;
+                    i++
+                ) {
+                    if (otpInputs[i]) {
+                        otpInputs[i].value =
+                            pasted[i];
+                    }
+                }
+
+
+                if (pasted.length > 0) {
+
+                    const nextIndex =
+                        Math.min(
+                            pasted.length,
+                            otpInputs.length - 1
+                        );
+
+                    otpInputs[nextIndex].focus();
+                }
+
+            }
+        );
+
+    });
+
+
+    // =====================================================
+    // SHOW MESSAGE
+    // =====================================================
+
+    function showMessage(message, type) {
+
+        const messageBox =
+            document.getElementById("message");
+
+        if (!messageBox) {
+            return;
+        }
+
+        messageBox.textContent = message;
+
+        messageBox.className =
+            "message " + type;
+    }
+
+
+    // =====================================================
+    // GET OTP
+    // =====================================================
+
+    function getOTP() {
+
+        let otp = "";
+
+        otpInputs.forEach(function(input) {
+            otp += input.value;
+        });
+
+        return otp;
+    }
+
+
+    // =====================================================
+    // VERIFY OTP
+    // =====================================================
+
+    async function verifyOTP() {
+
+        const otp = getOTP();
+
+        if (!/^\d{6}$/.test(otp)) {
+
+            showMessage(
+                "Please enter the complete 6-digit OTP.",
+                "error"
+            );
+
+            return;
+        }
+
+
+        const verifyBtn =
+            document.getElementById("verifyBtn");
+
+        if (!verifyBtn) {
+            return;
+        }
+
+
+        verifyBtn.disabled = true;
+
+        verifyBtn.textContent =
+            "Verifying...";
+
+
+        try {
+
+            const response =
+                await fetch(
+                    "{{ url_for('verify_registration_otp') }}",
+                    {
+                        method: "POST",
+
+                        headers: {
+                            "Content-Type":
+                                "application/json"
+                        },
+
+                        body: JSON.stringify({
+                            otp: otp
+                        })
+                    }
+                );
+
+
+            const data =
+                await response.json();
+
+
+            if (data.success) {
+
+                showMessage(
+                    data.message ||
+                    "Account verified successfully.",
+                    "success"
+                );
+
+
+                verifyBtn.textContent =
+                    "Verified ✓";
+
+
+                setTimeout(
+                    function() {
+
+                        window.location.href =
+                            "{{ url_for('login') }}";
+
+                    },
+                    1200
+                );
+
+            }
+            else {
+
+                showMessage(
+                    data.message ||
+                    "Invalid OTP. Please try again.",
+                    "error"
+                );
+
+
+                verifyBtn.disabled =
+                    false;
+
+                verifyBtn.textContent =
+                    "Verify Account";
+            }
+
+        }
+        catch (error) {
+
+            console.error(
+                "OTP VERIFY ERROR:",
+                error
+            );
+
+
+            showMessage(
+                "Something went wrong. Please try again.",
+                "error"
+            );
+
+
+            verifyBtn.disabled =
+                false;
+
+            verifyBtn.textContent =
+                "Verify Account";
+        }
+
+    }
+
+
+    // =====================================================
+    // RESEND OTP
+    // =====================================================
+
+    async function resendOTP() {
+
+        const resendBtn =
+            document.getElementById("resendBtn");
+
+        if (!resendBtn) {
+            return;
+        }
+
+
+        resendBtn.disabled = true;
+
+        resendBtn.textContent =
+            "Sending...";
+
+
+        try {
+
+            const response =
+                await fetch(
+                    "{{ url_for('resend_registration_otp') }}",
+                    {
+                        method: "POST",
+
+                        headers: {
+                            "Content-Type":
+                                "application/json"
+                        }
+                    }
+                );
+
+
+            const data =
+                await response.json();
+
+
+            if (data.success) {
+
+                showMessage(
+                    data.message ||
+                    "A new OTP has been sent to your email.",
+                    "success"
+                );
+
+
+                otpInputs.forEach(
+                    function(input) {
+                        input.value = "";
+                    }
+                );
+
+
+                if (otpInputs.length > 0) {
+                    otpInputs[0].focus();
+                }
+
+
+                startResendTimer();
+
+            }
+            else {
+
+                showMessage(
+                    data.message ||
+                    "Unable to resend OTP.",
+                    "error"
+                );
+
+
+                resendBtn.disabled =
+                    false;
+
+                resendBtn.textContent =
+                    "Resend OTP";
+            }
+
+        }
+        catch (error) {
+
+            console.error(
+                "RESEND OTP ERROR:",
+                error
+            );
+
+
+            showMessage(
+                "Something went wrong. Please try again.",
+                "error"
+            );
+
+
+            resendBtn.disabled =
+                false;
+
+            resendBtn.textContent =
+                "Resend OTP";
+        }
+
+    }
+
+
+    // =====================================================
+    // RESEND TIMER
+    // =====================================================
+
+    let resendCountdown = 30;
+
+    let resendInterval = null;
+
+
+    function startResendTimer() {
+
+        const resendBtn =
+            document.getElementById("resendBtn");
+
+        const timer =
+            document.getElementById("timer");
+
+
+        if (!resendBtn) {
+            return;
+        }
+
+
+        resendCountdown = 30;
+
+        resendBtn.disabled = true;
+
+
+        if (resendInterval) {
+
+            clearInterval(
+                resendInterval
+            );
+        }
+
+
+        resendInterval =
+            setInterval(
+                function() {
+
+                    resendBtn.textContent =
+                        "Resend OTP (" +
+                        resendCountdown +
+                        "s)";
+
+
+                    resendCountdown--;
+
+
+                    if (resendCountdown < 0) {
+
+                        clearInterval(
+                            resendInterval
+                        );
+
+
+                        resendBtn.disabled =
+                            false;
+
+
+                        resendBtn.textContent =
+                            "Resend OTP";
+
+
+                        if (timer) {
+
+                            timer.textContent =
+                                "A new OTP has been sent. It is valid for 10 minutes.";
+
+                        }
+
+                    }
+
+                },
+                1000
+            );
+
+    }
+
+
+    // =====================================================
+    // ENTER KEY
+    // =====================================================
+
+    document.addEventListener(
+        "keydown",
+        function(event) {
+
+            if (event.key === "Enter") {
+
+                verifyOTP();
+
+            }
+
+        }
+    );
+
+
+    // =====================================================
+    // AUTO FOCUS
+    // =====================================================
+
+    window.addEventListener(
+        "load",
+        function() {
+
+            if (otpInputs.length > 0) {
+                otpInputs[0].focus();
+            }
+
+        }
+    );
+
+</script>
+
+</body>
+</html>

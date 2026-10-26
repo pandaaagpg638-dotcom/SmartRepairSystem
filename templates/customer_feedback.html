@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        Your Feedback | Smart Repair System
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+</head>
+
+<body class="devices-page">
+
+<div class="devices-wrapper">
+
+    <div class="devices-header">
+
+        <div>
+
+            <span class="page-badge">
+                CUSTOMER FEEDBACK
+            </span>
+
+            <h1>
+                Your Feedback
+            </h1>
+
+            <p>
+                A summary of the feedback you have shared with Smart Repair System.
+            </p>
+
+        </div>
+
+        <div class="device-header-icon">
+            💬
+        </div>
+
+    </div>
+
+
+    <div class="device-summary">
+
+
+        <div class="summary-card">
+
+            <div class="summary-icon">
+                ⭐
+            </div>
+
+            <div>
+
+                <span>
+                    Reviews Shared
+                </span>
+
+                <strong>
+                    {{ total_reviews }}
+                </strong>
+
+            </div>
+
+        </div>
+
+
+        <div class="summary-card">
+
+            <div class="summary-icon">
+                🌟
+            </div>
+
+            <div>
+
+                <span>
+                    Average Rating
+                </span>
+
+                <strong>
+                    {{ average_rating }}/5
+                </strong>
+
+            </div>
+
+        </div>
+
+
+    </div>
+
+
+    <div class="devices-section">
+
+        <div class="section-heading">
+
+            <div>
+
+                <h2>
+                    Your Feedback History
+                </h2>
+
+                <p>
+                    All ratings and comments submitted by you.
+                </p>
+
+            </div>
+
+            <span class="device-count">
+                {{ total_reviews }}
+                Review{% if total_reviews != 1 %}s{% endif %}
+            </span>
+
+        </div>
+
+
+        {% if feedback %}
+
+            <div class="devices-grid">
+
+                {% for review in feedback %}
+
+                    <div class="professional-device-card">
+
+
+                        <div class="device-card-top">
+
+                            <div class="device-type-icon">
+                                💬
+                            </div>
+
+                            <span class="review-completed-badge">
+                                ✓ Shared
+                            </span>
+
+                        </div>
+
+
+                        <h3>
+                            {{ review.service_name }}
+                        </h3>
+
+
+                        <p class="device-type">
+
+                            {{ review.brand or "" }}
+                            {{ review.model or "" }}
+
+                        </p>
+
+
+                        <div class="device-problem">
+
+                            <span>
+                                Rating
+                            </span>
+
+                            <p>
+
+                                {% for star in range(1, 6) %}
+
+                                    {% if star <= review.rating %}
+                                        ⭐
+                                    {% else %}
+                                        ☆
+                                    {% endif %}
+
+                                {% endfor %}
+
+                            </p>
+
+                        </div>
+
+
+                        {% if review.review_text %}
+
+                        <div class="device-problem">
+
+                            <span>
+                                Your Feedback
+                            </span>
+
+                            <p>
+                                {{ review.review_text }}
+                            </p>
+
+                        </div>
+
+                        {% endif %}
+
+
+                        <small>
+
+                            Shared on
+                            {{ review.review_created_at }}
+
+                        </small>
+
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="professional-empty-state">
+
+                <div class="empty-device-icon">
+                    💬
+                </div>
+
+                <h2>
+                    No Feedback Shared Yet
+                </h2>
+
+                <p>
+                    Your submitted service reviews will appear here.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+
+    <div class="devices-footer">
+
+        <a
+            href="{{ url_for('service_reviews') }}"
+            class="back-dashboard-button"
+        >
+            ← Back to Service Reviews
+        </a>
+
+        <a
+            href="{{ url_for('customer_dashboard') }}"
+            class="back-dashboard-button"
+        >
+            ← Back to Dashboard
+        </a>
+
+    </div>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,1442 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        Technician Dashboard | Smart Repair System
+    </title>
+
+    <script>
+(function () {
+
+    const THEME_KEY = "technicianTheme";
+
+    function getSavedTheme() {
+        const theme = localStorage.getItem(THEME_KEY);
+
+        if (
+            theme === "light" ||
+            theme === "dark" ||
+            theme === "system"
+        ) {
+            return theme;
+        }
+
+        return "system";
+    }
+
+    function getActualTheme(savedTheme) {
+
+        if (savedTheme === "dark") {
+            return "dark";
+        }
+
+        if (savedTheme === "light") {
+            return "light";
+        }
+
+        return window.matchMedia(
+            "(prefers-color-scheme: dark)"
+        ).matches ? "dark" : "light";
+    }
+
+    function applyTechnicianTheme() {
+
+        const savedTheme = getSavedTheme();
+        const actualTheme = getActualTheme(savedTheme);
+
+        document.documentElement.setAttribute(
+            "data-technician-theme",
+            actualTheme
+        );
+
+        document.documentElement.setAttribute(
+            "data-technician-saved-theme",
+            savedTheme
+        );
+
+        if (document.body) {
+
+            document.body.classList.remove(
+                "technician-dark-mode",
+                "technician-light-mode"
+            );
+
+            document.body.classList.add(
+                actualTheme === "dark"
+                    ? "technician-dark-mode"
+                    : "technician-light-mode"
+            );
+
+            document.body.setAttribute(
+                "data-technician-theme",
+                actualTheme
+            );
+        }
+
+        document.documentElement.style.colorScheme =
+            actualTheme;
+    }
+
+    applyTechnicianTheme();
+
+    document.addEventListener(
+        "DOMContentLoaded",
+        applyTechnicianTheme
+    );
+
+    window.addEventListener(
+        "storage",
+        function (event) {
+
+            if (event.key === THEME_KEY) {
+                applyTechnicianTheme();
+            }
+
+        }
+    );
+
+    const systemTheme = window.matchMedia(
+        "(prefers-color-scheme: dark)"
+    );
+
+    if (systemTheme.addEventListener) {
+
+        systemTheme.addEventListener(
+            "change",
+            function () {
+
+                if (getSavedTheme() === "system") {
+                    applyTechnicianTheme();
+                }
+
+            }
+        );
+
+    }
+
+})();
+</script>
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+    <style>
+
+        /* =====================================================
+           TECHNICIAN NOTIFICATION BELL
+           ===================================================== */
+
+        .technician-notification-button {
+            position: relative;
+            width: 46px;
+            height: 46px;
+
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+
+            border-radius: 50%;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+
+            text-decoration: none;
+            font-size: 21px;
+
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+
+            transition: 0.2s ease;
+            margin-right: 14px;
+        }
+
+        .technician-notification-button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 7px 16px rgba(15, 23, 42, 0.10);
+        }
+
+        .technician-notification-count {
+            position: absolute;
+
+            top: -4px;
+            right: -4px;
+
+            min-width: 20px;
+            height: 20px;
+
+            padding: 0 5px;
+
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+
+            border-radius: 999px;
+
+            background: #ef4444;
+            color: #ffffff;
+
+            border: 2px solid #ffffff;
+
+            font-size: 11px;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        .technician-notification-count-empty {
+            display: none;
+        }
+
+        .technician-nav-notification-badge {
+            margin-left: auto;
+
+            min-width: 20px;
+            height: 20px;
+
+            padding: 0 6px;
+
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+
+            border-radius: 999px;
+
+            background: #ef4444;
+            color: #ffffff;
+
+            font-size: 11px;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+
+        /* =====================================================
+           TECHNICIAN TOP HEADER
+           ===================================================== */
+
+        .technician-content-header {
+            display: flex !important;
+            align-items: center !important;
+            width: 100% !important;
+            gap: 0 !important;
+        }
+
+
+        /* =====================================================
+           HEADER TITLE AREA
+           ===================================================== */
+
+        .technician-content-header > div:first-child {
+            flex: 1 1 auto !important;
+            min-width: 0 !important;
+        }
+
+
+        /* =====================================================
+           NOTIFICATION BELL
+           ===================================================== */
+
+        .technician-content-header > .technician-notification-button {
+            flex: 0 0 46px !important;
+
+            width: 46px !important;
+            min-width: 46px !important;
+            max-width: 46px !important;
+
+            height: 46px !important;
+            min-height: 46px !important;
+            max-height: 46px !important;
+
+            margin: 0 12px 0 0 !important;
+            padding: 0 !important;
+
+            position: relative !important;
+
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+
+            align-self: center !important;
+
+            transform: none !important;
+        }
+
+
+        /* =====================================================
+           TECHNICIAN PROFILE
+           ===================================================== */
+
+        .technician-content-header > .technician-header-account {
+            flex: 0 0 auto !important;
+
+            display: flex !important;
+            align-items: center !important;
+
+            margin: 0 !important;
+            padding: 0 !important;
+
+            position: relative !important;
+        }
+
+
+        /* =====================================================
+           REMOVE OLD SPACING
+           ===================================================== */
+
+        .technician-content-header .technician-notification-button {
+            float: none !important;
+            left: auto !important;
+            right: auto !important;
+        }
+
+        .technician-content-header .technician-header-account {
+            float: none !important;
+        }
+
+
+        /* =====================================================
+           MOBILE HEADER
+           ===================================================== */
+
+        @media (max-width: 700px) {
+
+            .technician-content-header {
+                flex-wrap: wrap !important;
+            }
+
+            .technician-content-header > div:first-child {
+                flex: 1 1 100% !important;
+                width: 100% !important;
+            }
+
+            .technician-content-header > .technician-notification-button {
+                margin-left: auto !important;
+                margin-right: 10px !important;
+            }
+
+            .technician-content-header > .technician-header-account {
+                flex: 0 0 auto !important;
+            }
+
+        }
+
+        /* =========================================================
+   DASHBOARD NOTIFICATION BELL - DARK MODE
+   ========================================================= */
+
+body.technician-dark-mode .technician-notification-button {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    color: #f8fafc !important;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25) !important;
+}
+
+body.technician-dark-mode .technician-notification-button:hover {
+    background: #273449 !important;
+    border-color: #475569 !important;
+}
+
+
+/* Notification badge */
+body.technician-dark-mode .technician-notification-count {
+    border-color: #1e293b !important;
+}
+
+    </style>
+
+</head>
+
+
+<body class="technician-dashboard-page">
+    
+
+<div class="technician-layout">
+
+
+    <!-- =====================================================
+         SIDEBAR
+         ===================================================== -->
+
+    <aside class="technician-sidebar">
+
+
+        <!-- BRAND -->
+
+        <div class="technician-sidebar-brand">
+
+            <div class="technician-sidebar-logo">
+                🔧
+            </div>
+
+            <div>
+
+                <h1>
+                    Smart Repair
+                </h1>
+
+                <span>
+                    Technician Portal
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <!-- =================================================
+             TECHNICIAN PROFILE
+             ================================================= -->
+
+        <div class="technician-sidebar-profile">
+
+            <div class="technician-avatar">
+                {{ full_name[0]|upper }}
+            </div>
+
+            <div class="technician-profile-text">
+
+                <strong>
+                    {{ full_name }}
+                </strong>
+
+                <span>
+                    Technician
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <!-- =================================================
+             NAVIGATION
+             ================================================= -->
+
+        <nav class="technician-navigation">
+
+
+            <!-- DASHBOARD -->
+
+            <a
+                href="{{ url_for('technician_dashboard') }}"
+                class="technician-nav-item active"
+            >
+
+                <span class="technician-nav-icon">
+                    🏠
+                </span>
+
+                <span class="technician-nav-label">
+                    Dashboard
+                </span>
+
+            </a>
+
+
+            <!-- REPAIR REQUESTS -->
+
+            <a
+                href="{{ url_for('technician_repair_requests') }}"
+                class="technician-nav-item"
+            >
+
+                <span class="technician-nav-icon">
+                    📋
+                </span>
+
+                <span>
+                    Repair Requests
+                </span>
+
+                {% if pending_requests > 0 %}
+
+                    <small>
+                        {{ pending_requests }}
+                    </small>
+
+                {% endif %}
+
+            </a>
+
+
+            <!-- PENDING REPAIRS -->
+
+            <a
+                href="{{ url_for('technician_pending_requests') }}"
+                class="technician-nav-item"
+            >
+
+                <span class="technician-nav-icon">
+                    ⏳
+                </span>
+
+                <span>
+                    Pending Repairs
+                </span>
+
+                {% if pending_requests > 0 %}
+
+                    <small>
+                        {{ pending_requests }}
+                    </small>
+
+                {% endif %}
+
+            </a>
+
+
+            <!-- ACCEPTED REPAIRS -->
+
+            <a
+                href="{{ url_for('technician_accepted_repairs') }}"
+                class="technician-nav-item"
+            >
+
+                <span class="technician-nav-icon">
+                    🛠️
+                </span>
+
+                <span>
+                    Accepted Repairs
+                </span>
+
+                {% if accepted_requests > 0 %}
+
+                    <small>
+                        {{ accepted_requests}}
+                    </small>
+
+                {% endif %}
+
+            </a>
+
+            <!-- HOME VISIT -->
+<a
+    href="{{ url_for('technician_home_visits') }}"
+    class="technician-nav-item"
+>
+    <span class="technician-nav-icon">
+        🏠
+    </span>
+
+    <span>
+        Home Visit
+    </span>
+
+    {% if home_visit_count > 0 %}
+        <small>
+            {{ home_visit_count }}
+        </small>
+    {% endif %}
+</a>
+
+
+<!-- DROP-OFF -->
+<a
+    href="{{ url_for('technician_drop_offs') }}"
+    class="technician-nav-item"
+>
+    <span class="technician-nav-icon">
+        📦
+    </span>
+
+    <span>
+        Drop-off
+    </span>
+
+    {% if drop_off_count > 0 %}
+        <small>
+            {{ drop_off_count }}
+        </small>
+    {% endif %}
+</a>
+
+
+            <!-- ACTIVE REPAIRS -->
+
+            <a
+                href="{{ url_for('technician_active_repairs') }}"
+                class="technician-nav-item"
+            >
+
+                <span class="technician-nav-icon">
+                    🔧
+                </span>
+
+                <span>
+                    Active Repairs
+                </span>
+
+                {% if active_repairs > 0 %}
+
+                    <small>
+                        {{ active_repairs|default(0)|int }}
+                    </small>
+
+                {% endif %}
+
+            </a>
+
+
+            <!-- COMPLETED REPAIRS -->
+
+            <a
+                href="{{ url_for('technician_completed_repairs') }}"
+                class="technician-nav-item"
+            >
+
+                <span class="technician-nav-icon">
+                    ✓
+                </span>
+
+                <span>
+                    Completed Repairs
+                </span>
+
+                {% if completed_repairs > 0 %}
+
+                    <small>
+                        {{ completed_repairs }}
+                    </small>
+
+                {% endif %}
+
+            </a>
+
+            <!-- PAYMENT RECEIPTS -->
+
+<a 
+    href="{{ url_for('technician_payment_receipts') }}" 
+    class="technician-nav-item"
+>
+
+    <span class="technician-nav-icon">
+        🧾
+    </span>
+
+    <span>
+        Payment Receipts
+    </span>
+
+    {% if payment_receipt_count > 0 %}
+        <small>
+            {{ payment_receipt_count }}
+        </small>
+    {% endif %}
+</a>
+            <!-- CANCELLED REPAIRS -->
+
+            <a
+                href="{{ url_for('technician_cancelled_repairs') }}"
+                class="technician-nav-item"
+            >
+
+                <span class="technician-nav-icon">
+                    ❌
+                </span>
+
+                <span>
+                    Cancelled Repairs
+                </span>
+
+                <small>
+                    {{ cancelled_requests }}
+                </small>
+
+            </a>
+
+
+            <!-- MY SERVICES -->
+
+            <a
+                href="{{ url_for('technician_my_services') }}"
+                class="technician-nav-item"
+                style="margin-top: 0 !important; margin-bottom: 0 !important;"
+            >
+
+                <span class="technician-nav-icon">
+                    🧰
+                </span>
+
+                <span class="technician-nav-label">
+                    My Services
+                </span>
+
+            </a>
+
+
+            <!-- REVIEWS -->
+
+            <a
+                href="{{ url_for('technician_reviews') }}"
+                class="technician-nav-item"
+            >
+
+                <span class="technician-nav-icon">
+                    ⭐
+                </span>
+
+                <span class="technician-nav-label">
+                    Reviews
+                </span>
+
+            </a>
+
+
+            <!-- MY PROFILE -->
+
+            <a
+                href="{{ url_for('technician_profile') }}"
+                class="technician-nav-item"
+            >
+
+                <span class="technician-nav-icon">
+                    👤
+                </span>
+
+                <span class="technician-nav-label">
+                    My Profile
+                </span>
+
+            </a>
+
+
+            <!-- =================================================
+                 NOTIFICATIONS
+                 ================================================= -->
+
+            <a
+                href="{{ url_for('technician_all_notifications') }}"
+                class="technician-nav-item"
+            >
+
+                <span class="technician-nav-icon">
+                    🔔
+                </span>
+
+                <span class="technician-nav-label">
+                    Notifications
+                </span>
+
+                {% if unread_notifications|default(0) > 0 %}
+
+                    <span class="technician-nav-notification-badge">
+                        {{ unread_notifications }}
+                    </span>
+
+                {% endif %}
+
+            </a>
+
+
+            <!-- SETTINGS -->
+
+            <a
+                href="{{ url_for('technician_settings') }}"
+                class="technician-nav-item"
+            >
+
+                <span class="technician-nav-icon">
+                    ⚙️
+                </span>
+
+                <span class="technician-nav-label">
+                    Settings
+                </span>
+
+                
+
+            </a>
+
+
+        </nav>
+
+
+        <!-- =================================================
+             LOGOUT
+             ================================================= -->
+
+        <div class="technician-sidebar-footer">
+
+            <a
+                href="{{ url_for('logout') }}"
+                class="technician-logout-link"
+            >
+
+                <span>
+                    🚪
+                </span>
+
+                Logout
+
+            </a>
+
+        </div>
+
+
+    </aside>
+
+
+    <!-- =====================================================
+         MAIN CONTENT
+         ===================================================== -->
+
+    <main class="technician-main-content">
+
+
+        <!-- =================================================
+             TOP HEADER
+             ================================================= -->
+
+        <header class="technician-content-header">
+
+
+            <!-- PAGE TITLE -->
+
+            <div>
+
+                <span class="technician-page-label">
+                    TECHNICIAN PORTAL
+                </span>
+
+                <h2>
+                    Dashboard
+                </h2>
+
+                <p>
+                    Manage customer requests and your repair
+                    activities from one place.
+                </p>
+
+            </div>
+
+
+            <!-- =================================================
+     TECHNICIAN NOTIFICATION BELL
+     ================================================= -->
+
+<a
+    href="/technician/notifications"
+    class="technician-notification-button"
+    title="Open Notifications"
+    aria-label="Open Notifications"
+    style="
+        position: relative;
+        z-index: 9999;
+        pointer-events: auto;
+        cursor: pointer;
+    "
+>
+    🔔
+
+    {% if unread_notifications|default(0) > 0 %}
+        <span
+            class="technician-notification-count"
+        >
+            {{ unread_notifications }}
+        </span>
+    {% endif %}
+</a>
+
+
+            <!-- =================================================
+                 ACCOUNT
+                 ================================================= -->
+
+            <div class="technician-header-account">
+
+                <div class="technician-header-avatar">
+                    {{ full_name[0]|upper }}
+                </div>
+
+                <div>
+
+                    <strong>
+                        {{ full_name }}
+                    </strong>
+
+                    <span>
+                        Technician
+                    </span>
+
+                </div>
+
+            </div>
+
+
+        </header>
+
+
+        <!-- =================================================
+             DASHBOARD STATISTICS
+             ================================================= -->
+
+        <section class="technician-statistics">
+
+
+            <!-- TOTAL REQUESTS -->
+
+            <div class="technician-stat-box">
+
+                <div class="technician-stat-icon request-stat">
+                    📋
+                </div>
+
+                <div class="technician-stat-info">
+
+                    <span>
+                        Repair Requests
+                    </span>
+
+                    <strong>
+                        {{ total_requests }}
+                    </strong>
+
+                    <small>
+                        Customer requests
+                    </small>
+
+                </div>
+
+            </div>
+
+
+            <!-- PENDING -->
+
+            <div class="technician-stat-box">
+
+                <div class="technician-stat-icon pending-stat">
+                    ⏳
+                </div>
+
+                <div class="technician-stat-info">
+
+                    <span>
+                        Pending
+                    </span>
+
+                    <strong>
+                        {{ pending_requests }}
+                    </strong>
+
+                    <small>
+                        Waiting for action
+                    </small>
+
+                </div>
+
+            </div>
+
+
+            <!-- ACTIVE -->
+
+            <div class="technician-stat-box">
+
+                <div class="technician-stat-icon active-stat">
+                    🛠️
+                </div>
+
+                <div class="technician-stat-info">
+
+                    <span>
+                        Active Repairs
+                    </span>
+
+                    <strong>
+                        {{ active_repairs }}
+                    </strong>
+
+                    <small>
+                        Currently repairing
+                    </small>
+
+                </div>
+
+            </div>
+
+
+            <!-- COMPLETED -->
+
+            <div class="technician-stat-box">
+
+                <div class="technician-stat-icon completed-stat">
+                    ✅
+                </div>
+
+                <div class="technician-stat-info">
+
+                    <span>
+                        Completed
+                    </span>
+
+                    <strong>
+                        {{ completed_repairs }}
+                    </strong>
+
+                    <small>
+                        Successfully completed
+                    </small>
+
+                </div>
+
+            </div>
+
+
+        </section>
+
+
+        <!-- =================================================
+             MAIN DASHBOARD GRID
+             ================================================= -->
+
+        <section class="technician-dashboard-grid">
+
+
+            <!-- =================================================
+                 QUICK ACTIONS
+                 ================================================= -->
+
+            <div class="technician-dashboard-card">
+
+
+                <div class="technician-card-heading">
+
+                    <div>
+
+                        <span>
+                            WORK MANAGEMENT
+                        </span>
+
+                        <h3>
+                            Quick Actions
+                        </h3>
+
+                        <p>
+                            Access your important technician tasks.
+                        </p>
+
+                    </div>
+
+                    <div class="technician-heading-icon">
+                        ⚡
+                    </div>
+
+                </div>
+
+
+                <div class="technician-quick-actions">
+
+
+                    <!-- REPAIR REQUESTS -->
+
+                    <a
+                        href="{{ url_for('technician_repair_requests') }}"
+                        class="technician-quick-action"
+                    >
+
+                        <div class="quick-action-icon">
+                            📋
+                        </div>
+
+                        <div class="quick-action-text">
+
+                            <strong>
+                                Repair Requests
+                            </strong>
+
+                            <span>
+                                View and respond to customer
+                                repair requests.
+                            </span>
+
+                        </div>
+
+                        <b>
+                            →
+                        </b>
+
+                    </a>
+
+
+                    <!-- PENDING REPAIRS -->
+
+                    <a
+                        href="{{ url_for('technician_pending_requests') }}"
+                        class="technician-quick-action"
+                    >
+
+                        <div class="quick-action-icon">
+                            ⏳
+                        </div>
+
+                        <div class="quick-action-text">
+
+                            <strong>
+                                Pending Repairs
+                            </strong>
+
+                            <span>
+                                Review and respond to pending
+                                customer repair requests.
+                            </span>
+
+                        </div>
+
+                        <b>
+                            →
+                        </b>
+
+                    </a>
+
+
+                    <!-- ACCEPTED REPAIRS -->
+
+                    <a
+                        href="{{ url_for('technician_accepted_repairs') }}"
+                        class="technician-quick-action"
+                    >
+
+                        <div class="quick-action-icon">
+                            🛠️
+                        </div>
+
+                        <div class="quick-action-text">
+
+                            <strong>
+                                Accepted Repairs
+                            </strong>
+
+                            <span>
+                                Manage and start the repair
+                                requests you have accepted.
+                            </span>
+
+                        </div>
+
+                        <b>
+                            →
+                        </b>
+
+                    </a>
+                    
+                    <!-- =====================================================
+     ACTIVE REPAIRS - QUICK ACTION
+     ===================================================== -->
+
+<a
+    href="/technician/active-repairs"
+    class="technician-quick-action"
+    style="
+        position: relative;
+        z-index: 10000;
+        pointer-events: auto;
+        cursor: pointer;
+    "
+>
+    <div class="quick-action-icon">
+        🔧
+    </div>
+
+    <div class="quick-action-text">
+        <strong>
+            Active Repairs
+        </strong>
+
+        <span>
+            Track repairs currently being handled.
+        </span>
+    </div>
+
+    <b>
+        →
+    </b>
+</a>
+
+
+
+
+                    <!-- COMPLETED REPAIRS -->
+
+                    <a
+                        href="{{ url_for('technician_completed_repairs') }}"
+                        class="technician-quick-action"
+                    >
+
+                        <div class="quick-action-icon">
+                            ✅
+                        </div>
+
+                        <div class="quick-action-text">
+
+                            <strong>
+                                Completed Repairs
+                            </strong>
+
+                            <span>
+                                View your completed repair history.
+                            </span>
+
+                        </div>
+
+                        <b>
+                            →
+                        </b>
+
+                    </a>
+
+
+                    <!-- MY SERVICES -->
+
+                    <a
+                        href="{{ url_for('technician_my_services') }}"
+                        class="technician-quick-action"
+                    >
+
+                        <div class="quick-action-icon">
+                            🧰
+                        </div>
+
+                        <div class="quick-action-text">
+
+                            <strong>
+                                My Services
+                            </strong>
+
+                            <span>
+                                Manage the repair services you provide.
+                            </span>
+
+                        </div>
+
+                        <b>
+                            →
+                        </b>
+
+                    </a>
+
+
+                </div>
+
+
+            </div>
+
+
+            <!-- =================================================
+                 TECHNICIAN INFORMATION
+                 ================================================= -->
+
+            <div class="technician-dashboard-card">
+
+
+                <div class="technician-card-heading">
+
+                    <div>
+
+                        <span>
+                            PROFESSIONAL PROFILE
+                        </span>
+
+                        <h3>
+                            Technician Information
+                        </h3>
+
+                        <p>
+                            Your current professional details.
+                        </p>
+
+                    </div>
+
+                    <div class="technician-heading-icon">
+                        👤
+                    </div>
+
+                </div>
+
+
+                <div class="technician-info-list">
+
+
+                    <!-- EMAIL -->
+
+                    <div class="technician-info-row">
+
+                        <span>
+                            Email
+                        </span>
+
+                        <strong>
+                            {{ email }}
+                        </strong>
+
+                    </div>
+
+
+                    <!-- EXPERIENCE -->
+
+                    <div class="technician-info-row">
+
+                        <span>
+                            Experience
+                        </span>
+
+                        <strong>
+                            {{ technician.experience or 'Not provided' }}
+                        </strong>
+
+                    </div>
+
+
+                    <!-- SKILLS -->
+
+                    <div class="technician-info-row">
+
+                        <span>
+                            Skills
+                        </span>
+
+                        <strong>
+                            {{ technician.skills or 'Not provided' }}
+                        </strong>
+
+                    </div>
+
+
+                    <!-- SPECIALIZATION -->
+
+                    <div class="technician-info-row">
+
+                        <span>
+                            Specialization
+                        </span>
+
+                        <strong>
+                            {{ technician.specialization or 'Not provided' }}
+                        </strong>
+
+                    </div>
+
+
+                    <!-- SERVICE AREA -->
+
+                    <div class="technician-info-row">
+
+                        <span>
+                            Service Area
+                        </span>
+
+                        <strong>
+                            {{ technician.service_area or 'Not provided' }}
+                        </strong>
+
+                    </div>
+
+
+                    <!-- AVAILABILITY -->
+
+                    <div class="technician-info-row">
+
+                        <span>
+                            Availability
+                        </span>
+
+                        <strong>
+                            {{ technician.availability or 'Not provided' }}
+                        </strong>
+
+                    </div>
+
+
+                    <!-- SERVICE CHARGE -->
+
+                    <div class="technician-info-row">
+
+                        <span>
+                            Service Charge
+                        </span>
+
+                        <strong>
+                            ₹{{ technician.service_charge or '0' }}
+                        </strong>
+
+                    </div>
+
+
+                </div>
+
+
+            </div>
+
+
+        </section>
+
+
+        <!-- =================================================
+             ACCOUNT STATUS
+             ================================================= -->
+
+        <section class="technician-account-status">
+
+
+            <div class="account-status-icon">
+                🛡️
+            </div>
+
+
+            <div class="account-status-content">
+
+                <span>
+                    ACCOUNT STATUS
+                </span>
+
+                <strong>
+                    Your technician account is active
+                </strong>
+
+                <p>
+                    You can currently receive and manage
+                    customer repair requests.
+                </p>
+
+            </div>
+
+
+            <div class="account-active-badge">
+                ● Active
+            </div>
+
+
+        </section>
+
+
+        <!-- =================================================
+             FOOTER
+             ================================================= -->
+
+        <footer class="technician-footer">
+
+            <span>
+                Smart Repair System • Technician Portal
+            </span>
+
+            <span>
+                Professional Service Management
+            </span>
+
+        </footer>
+
+
+    </main>
+
+
+</div>
+
+</body>
+
+</html>

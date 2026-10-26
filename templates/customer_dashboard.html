@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        Customer Dashboard - Smart Repair System
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+</head>
+
+
+
+
+
+<body
+    class="customer-dashboard"
+    data-theme="{{ current_theme }}"
+>
+
+    <!-- =====================================================
+         SIDEBAR
+         ===================================================== -->
+
+    <aside class="customer-sidebar">
+
+
+        <!-- LOGO -->
+
+        <div class="dashboard-logo">
+
+            <div class="dashboard-logo-icon">
+                🔧
+            </div>
+
+            <div>
+
+                <h2>
+                    Smart Repair
+                </h2>
+
+                <span>
+                    System
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <!-- CUSTOMER INFO -->
+
+        <div class="sidebar-user">
+
+            <div class="sidebar-avatar">
+                {{ session.get('full_name', 'C')[0]|upper }}
+            </div>
+
+            <div class="sidebar-user-info">
+
+                <strong>
+                    {{ session.get('full_name', 'Customer') }}
+                </strong>
+
+                <small>
+                    Customer
+                </small>
+
+            </div>
+
+        </div>
+
+
+        <!-- NAVIGATION -->
+
+        <nav class="dashboard-nav">
+
+
+            <!-- DASHBOARD -->
+
+            <a
+                href="{{ url_for('customer_dashboard') }}"
+                class="dashboard-nav-item active"
+            >
+
+                <span>🏠</span>
+
+                <span>Dashboard</span>
+
+            </a>
+
+
+            <!-- MY PROFILE -->
+
+            <a
+                href="{{ url_for('customer_profile') }}"
+                class="dashboard-nav-item"
+            >
+
+                <span>👤</span>
+
+                <span>My Profile</span>
+
+            </a>
+
+
+            <!-- MY DEVICES -->
+
+            <a
+                href="{{ url_for('my_devices') }}"
+                class="dashboard-nav-item"
+            >
+
+                <span>📱</span>
+
+                <span>My Devices</span>
+
+            </a>
+
+
+            <!-- REPAIR SERVICES -->
+            <a
+                href="{{ url_for('repair_services') }}"
+                class="dashboard-nav-item"
+            >
+                
+                <span>🔧</span>
+                
+                <span>Repair Services</span>
+        </a>
+
+
+            <!-- REPAIR HISTORY -->
+
+            <a
+                href="{{ url_for('repair_history') }}" 
+                class="dashboard-nav-item"
+            >
+
+                <span>📜</span>
+
+                <span>Repair History</span>
+
+            </a>
+
+
+            <!-- NOTIFICATIONS -->
+
+            <a
+                href="{{ url_for('customer_notifications') }}"
+                class="dashboard-nav-item"
+            >
+
+                <span>🔔</span>
+
+                <span>Notifications</span>
+
+            </a>
+
+
+            <!-- =====================================================
+                SETTINGS
+            ===================================================== -->
+
+            <a
+                href="{{ url_for('customer_settings') }}"
+                class="dashboard-nav-item"
+            >
+
+                <span>⚙️</span>
+
+                <span>Settings</span>
+        </a>
+
+
+        </nav>
+
+
+        <!-- LOGOUT -->
+
+        <div class="sidebar-bottom">
+
+            <a
+                href="{{ url_for('logout') }}"
+                class="dashboard-logout"
+            >
+
+                <span>🚪</span>
+
+                <span>Logout</span>
+
+            </a>
+
+        </div>
+
+
+    </aside>
+
+
+
+    <!-- =====================================================
+         MAIN CONTENT
+         ===================================================== -->
+
+    <main class="customer-main">
+
+
+        <!-- TOP BAR -->
+
+        <header class="customer-topbar">
+
+            <div>
+
+                <h1>
+                    Customer Dashboard
+                </h1>
+
+                <p>
+                    Manage your devices and repair services easily.
+                </p>
+
+            </div>
+
+
+            <div class="topbar-actions">
+
+    <a
+        href="{{ url_for('customer_notifications') }}"
+        class="notification-button"
+        title="Notifications"
+        aria-label="Notifications"
+        style="position: relative; text-decoration: none;"
+    >
+        🔔
+
+        {% if unread_notifications > 0 %}
+            <span
+                style="
+                    position: absolute;
+                    top: -7px;
+                    right: -7px;
+                    min-width: 20px;
+                    height: 20px;
+                    padding: 0 5px;
+                    border-radius: 50%;
+                    background: #ef4444;
+                    color: white;
+                    font-size: 11px;
+                    font-weight: 700;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    line-height: 1;
+                    border: 2px solid white;
+                    box-sizing: border-box;
+                "
+            >
+                {{ unread_notifications }}
+            </span>
+        {% endif %}
+    </a>
+
+                <div class="topbar-profile">
+
+                    <div class="topbar-avatar">
+                        {{ session.get('full_name', 'C')[0]|upper }}
+                    </div>
+
+                    <div>
+
+                        <strong>
+                            {{ session.get('full_name', 'Customer') }}
+                        </strong>
+
+                        <small>
+                            Customer
+                        </small>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </header>
+
+
+
+        <!-- =====================================================
+             WELCOME SECTION
+             ===================================================== -->
+
+        <section class="customer-welcome">
+
+            <div class="welcome-content">
+
+                <span class="welcome-label">
+                    SMART REPAIR SYSTEM
+                </span>
+
+                <h2>
+                    Welcome, {{ session.get('full_name', 'Customer') }} 
+                </h2>
+
+                <p>
+                    Find trusted repair services, manage your devices,
+                    and track your repair requests from one place.
+                </p>
+
+            </div>
+
+
+            <div class="welcome-icon">
+                🔧
+            </div>
+
+        </section>
+
+
+
+        <!-- =====================================================
+             ACCOUNT INFORMATION
+             ===================================================== -->
+
+        <section class="dashboard-section">
+
+            <div class="section-heading">
+
+                <div>
+
+                    <h2>
+                        Account Overview
+                    </h2>
+
+                    <p>
+                        Your account information
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="account-overview">
+
+
+                <div class="account-info-card">
+
+                    <span class="info-icon">
+                        👤
+                    </span>
+
+                    <div>
+
+                        <small>
+                            Full Name
+                        </small>
+
+                        <strong>
+                            {{ session.get('full_name', 'Customer') }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <div class="account-info-card">
+
+                    <span class="info-icon">
+                        📧
+                    </span>
+
+                    <div>
+
+                        <small>
+                            Email Address
+                        </small>
+
+                        <strong>
+                            {{ session.get('email', '') }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <div class="account-info-card">
+
+                    <span class="info-icon">
+                        🛡️
+                    </span>
+
+                    <div>
+
+                        <small>
+                            Account Type
+                        </small>
+
+                        <strong>
+                            Customer
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+            </div>
+
+        </section>
+
+
+
+        <!-- =====================================================
+             STATISTICS
+             ===================================================== -->
+
+        <section class="dashboard-section">
+
+
+            <div class="section-heading">
+
+                <div>
+
+                    <h2>
+                        Repair Overview
+                    </h2>
+
+                    <p>
+                        Your repair activity at a glance
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="dashboard-stats">
+                <!-- =====================================================
+                 MY DEVICES
+                ===================================================== -->
+                
+                <a
+                   
+                    href="{{ url_for('my_devices') }}" 
+                    class="stat-card dashboard-stat-link" 
+                    aria-label="View my devices"
+
+               >
+
+                    <div class="stat-icon">
+                        📱
+                    </div>
+
+                    <div>
+
+                        <span>
+                            My Devices
+                        </span>
+
+                        <strong>
+                            {{ total_devices }}
+                        </strong>
+                    </div>
+
+                    <span class="stat-card-arrow">
+                         →
+                    </span>
+                </a>
+
+
+                <!-- =====================================================
+                    ACTIVE REQUESTS
+                ===================================================== -->
+
+                <a
+                    href="{{ url_for('repair_overview', status='active') }}" 
+                    class="stat-card dashboard-stat-link" 
+                    aria-label="View active repair requests"
+                >
+
+                <div class="stat-icon">
+                    📋
+                </div>
+
+                <div>
+
+                    <span>
+                        Active Requests
+                     </span>
+
+                    <strong>
+                        {{ active_requests }}
+                    </strong>
+
+                    </div>
+
+                        <span class="stat-card-arrow">
+                             →
+                        </span>
+                    </a>
+
+
+                    <!-- =====================================================
+                        COMPLETED REPAIRS
+                    ===================================================== -->
+
+                    <a
+                        href="{{ url_for('repair_overview', status='Completed') }}" 
+                        class="stat-card dashboard-stat-link" 
+                        aria-label="View completed repairs"
+                    >
+
+                    <div class="stat-icon">
+                        🔧
+                    </div>
+
+                    <div>
+
+                        <span>
+                            Repairs Completed
+                        </span>
+
+                        <strong>
+                            {{ completed_repairs }}
+                        </strong>
+
+                    </div>
+
+                        <span class="stat-card-arrow">
+                            →
+                        </span>
+
+                    </a>
+
+
+                    <!-- =====================================================
+                        SERVICE REVIEWS
+                    ===================================================== -->
+
+                    <a
+
+                        href="{{ url_for('service_reviews') }}"
+                        class="stat-card dashboard-stat-link"
+                        aria-label="View service reviews"
+                    >
+
+                    <div class="stat-icon">
+                        ⭐
+                    </div>
+
+                    <div>
+
+                        <span>
+                            Service Reviews
+                        </span>
+
+                        <strong>
+                             {{ service_reviews }}
+                        </strong>
+
+                    </div>
+
+                        <span class="stat-card-arrow">
+                            →
+                        </span>
+
+                    </a>
+
+
+                     </div>
+
+        <!-- =====================================================
+             QUICK ACTIONS
+             ===================================================== -->
+
+        <section class="dashboard-section">
+
+
+            <div class="section-heading">
+
+                <div>
+
+                    <h2>
+                        Quick Actions
+                    </h2>
+
+                    <p>
+                        Start using Smart Repair System
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="quick-actions">
+
+
+                <!-- FIND REPAIR SERVICE -->
+                <a
+                    href="{{ url_for('repair_services') }}"
+                    class="quick-action-card repair-service-action"
+                    aria-label="Find Repair Service"
+                >
+                <span class="quick-action-icon">
+                    🔍
+                </span>
+                    
+                    <div class="quick-action-content">
+                         <strong>
+                            Find Repair Service
+                        </strong>
+                        
+                        <small>
+                            Search for a suitable repair service
+                        </small>
+                    </div>
+                        
+                    <span class="action-arrow">
+                        →
+                    </span>
+                </a>
+
+                <!-- MY DEVICES -->
+
+                <a
+                    href="{{ url_for('my_devices') }}"
+                    class="quick-action-card my-devices-action"
+                    aria-label="My Devices"
+                >
+
+                    <div class="quick-action-icon">
+                        📱
+                    </div>
+
+                    <div class="quick-action-content">
+
+                        <h3>
+                            My Devices
+                        </h3>
+
+                        <p>
+                            View and manage your registered devices.
+                        </p>
+
+                    </div>
+
+                    <!-- SAME ARROW AS FIND REPAIR SERVICE -->
+
+                    <span class="action-arrow">
+                        →
+                    </span>
+
+                </a>
+
+
+
+                
+            </div>
+
+        </section>
+
+
+
+        <!-- =====================================================
+             ACCOUNT DETAILS
+             ===================================================== -->
+
+        <section class="dashboard-section">
+
+
+            <div class="section-heading">
+
+                <div>
+
+                    <h2>
+                        Smart Repair System
+                    </h2>
+
+                    <p>
+                        Your complete electronic repair management platform.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="system-info-card">
+
+                <div class="system-info-icon">
+                    🛠️
+                </div>
+
+                <div>
+
+                    <h3>
+                        Everything you need for device repair
+                    </h3>
+
+                    <p>
+                        Add your devices, search for repair services,
+                        connect with technicians, create repair requests,
+                        and track your repair progress.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+        </section>
+
+
+
+        <!-- =====================================================
+             FOOTER
+             ===================================================== -->
+
+        <footer class="dashboard-footer">
+
+            <p>
+                © 2026 Smart Repair System.
+                All rights reserved.
+            </p>
+
+        </footer>
+
+
+    </main>
+
+
+</div>
+
+
+</body>
+
+</html>

@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        Unread Notifications | Smart Repair Technician Portal
+    </title>
+
+
+    <!-- =====================================================
+         TECHNICIAN THEME
+         ===================================================== -->
+
+    <script>
+
+        (function () {
+
+            function applyTechnicianTheme() {
+
+                let savedTheme =
+                    localStorage.getItem("technicianTheme");
+
+                if (
+                    savedTheme !== "light" &&
+                    savedTheme !== "dark" &&
+                    savedTheme !== "system"
+                ) {
+                    savedTheme = "system";
+                }
+
+                document.documentElement.setAttribute(
+                    "data-technician-theme",
+                    savedTheme
+                );
+
+                if (document.body) {
+
+                    document.body.setAttribute(
+                        "data-technician-theme",
+                        savedTheme
+                    );
+
+                }
+
+            }
+
+            applyTechnicianTheme();
+
+            document.addEventListener(
+                "DOMContentLoaded",
+                function () {
+
+                    applyTechnicianTheme();
+
+                }
+            );
+
+            window.addEventListener(
+                "storage",
+                function (event) {
+
+                    if (
+                        event.key === "technicianTheme"
+                    ) {
+
+                        applyTechnicianTheme();
+
+                    }
+
+                }
+            );
+
+            setInterval(
+                applyTechnicianTheme,
+                500
+            );
+
+        })();
+
+    </script>
+
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+
+    <style>
+
+        /* =====================================================
+           BASE
+           ===================================================== */
+
+        html,
+        body {
+
+            margin: 0 !important;
+
+            padding: 0 !important;
+
+            width: 100% !important;
+
+            min-height: 100% !important;
+
+            background: #f6f8fc;
+
+            color: #1e293b;
+
+        }
+
+
+        body {
+
+            min-height: 100vh;
+
+            font-family:
+                Arial,
+                Helvetica,
+                sans-serif;
+
+        }
+
+
+        .technician-unread-page {
+
+            min-height: 100vh;
+
+            width: 100%;
+
+            box-sizing: border-box;
+
+            padding:
+                40px 30px 50px;
+
+            background: #f6f8fc;
+
+            color: #1e293b;
+
+            transition:
+                background-color 0.25s ease,
+                color 0.25s ease;
+
+        }
+
+
+        .technician-unread-container {
+
+            width: min(1000px, 100%);
+
+            margin: 0 auto;
+
+        }
+
+
+        /* =====================================================
+           HEADER
+           ===================================================== */
+
+        .technician-unread-header {
+
+            margin-bottom: 30px;
+
+        }
+
+
+        .technician-unread-label {
+
+            display: block;
+
+            margin-bottom: 8px;
+
+            color: #2563eb;
+
+            font-size: 13px;
+
+            font-weight: 800;
+
+            letter-spacing: 1.5px;
+
+        }
+
+
+        .technician-unread-header h1 {
+
+            margin: 0;
+
+            color: #111827;
+
+            font-size: 34px;
+
+            font-weight: 800;
+
+        }
+
+
+        .technician-unread-header p {
+
+            margin:
+                10px 0 0;
+
+            color: #64748b;
+
+            font-size: 14px;
+
+        }
+
+
+        /* =====================================================
+           SUMMARY
+           ===================================================== */
+
+        .technician-unread-summary {
+
+            display: grid;
+
+            grid-template-columns:
+                repeat(2, minmax(0, 1fr));
+
+            gap: 20px;
+
+            margin-bottom: 28px;
+
+        }
+
+
+        .technician-unread-summary-card {
+
+            min-height: 95px;
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 16px;
+
+            padding:
+                18px 22px;
+
+            box-sizing: border-box;
+
+            background: #ffffff;
+
+            border:
+                1px solid #dbe3ef;
+
+            border-radius: 16px;
+
+            box-shadow:
+                0 8px 25px rgba(
+                    15,
+                    23,
+                    42,
+                    0.05
+                );
+
+        }
+
+
+        .technician-unread-summary-icon {
+
+            width: 52px;
+
+            height: 52px;
+
+            flex: 0 0 52px;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            border-radius: 14px;
+
+            background: #fff7ed;
+
+            font-size: 23px;
+
+        }
+
+
+        .technician-unread-summary-label {
+
+            color: #475569;
+
+            font-size: 13px;
+
+            font-weight: 700;
+
+        }
+
+
+        .technician-unread-summary-number {
+
+            margin-top: 3px;
+
+            color: #0f172a;
+
+            font-size: 30px;
+
+            font-weight: 800;
+
+        }
+
+
+        /* =====================================================
+           CARD
+           ===================================================== */
+
+        .technician-unread-card {
+
+            background: #ffffff;
+
+            border:
+                1px solid #dbe3ef;
+
+            border-radius: 20px;
+
+            overflow: hidden;
+
+            box-shadow:
+                0 10px 30px rgba(
+                    15,
+                    23,
+                    42,
+                    0.06
+                );
+
+        }
+
+
+        .technician-unread-card-header {
+
+            padding:
+                27px 28px;
+
+            background: #ffffff;
+
+            border-bottom:
+                1px solid #e2e8f0;
+
+        }
+
+
+        .technician-unread-card-header h2 {
+
+            margin: 0;
+
+            color: #111827;
+
+            font-size: 22px;
+
+            font-weight: 800;
+
+        }
+
+
+        .technician-unread-card-header p {
+
+            margin:
+                7px 0 0;
+
+            color: #64748b;
+
+            font-size: 13px;
+
+        }
+
+
+        /* =====================================================
+           LIST
+           ===================================================== */
+
+        .technician-unread-list {
+
+            padding: 20px;
+
+            background: #ffffff;
+
+        }
+
+
+        .technician-unread-item {
+
+            display: grid;
+
+            grid-template-columns:
+                50px
+                minmax(0, 1fr)
+                115px;
+
+            gap: 18px;
+
+            padding: 20px;
+
+            margin-bottom: 13px;
+
+            background: #eef4ff;
+
+            border:
+                1px solid #bfdbfe;
+
+            border-radius: 15px;
+
+        }
+
+
+        .technician-unread-item:last-child {
+
+            margin-bottom: 0;
+
+        }
+
+
+        .technician-unread-icon {
+
+            width: 44px;
+
+            height: 44px;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            border-radius: 12px;
+
+            background: #ffffff;
+
+            border:
+                1px solid #dbe3ef;
+
+            font-size: 19px;
+
+        }
+
+
+        .technician-unread-title {
+
+            margin: 0 0 6px;
+
+            color: #111827;
+
+            font-size: 15px;
+
+            font-weight: 800;
+
+        }
+
+
+        .technician-unread-message {
+
+            margin: 0;
+
+            color: #64748b;
+
+            font-size: 13px;
+
+            line-height: 1.6;
+
+        }
+
+
+        .technician-unread-date {
+
+            color: #64748b;
+
+            font-size: 11px;
+
+            text-align: right;
+
+            line-height: 1.5;
+
+        }
+
+
+        /* =====================================================
+           EMPTY
+           ===================================================== */
+
+        .technician-unread-empty {
+
+            padding:
+                55px 25px;
+
+            text-align: center;
+
+        }
+
+
+        .technician-unread-empty-icon {
+
+            font-size: 42px;
+
+            margin-bottom: 12px;
+
+        }
+
+
+        .technician-unread-empty h3 {
+
+            margin:
+                0 0 7px;
+
+            color: #111827;
+
+        }
+
+
+        .technician-unread-empty p {
+
+            margin: 0;
+
+            color: #64748b;
+
+            font-size: 13px;
+
+        }
+
+
+        /* =====================================================
+           BACK
+           ===================================================== */
+
+        .technician-unread-footer {
+
+            display: flex;
+
+            justify-content: flex-end;
+
+            margin-top: 22px;
+
+        }
+
+
+        .technician-unread-back {
+
+            min-height: 43px;
+
+            padding:
+                0 20px;
+
+            display: inline-flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            background: #ffffff;
+
+            color: #475569;
+
+            border:
+                1px solid #dbe3ec;
+
+            border-radius: 10px;
+
+            text-decoration: none;
+
+            font-size: 13px;
+
+            font-weight: 800;
+
+        }
+
+
+        /* =====================================================
+           DARK MODE
+           ===================================================== */
+
+        html[data-technician-theme="dark"],
+        html[data-technician-theme="dark"] body {
+
+            background: #0f172a !important;
+
+            color: #e2e8f0 !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-unread-page {
+
+            background: #0f172a !important;
+
+            color: #e2e8f0 !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-unread-header h1 {
+
+            color: #f8fafc !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-unread-header p {
+
+            color: #94a3b8 !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-unread-summary-card {
+
+            background: #1e293b !important;
+
+            border-color: #334155 !important;
+
+            box-shadow:
+                0 10px 30px rgba(
+                    0,
+                    0,
+                    0,
+                    0.25
+                ) !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-unread-summary-icon {
+
+            background: #422006 !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-unread-summary-label {
+
+            color: #94a3b8 !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-unread-summary-number {
+
+            color: #f8fafc !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-unread-card {
+
+            background: #1e293b !important;
+
+            border-color: #334155 !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-unread-card-header {
+
+            background: #1e293b !important;
+
+            border-bottom-color: #334155 !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-unread-card-header h2 {
+
+            color: #f8fafc !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-unread-card-header p {
+
+            color: #94a3b8 !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-unread-list {
+
+            background: #1e293b !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-unread-item {
+
+            background: #172554 !important;
+
+            border-color: #1d4ed8 !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-unread-icon {
+
+            background: #0f172a !important;
+
+            border-color: #475569 !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-unread-title {
+
+            color: #f8fafc !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-unread-message {
+
+            color: #94a3b8 !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-unread-date {
+
+            color: #94a3b8 !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-unread-empty h3 {
+
+            color: #f8fafc !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-unread-empty p {
+
+            color: #94a3b8 !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-unread-back {
+
+            background: #1e293b !important;
+
+            color: #cbd5e1 !important;
+
+            border-color: #475569 !important;
+
+        }
+
+
+        /* =====================================================
+           SYSTEM DARK
+           ===================================================== */
+
+        @media (prefers-color-scheme: dark) {
+
+            html[data-technician-theme="system"],
+            html[data-technician-theme="system"] body {
+
+                background: #0f172a !important;
+
+                color: #e2e8f0 !important;
+
+            }
+
+
+            html[data-technician-theme="system"]
+            .technician-unread-page {
+
+                background: #0f172a !important;
+
+                color: #e2e8f0 !important;
+
+            }
+
+
+            html[data-technician-theme="system"]
+            .technician-unread-header h1 {
+
+                color: #f8fafc !important;
+
+            }
+
+
+            html[data-technician-theme="system"]
+            .technician-unread-header p {
+
+                color: #94a3b8 !important;
+
+            }
+
+
+            html[data-technician-theme="system"]
+            .technician-unread-summary-card {
+
+                background: #1e293b !important;
+
+                border-color: #334155 !important;
+
+            }
+
+
+            html[data-technician-theme="system"]
+            .technician-unread-summary-label {
+
+                color: #94a3b8 !important;
+
+            }
+
+
+            html[data-technician-theme="system"]
+            .technician-unread-summary-number {
+
+                color: #f8fafc !important;
+
+            }
+
+
+            html[data-technician-theme="system"]
+            .technician-unread-card {
+
+                background: #1e293b !important;
+
+                border-color: #334155 !important;
+
+            }
+
+
+            html[data-technician-theme="system"]
+            .technician-unread-card-header {
+
+                background: #1e293b !important;
+
+                border-bottom-color: #334155 !important;
+
+            }
+
+
+            html[data-technician-theme="system"]
+            .technician-unread-card-header h2 {
+
+                color: #f8fafc !important;
+
+            }
+
+
+            html[data-technician-theme="system"]
+            .technician-unread-card-header p {
+
+                color: #94a3b8 !important;
+
+            }
+
+
+            html[data-technician-theme="system"]
+            .technician-unread-list {
+
+                background: #1e293b !important;
+
+            }
+
+
+            html[data-technician-theme="system"]
+            .technician-unread-item {
+
+                background: #172554 !important;
+
+                border-color: #1d4ed8 !important;
+
+            }
+
+
+            html[data-technician-theme="system"]
+            .technician-unread-title {
+
+                color: #f8fafc !important;
+
+            }
+
+
+            html[data-technician-theme="system"]
+            .technician-unread-message {
+
+                color: #94a3b8 !important;
+
+            }
+
+
+            html[data-technician-theme="system"]
+            .technician-unread-date {
+
+                color: #94a3b8 !important;
+
+            }
+
+
+            html[data-technician-theme="system"]
+            .technician-unread-back {
+
+                background: #1e293b !important;
+
+                color: #cbd5e1 !important;
+
+                border-color: #475569 !important;
+
+            }
+
+        }
+
+
+        /* =====================================================
+           MOBILE
+           ===================================================== */
+
+        @media (max-width: 700px) {
+
+            .technician-unread-page {
+
+                padding:
+                    25px 15px 35px;
+
+            }
+
+
+            .technician-unread-summary {
+
+                grid-template-columns: 1fr;
+
+            }
+
+
+            .technician-unread-item {
+
+                grid-template-columns:
+                    45px
+                    minmax(0, 1fr);
+
+            }
+
+
+            .technician-unread-date {
+
+                grid-column: 2;
+
+                text-align: left;
+
+                margin-top: -8px;
+
+            }
+
+
+            .technician-unread-footer {
+
+                width: 100%;
+
+            }
+
+
+            .technician-unread-back {
+
+                width: 100%;
+
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<div class="technician-unread-page">
+
+
+    <main class="technician-unread-container">
+
+
+        <!-- HEADER -->
+
+        <header class="technician-unread-header">
+
+            <span class="technician-unread-label">
+                TECHNICIAN PORTAL
+            </span>
+
+            <h1>
+                Unread Notifications
+            </h1>
+
+            <p>
+                View important notifications that you have
+                not read yet.
+            </p>
+
+        </header>
+
+
+        <!-- SUMMARY -->
+
+        <section class="technician-unread-summary">
+
+            <div class="technician-unread-summary-card">
+
+                <div class="technician-unread-summary-icon">
+                    📩
+                </div>
+
+                <div>
+
+                    <div class="technician-unread-summary-label">
+                        Unread Notifications
+                    </div>
+
+                    <div class="technician-unread-summary-number">
+                        {{ unread_notifications }}
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="technician-unread-summary-card">
+
+                <div class="technician-unread-summary-icon">
+                    🔔
+                </div>
+
+                <div>
+
+                    <div class="technician-unread-summary-label">
+                        Total Notifications
+                    </div>
+
+                    <div class="technician-unread-summary-number">
+                        {{ total_notifications }}
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- CARD -->
+
+        <section class="technician-unread-card">
+
+
+            <div class="technician-unread-card-header">
+
+                <h2>
+                    Unread Notifications
+                </h2>
+
+                <p>
+                    These notifications require your attention.
+                </p>
+
+            </div>
+
+
+            <div class="technician-unread-list">
+
+
+                {% if notifications %}
+
+
+                    {% for notification in notifications %}
+
+    <div class="technician-unread-item">
+
+        <div class="technician-unread-icon">
+            🔔
+        </div>
+
+        <div>
+            <h3 class="technician-unread-title">
+                {{ notification.title }}
+            </h3>
+
+            <p class="technician-unread-message">
+                {{ notification.message }}
+            </p>
+        </div>
+
+        <!-- MARK AS READ BUTTON -->
+        <div class="technician-unread-action">
+
+            <form
+                method="POST"
+                action="{{ url_for(
+                    'technician_mark_notification_as_read',
+                    notification_id=notification.id
+                ) }}"
+            >
+
+                <button
+                    type="submit"
+                    class="mark-read-btn"
+                >
+                    ✓ Mark as Read
+                </button>
+
+            </form>
+
+        </div>
+
+        <div class="technician-unread-date">
+            {{ notification.created_at }}
+        </div>
+
+    </div>
+
+{% endfor %}
+
+                {% else %}
+
+
+                    <div class="technician-unread-empty">
+
+                        <div class="technician-unread-empty-icon">
+                            🎉
+                        </div>
+
+                        <h3>
+                            All Caught Up
+                        </h3>
+
+                        <p>
+                            You don't have any unread notifications.
+                        </p>
+
+                    </div>
+
+
+                {% endif %}
+
+
+            </div>
+
+
+        </section>
+
+
+        <!-- FOOTER -->
+
+        <div class="technician-unread-footer">
+
+            <a
+                href="{{ url_for('technician_all_notifications') }}"
+                class="technician-unread-back"
+            >
+                ← Back to All Notifications
+            </a>
+
+        </div>
+
+
+    </main>
+
+
+</div>
+
+
+</body>
+
+</html>

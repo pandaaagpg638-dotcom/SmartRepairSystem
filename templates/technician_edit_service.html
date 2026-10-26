@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Edit Service | Smart Repair System</title>
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f5f7fb;
+            color: #1e293b;
+        }
+
+        .edit-page {
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .edit-container {
+            width: 100%;
+            max-width: 850px;
+            margin: 0 auto;
+        }
+
+        .edit-header {
+            margin-bottom: 25px;
+        }
+
+        .edit-header h1 {
+            font-size: 30px;
+            font-weight: 800;
+            color: #0f172a;
+            margin-bottom: 7px;
+        }
+
+        .edit-header p {
+            font-size: 14px;
+            color: #64748b;
+        }
+
+        .edit-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow:
+                0 8px 25px rgba(15, 23, 42, 0.06);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
+            font-size: 13px;
+            font-weight: 700;
+            color: #334155;
+            margin-bottom: 7px;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px 13px;
+            border: 1px solid #dbe2ea;
+            border-radius: 11px;
+            outline: none;
+            font-size: 14px;
+            color: #1e293b;
+            background: #ffffff;
+        }
+
+        .form-group textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            border-color: #2563eb;
+            box-shadow:
+                0 0 0 3px rgba(37, 99, 235, 0.08);
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 28px;
+            padding-top: 22px;
+            border-top: 1px solid #eef2f7;
+        }
+
+        .save-button,
+        .cancel-button {
+            height: 44px;
+            padding: 0 20px;
+            border-radius: 11px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .save-button {
+            border: none;
+            background: #2563eb;
+            color: #ffffff;
+        }
+
+        .save-button:hover {
+            background: #1d4ed8;
+        }
+
+        .cancel-button {
+            background: #f1f5f9;
+            color: #475569;
+        }
+
+        .cancel-button:hover {
+            background: #e2e8f0;
+        }
+
+        @media (max-width: 700px) {
+
+            .edit-page {
+                padding: 25px 15px;
+            }
+
+            .edit-card {
+                padding: 20px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .full-width {
+                grid-column: auto;
+            }
+
+            .form-actions {
+                flex-direction: column;
+            }
+
+            .save-button,
+            .cancel-button {
+                width: 100%;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="edit-page">
+
+    <div class="edit-container">
+
+        <div class="edit-header">
+
+            <h1>Edit Service</h1>
+
+            <p>
+                Update the details of your repair service.
+            </p>
+
+        </div>
+
+
+        <div class="edit-card">
+
+            <form
+                method="POST"
+                action="{{ url_for('technician_edit_service', service_id=service.id) }}"
+            >
+
+                <div class="form-grid">
+
+                    <!-- SERVICE NAME -->
+
+                    <div class="form-group">
+
+                        <label>
+                            Service Name
+                        </label>
+
+                        <input
+                            type="text"
+                            name="service_name"
+                            value="{{ service.service_name or '' }}"
+                            required
+                        >
+
+                    </div>
+
+
+                    <!-- CATEGORY -->
+
+                    <div class="form-group">
+
+                        <label>
+                            Category
+                        </label>
+
+                        <input
+                            type="text"
+                            name="category"
+                            value="{{ service.category or '' }}"
+                            required
+                        >
+
+                    </div>
+
+
+                    <!-- DESCRIPTION -->
+
+                    <div class="form-group full-width">
+
+                        <label>
+                            Description
+                        </label>
+
+                        <textarea
+                            name="description"
+                            placeholder="Describe your service..."
+                        >{{ service.description or '' }}</textarea>
+
+                    </div>
+
+
+                    <!-- SERVICE CHARGE -->
+
+                    <div class="form-group">
+
+                        <label>
+                            Service Charge (₹)
+                        </label>
+
+                        <input
+                            type="number"
+                            name="service_charge"
+                            step="0.01"
+                            min="0"
+                            value="{{ service.service_charge or '' }}"
+                            required
+                        >
+
+                    </div>
+
+
+                    <!-- ESTIMATED TIME -->
+
+                    <div class="form-group">
+
+                        <label>
+                            Estimated Time
+                        </label>
+
+                        <input
+                            type="text"
+                            name="estimated_time"
+                            value="{{ service.estimated_time or '' }}"
+                            placeholder="e.g. 2-3 hours"
+                        >
+
+                    </div>
+
+
+                    <!-- SERVICE AREA -->
+
+                    <div class="form-group">
+
+                        <label>
+                            Service Area
+                        </label>
+
+                        <input
+                            type="text"
+                            name="service_area"
+                            value="{{ service.service_area or '' }}"
+                            placeholder="e.g. Mumbai"
+                        >
+
+                    </div>
+
+
+                    <!-- AVAILABILITY -->
+
+                    <div class="form-group">
+
+                        <label>
+                            Availability
+                        </label>
+
+                        <input
+                            type="text"
+                            name="availability"
+                            value="{{ service.availability or '' }}"
+                            placeholder="e.g. Weekends"
+                        >
+
+                    </div>
+
+
+                    <!-- STATUS -->
+
+                    <div class="form-group">
+
+                        <label>
+                            Status
+                        </label>
+
+                        <select name="status">
+
+                            <option
+                                value="active"
+                                {% if service.status|lower == "active" %}
+                                selected
+                                {% endif %}
+                            >
+                                Active
+                            </option>
+
+                            <option
+                                value="inactive"
+                                {% if service.status|lower == "inactive" %}
+                                selected
+                                {% endif %}
+                            >
+                                Inactive
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+
+                <!-- ACTIONS -->
+
+                <div class="form-actions">
+
+                    <button
+                        type="submit"
+                        class="save-button"
+                    >
+                        Save Changes
+                    </button>
+
+                    <a
+                        href="{{ url_for('technician_my_services') }}"
+                        class="cancel-button"
+                    >
+                        Cancel
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+
+</html>

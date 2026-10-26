@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        Request Repair | Smart Repair System
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+</head>
+
+
+<body class="devices-page">
+
+
+<div class="devices-wrapper">
+
+
+    <!-- =====================================================
+         HEADER
+         ===================================================== -->
+
+    <div class="devices-header">
+
+        <div>
+
+            <span class="page-badge">
+                REPAIR REQUEST
+            </span>
+
+            <h1>
+                Request a Repair
+            </h1>
+
+            <p>
+                Provide your device and repair details to create a service request.
+            </p>
+
+        </div>
+
+
+        <div class="device-header-icon">
+            🔧
+        </div>
+
+    </div>
+
+
+
+    <!-- =====================================================
+         FORM SECTION
+         ===================================================== -->
+
+    <div class="devices-section">
+
+        <div class="section-heading">
+
+            <div>
+
+                <h2>
+                    Repair Request Details
+                </h2>
+
+                <p>
+                    Complete the information below to request a repair service.
+                </p>
+
+            </div>
+
+        </div>
+
+
+
+        <!--
+            IMPORTANT:
+
+            This form keeps BOTH IDs:
+
+            1. service_id
+            2. technician_id
+
+            Therefore the request remains connected to
+            the exact technician whose service customer selected.
+        -->
+
+        <form
+            method="POST"
+
+            action="{{ url_for(
+                'create_repair_request',
+                service_id=service_id,
+                technician_id=technician_id,
+                service_name=service_name
+            ) }}"
+
+            class="repair-request-form"
+        >
+
+
+
+            <!-- =================================================
+                 SELECTED SERVICE INFORMATION
+                 ================================================= -->
+
+
+            <!-- SERVICE ID -->
+
+            <input
+                type="hidden"
+                name="service_id"
+                value="{{ service_id }}"
+            >
+
+
+
+            <!-- TECHNICIAN ID -->
+
+            <input
+                type="hidden"
+                name="technician_id"
+                value="{{ technician_id }}"
+            >
+
+
+
+            <!-- SERVICE NAME -->
+
+            <input
+                type="hidden"
+                name="service_name"
+                value="{{ service_name }}"
+            >
+
+
+
+            <!-- =================================================
+                 SERVICE
+                 ================================================= -->
+
+            <div class="form-group">
+
+                <label>
+                    Repair Service
+                </label>
+
+                <input
+                    type="text"
+                    value="{{ service_name }}"
+                    readonly
+                >
+
+            </div>
+
+
+
+            <!-- =================================================
+     SELECTED TECHNICIAN
+     ================================================= -->
+
+<div class="form-group">
+
+    <label>
+        Selected Technician
+    </label>
+
+    <input
+        type="text"
+        value="{{ technician_name or 'Technician' }}"
+        readonly
+    >
+
+</div>
+
+
+            <!-- =================================================
+                 DEVICE
+                 ================================================= -->
+
+            <div class="form-group">
+
+                <label for="device_id">
+                    Select Device
+                </label>
+
+                <select
+                    id="device_id"
+                    name="device_id"
+                    required
+                >
+
+                    <option value="">
+                        Select your device
+                    </option>
+
+
+                    {% for device in devices %}
+
+                        <option
+                            value="{{ device.id }}"
+                        >
+
+                            {{ device.brand or "Electronic" }}
+
+                            {% if device.model %}
+
+                                - {{ device.model }}
+
+                            {% endif %}
+
+                            ({{ device.device_type or "Device" }})
+
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <!-- =================================================
+     SERVICE TYPE
+     ================================================= -->
+
+<div class="form-group">
+
+    <label for="service_type">
+        Service Type
+    </label>
+
+    <select
+        id="service_type"
+        name="service_type"
+        required
+    >
+
+        <option value="">
+            Select Service Type
+        </option>
+
+        <option value="Home Visit">
+            🏠 Home Visit
+        </option>
+
+        <option value="Drop-off">
+            🏢 Drop-off
+        </option>
+
+    </select>
+
+</div>
+
+                        
+
+
+
+            <!-- =================================================
+                 PROBLEM
+                 ================================================= -->
+
+            <div class="form-group">
+
+                <label for="problem_description">
+                    Describe the Problem
+                </label>
+
+                <textarea
+                    id="problem_description"
+                    name="problem_description"
+                    rows="5"
+                    placeholder="Example: Mobile screen is broken and touch is not working."
+                    required
+                ></textarea>
+
+            </div>
+
+
+
+            <!-- =================================================
+                 DATE + TIME
+                 ================================================= -->
+
+            <div class="form-row">
+
+
+                <div class="form-group">
+
+                    <label for="preferred_date">
+                        Preferred Date
+                    </label>
+
+                    <input
+                        type="date"
+                        id="preferred_date"
+                        name="preferred_date"
+                        required
+                    >
+
+                </div>
+
+
+
+                <div class="form-group">
+
+                    <label for="preferred_time">
+                        Preferred Time
+                    </label>
+
+                    <input
+                        type="time"
+                        id="preferred_time"
+                        name="preferred_time"
+                        required
+                    >
+
+                </div>
+
+
+            </div>
+
+
+
+            <!-- =================================================
+                 ADDRESS
+                 ================================================= -->
+
+            <div class="form-group">
+
+                <label for="service_address">
+                    Service Address
+                </label>
+
+                <textarea
+                    id="service_address"
+                    name="service_address"
+                    rows="4"
+                    placeholder="Enter the address where the technician should provide the service."
+                    required
+                ></textarea>
+
+            </div>
+
+
+
+            <!-- =================================================
+                 CITY + PINCODE
+                 ================================================= -->
+
+            <div class="form-row">
+
+
+                <div class="form-group">
+
+                    <label for="city">
+                        City
+                    </label>
+
+                    <input
+                        type="text"
+                        id="city"
+                        name="city"
+                        placeholder="Enter city"
+                    >
+
+                </div>
+
+
+
+                <div class="form-group">
+
+                    <label for="pincode">
+                        Pincode
+                    </label>
+
+                    <input
+                        type="text"
+                        id="pincode"
+                        name="pincode"
+                        placeholder="Enter pincode"
+                        maxlength="20"
+                    >
+
+                </div>
+
+
+            </div>
+
+
+
+            <!-- =================================================
+                 ACTIONS
+                 ================================================= -->
+
+            <div class="repair-request-actions">
+
+
+                <button
+                    type="submit"
+                    class="repair-device-button submit-repair-button"
+                >
+
+                    Submit Repair Request →
+
+                </button>
+
+
+                <a
+                    href="{{ url_for('customer_dashboard') }}"
+                    class="back-dashboard-button"
+                >
+
+                    ← Back to Dashboard
+
+                </a>
+
+
+            </div>
+
+
+        </form>
+
+    </div>
+
+
+
+    <!-- =====================================================
+         INFORMATION
+         ===================================================== -->
+
+    <div class="devices-section">
+
+        <div class="system-info-card">
+
+            <div class="system-info-icon">
+                🛡️
+            </div>
+
+
+            <div>
+
+                <h3>
+                    What happens after you submit?
+                </h3>
+
+                <p>
+                    Your repair request will be sent only to the
+                    technician you selected. The request will start
+                    with Pending status.
+                </p>
+
+                <p>
+                    After the technician accepts the request,
+                    the technician can update its progress and
+                    you will receive status notifications.
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+</body>
+
+</html>

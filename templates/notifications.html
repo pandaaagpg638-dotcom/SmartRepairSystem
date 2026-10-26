@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        Notifications | Smart Repair System
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+</head>
+
+
+<body class="devices-page">
+
+
+<div class="devices-wrapper">
+
+
+    <!-- =====================================================
+         HEADER
+         ===================================================== -->
+
+    <div class="devices-header">
+
+        <div>
+
+            <span class="page-badge">
+                NOTIFICATION CENTER
+            </span>
+
+            <h1>
+                Notifications
+            </h1>
+
+            <p>
+                Stay updated about your repair requests and account activity.
+            </p>
+
+        </div>
+
+
+        <div class="device-header-icon">
+            🔔
+        </div>
+
+    </div>
+
+
+
+
+
+    <div class="device-summary">
+
+
+    <!-- =================================================
+         TOTAL NOTIFICATIONS
+         ================================================= -->
+
+    <a
+        href="{{ url_for('customer_notifications') }}"
+        class="summary-card summary-card-link"
+        aria-label="View all notifications"
+    >
+
+        <div class="summary-icon">
+            📋
+        </div>
+
+        <div class="summary-card-content">
+
+            <span>
+                Total Notifications
+            </span>
+
+            <strong>
+                {{ total_notifications }}
+            </strong>
+
+        </div>
+
+        <span class="summary-arrow">
+            →
+        </span>
+
+    </a>
+
+
+
+    <!-- =================================================
+         UNREAD NOTIFICATIONS
+         ================================================= -->
+
+    <a
+        href="{{ url_for('customer_notifications', status='unread') }}"
+        class="summary-card summary-card-link"
+        aria-label="View unread notifications"
+    >
+
+        <div class="summary-icon">
+            🔵
+        </div>
+
+        <div class="summary-card-content">
+
+            <span>
+                Unread
+            </span>
+
+            <strong>
+                {{ unread_notifications }}
+            </strong>
+
+        </div>
+
+        <span class="summary-arrow">
+            →
+        </span>
+
+    </a>
+
+
+</div>
+
+
+
+
+
+    <!-- =====================================================
+         NOTIFICATIONS SECTION
+         ===================================================== -->
+
+    <div class="devices-section">
+
+
+        <!-- SECTION HEADER -->
+
+        <div class="section-heading">
+
+            <div>
+
+                <h2>
+                    Your Notifications
+                </h2>
+
+                <p>
+                    Important updates related to your Smart Repair System account.
+                </p>
+
+            </div>
+
+
+            <span class="device-count">
+
+                {{ total_notifications }}
+
+                Notification{% if total_notifications != 1 %}s{% endif %}
+
+            </span>
+
+        </div>
+
+
+
+        <!-- =================================================
+             NOTIFICATIONS EXIST
+             ================================================= -->
+
+        {% if notifications %}
+
+
+            <div class="devices-grid">
+
+
+                {% for notification in notifications %}
+
+
+                    <div
+                        class="professional-device-card
+                        {% if not notification.is_read %}
+                            notification-unread
+                        {% endif %}"
+                    >
+
+
+                        <!-- =================================
+                             NOTIFICATION TOP
+                             ================================= -->
+
+                        <div class="device-card-top">
+
+
+                            <div class="device-type-icon">
+
+                                {% if "completed" in notification.title|lower %}
+
+                                    ✅
+
+                                {% elif "cancel" in notification.title|lower %}
+
+                                    ❌
+
+                                {% elif "accept" in notification.title|lower %}
+
+                                    🔧
+
+                                {% elif "start" in notification.title|lower %}
+
+                                    🔧
+
+                                {% elif "repair" in notification.title|lower %}
+
+                                    🔧
+
+                                {% else %}
+
+                                    🔔
+
+                                {% endif %}
+
+                            </div>
+
+
+                            {% if not notification.is_read %}
+
+                                <span class="device-status">
+                                    ● Unread
+                                </span>
+
+                            {% else %}
+
+                                <span class="device-status">
+                                    ✓ Read
+                                </span>
+
+                            {% endif %}
+
+
+                        </div>
+
+
+
+                        <!-- =================================
+                             NOTIFICATION TITLE
+                             ================================= -->
+
+                        <h3>
+
+                            {{ notification.title }}
+
+                        </h3>
+
+
+
+                        <!-- =================================
+                             NOTIFICATION MESSAGE
+                             ================================= -->
+
+                        <div class="device-problem">
+
+                            <span>
+                                Notification
+                            </span>
+
+                            <p>
+
+                                {{ notification.message }}
+
+                            </p>
+
+                        </div>
+
+
+
+                        <!-- =================================
+                             DATE
+                             ================================= -->
+
+                        <div class="device-details">
+
+
+                            <div class="device-detail-row">
+
+                                <span>
+                                    📅 Date
+                                </span>
+
+                                <strong>
+
+                                    {{ notification.created_at }}
+
+                                </strong>
+
+                            </div>
+
+
+                            <div class="device-detail-row">
+
+                                <span>
+                                    🔔 Status
+                                </span>
+
+                                <strong>
+
+                                    {% if notification.is_read %}
+
+                                        Read
+
+                                    {% else %}
+
+                                        Unread
+
+                                    {% endif %}
+
+                                </strong>
+
+                            </div>
+
+
+                        </div>
+
+
+
+                        <!-- =================================
+                             ACTION
+                             ================================= -->
+
+                        {% if not notification.is_read %}
+                        
+                            <div class="notification-action">
+
+                                <form
+                                    method="POST"
+                                    action="{{ url_for(
+                                        'mark_notification_as_read',
+                                        notification_id=notification.id
+                                    ) }}"
+                                >
+
+                                <button
+                                    type="submit"
+                                    class="notification-read-button"
+                            >
+                                ✓ Mark as Read
+                                </button>
+
+                            </form>
+
+                        </div>
+                    {% endif %}
+
+
+                    </div>
+
+
+                {% endfor %}
+
+
+            </div>
+
+
+
+        <!-- =================================================
+             NO NOTIFICATIONS
+             ================================================= -->
+
+        {% else %}
+
+
+            <div class="professional-empty-state">
+
+
+                <div class="empty-device-icon">
+                    🔔
+                </div>
+
+
+                <h2>
+                    No Notifications Yet
+                </h2>
+
+
+                <p>
+                    You don't have any notifications right now.
+                    Updates about your repair requests will appear here.
+                </p>
+
+
+            </div>
+
+
+        {% endif %}
+
+
+    </div>
+
+
+
+    <!-- =====================================================
+         FOOTER
+         ===================================================== -->
+
+    <div class="devices-footer">
+
+
+        <a
+            href="{{ url_for('customer_dashboard') }}"
+            class="back-dashboard-button"
+        >
+
+            ← Back to Dashboard
+
+        </a>
+
+
+    </div>
+
+
+</div>
+
+
+</body>
+
+</html>

@@ -1,0 +1,1932 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Customer Reviews | Smart Repair System</title>
+
+    <!-- =====================================================
+         TECHNICIAN THEME
+         ===================================================== -->
+
+    <script>
+        (function () {
+
+            const savedTheme =
+                localStorage.getItem("technicianTheme") || "system";
+
+            const validThemes = [
+                "light",
+                "dark",
+                "system"
+            ];
+
+            const theme =
+                validThemes.includes(savedTheme)
+                    ? savedTheme
+                    : "system";
+
+            document.documentElement.setAttribute(
+                "data-technician-theme",
+                theme
+            );
+
+        })();
+    </script>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+    <style>
+
+        /* =====================================================
+           TECHNICIAN REVIEWS
+           THEME VARIABLES
+           ===================================================== */
+
+        :root {
+
+            --reviews-bg: #f8fafc;
+            --reviews-text: #1e293b;
+            --reviews-heading: #0f172a;
+            --reviews-muted: #64748b;
+
+            --reviews-card: #ffffff;
+            --reviews-card-border: #e2e8f0;
+
+            --reviews-inner: #f8fafc;
+            --reviews-inner-border: #e2e8f0;
+
+            --reviews-header-icon-bg: #fef3c7;
+            --reviews-header-icon-border: #fde68a;
+
+            --reviews-avatar-bg: #e0e7ff;
+            --reviews-avatar-text: #3730a3;
+
+            --reviews-total-icon-bg: #eff6ff;
+            --reviews-rating-icon-bg: #fef3c7;
+
+            --reviews-service-bg: #eff6ff;
+            --reviews-service-text: #2563eb;
+
+            --reviews-count-bg: #f1f5f9;
+            --reviews-count-text: #475569;
+
+            --reviews-review-bg: #ffffff;
+            --reviews-review-border: #e2e8f0;
+
+            --reviews-review-text-bg: #f8fafc;
+            --reviews-review-text-border: #f1f5f9;
+            --reviews-review-text-color: #475569;
+
+            --reviews-detail-border: #f1f5f9;
+            --reviews-detail-color: #64748b;
+            --reviews-detail-strong: #334155;
+
+            --reviews-footer-bg: #ffffff;
+
+            --reviews-shadow:
+                0 5px 20px rgba(15, 23, 42, 0.06);
+
+            --reviews-small-shadow:
+                0 4px 16px rgba(15, 23, 42, 0.04);
+
+            --reviews-star: #f59e0b;
+        }
+
+
+        /* =====================================================
+           EXPLICIT DARK MODE
+           ===================================================== */
+
+        html[data-technician-theme="dark"] {
+
+            --reviews-bg: #0f172a;
+            --reviews-text: #e2e8f0;
+            --reviews-heading: #f8fafc;
+            --reviews-muted: #94a3b8;
+
+            --reviews-card: #1e293b;
+            --reviews-card-border: #334155;
+
+            --reviews-inner: #172033;
+            --reviews-inner-border: #334155;
+
+            --reviews-header-icon-bg: #3a3219;
+            --reviews-header-icon-border: #6b5d25;
+
+            --reviews-avatar-bg: #312e81;
+            --reviews-avatar-text: #c7d2fe;
+
+            --reviews-total-icon-bg: #172554;
+            --reviews-rating-icon-bg: #3a3219;
+
+            --reviews-service-bg: #172554;
+            --reviews-service-text: #93c5fd;
+
+            --reviews-count-bg: #172033;
+            --reviews-count-text: #cbd5e1;
+
+            --reviews-review-bg: #172033;
+            --reviews-review-border: #334155;
+
+            --reviews-review-text-bg: #1e293b;
+            --reviews-review-text-border: #334155;
+            --reviews-review-text-color: #cbd5e1;
+
+            --reviews-detail-border: #334155;
+            --reviews-detail-color: #94a3b8;
+            --reviews-detail-strong: #e2e8f0;
+
+            --reviews-footer-bg: #1e293b;
+
+            --reviews-shadow:
+                0 12px 35px rgba(0, 0, 0, 0.28);
+
+            --reviews-small-shadow:
+                0 8px 25px rgba(0, 0, 0, 0.22);
+
+            --reviews-star: #fbbf24;
+        }
+
+
+        /* =====================================================
+           EXPLICIT LIGHT MODE
+           ===================================================== */
+
+        html[data-technician-theme="light"] {
+
+            --reviews-bg: #f8fafc;
+            --reviews-text: #1e293b;
+            --reviews-heading: #0f172a;
+            --reviews-muted: #64748b;
+
+            --reviews-card: #ffffff;
+            --reviews-card-border: #e2e8f0;
+
+            --reviews-inner: #f8fafc;
+            --reviews-inner-border: #e2e8f0;
+
+            --reviews-header-icon-bg: #fef3c7;
+            --reviews-header-icon-border: #fde68a;
+
+            --reviews-avatar-bg: #e0e7ff;
+            --reviews-avatar-text: #3730a3;
+
+            --reviews-total-icon-bg: #eff6ff;
+            --reviews-rating-icon-bg: #fef3c7;
+
+            --reviews-service-bg: #eff6ff;
+            --reviews-service-text: #2563eb;
+
+            --reviews-count-bg: #f1f5f9;
+            --reviews-count-text: #475569;
+
+            --reviews-review-bg: #ffffff;
+            --reviews-review-border: #e2e8f0;
+
+            --reviews-review-text-bg: #f8fafc;
+            --reviews-review-text-border: #f1f5f9;
+            --reviews-review-text-color: #475569;
+
+            --reviews-detail-border: #f1f5f9;
+            --reviews-detail-color: #64748b;
+            --reviews-detail-strong: #334155;
+
+            --reviews-footer-bg: #ffffff;
+
+            --reviews-shadow:
+                0 5px 20px rgba(15, 23, 42, 0.06);
+
+            --reviews-small-shadow:
+                0 4px 16px rgba(15, 23, 42, 0.04);
+
+            --reviews-star: #f59e0b;
+        }
+
+
+        /* =====================================================
+           SYSTEM MODE
+           ===================================================== */
+
+        @media (prefers-color-scheme: dark) {
+
+            html[data-technician-theme="system"] {
+
+                --reviews-bg: #0f172a;
+                --reviews-text: #e2e8f0;
+                --reviews-heading: #f8fafc;
+                --reviews-muted: #94a3b8;
+
+                --reviews-card: #1e293b;
+                --reviews-card-border: #334155;
+
+                --reviews-inner: #172033;
+                --reviews-inner-border: #334155;
+
+                --reviews-header-icon-bg: #3a3219;
+                --reviews-header-icon-border: #6b5d25;
+
+                --reviews-avatar-bg: #312e81;
+                --reviews-avatar-text: #c7d2fe;
+
+                --reviews-total-icon-bg: #172554;
+                --reviews-rating-icon-bg: #3a3219;
+
+                --reviews-service-bg: #172554;
+                --reviews-service-text: #93c5fd;
+
+                --reviews-count-bg: #172033;
+                --reviews-count-text: #cbd5e1;
+
+                --reviews-review-bg: #172033;
+                --reviews-review-border: #334155;
+
+                --reviews-review-text-bg: #1e293b;
+                --reviews-review-text-border: #334155;
+                --reviews-review-text-color: #cbd5e1;
+
+                --reviews-detail-border: #334155;
+                --reviews-detail-color: #94a3b8;
+                --reviews-detail-strong: #e2e8f0;
+
+                --reviews-footer-bg: #1e293b;
+
+                --reviews-shadow:
+                    0 12px 35px rgba(0, 0, 0, 0.28);
+
+                --reviews-small-shadow:
+                    0 8px 25px rgba(0, 0, 0, 0.22);
+
+                --reviews-star: #fbbf24;
+            }
+        }
+
+
+        /* =====================================================
+           IMPORTANT:
+           OVERRIDE GLOBAL STYLE.CSS
+           ===================================================== */
+
+        html,
+        body {
+
+            margin: 0 !important;
+            padding: 0 !important;
+
+            width: 100% !important;
+            min-width: 100% !important;
+
+            min-height: 100% !important;
+
+            background: var(--reviews-bg) !important;
+            color: var(--reviews-text) !important;
+
+            transition:
+                background-color 0.25s ease,
+                color 0.25s ease;
+        }
+
+
+        body.technician-reviews-page {
+
+            min-height: 100vh !important;
+
+            background: var(--reviews-bg) !important;
+            color: var(--reviews-text) !important;
+
+            overflow-x: hidden !important;
+        }
+
+
+        /* =====================================================
+           MAIN PAGE
+           ===================================================== */
+
+        .technician-reviews-page {
+
+            min-height: 100vh !important;
+
+            width: 100% !important;
+
+            padding: 32px !important;
+
+            box-sizing: border-box !important;
+
+            background: var(--reviews-bg) !important;
+            color: var(--reviews-text) !important;
+        }
+
+
+        .technician-reviews-page *,
+        .technician-reviews-page *::before,
+        .technician-reviews-page *::after {
+
+            box-sizing: border-box;
+        }
+
+
+        .reviews-main-container {
+
+            width: 100%;
+
+            max-width: 1250px;
+
+            margin: 0 auto;
+        }
+
+
+        /* =====================================================
+           TOP HEADER
+           ===================================================== */
+
+        .reviews-top-header {
+
+            background: var(--reviews-card) !important;
+
+            border: 1px solid
+                var(--reviews-card-border) !important;
+
+            border-radius: 18px;
+
+            padding: 24px 28px;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: space-between;
+
+            gap: 20px;
+
+            margin-bottom: 24px;
+
+            box-shadow:
+                var(--reviews-small-shadow);
+
+            color: var(--reviews-text) !important;
+        }
+
+
+        .reviews-header-left {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 16px;
+
+            min-width: 0;
+        }
+
+
+        .reviews-header-icon {
+
+            width: 54px;
+            height: 54px;
+
+            min-width: 54px;
+
+            border-radius: 14px;
+
+            background:
+                var(--reviews-header-icon-bg) !important;
+
+            border: 1px solid
+                var(--reviews-header-icon-border) !important;
+
+            display: flex;
+
+            align-items: center;
+            justify-content: center;
+
+            font-size: 25px;
+        }
+
+
+        .reviews-header-text {
+
+            min-width: 0;
+        }
+
+
+        .reviews-header-text span {
+
+            display: block;
+
+            font-size: 12px;
+
+            font-weight: 800;
+
+            letter-spacing: 0.08em;
+
+            color: var(--reviews-muted) !important;
+
+            margin-bottom: 5px;
+        }
+
+
+        .reviews-header-text h1 {
+
+            margin: 0;
+
+            color: var(--reviews-heading) !important;
+
+            font-size: 28px;
+
+            font-weight: 800;
+
+            line-height: 1.25;
+        }
+
+
+        .reviews-header-text p {
+
+            margin: 6px 0 0;
+
+            color: var(--reviews-muted) !important;
+
+            font-size: 14px;
+
+            line-height: 1.5;
+        }
+
+
+        /* =====================================================
+           PROFILE
+           ===================================================== */
+
+        .reviews-profile-strip {
+
+            background:
+                linear-gradient(
+                    135deg,
+                    var(--reviews-card),
+                    var(--reviews-inner)
+                ) !important;
+
+            border: 1px solid
+                var(--reviews-card-border) !important;
+
+            border-radius: 18px;
+
+            padding: 22px 26px;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: space-between;
+
+            gap: 20px;
+
+            margin-bottom: 24px;
+
+            box-shadow:
+                var(--reviews-small-shadow);
+
+            color: var(--reviews-text) !important;
+        }
+
+
+        .reviews-technician-profile {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 14px;
+        }
+
+
+        .reviews-avatar {
+
+            width: 50px;
+            height: 50px;
+
+            min-width: 50px;
+
+            border-radius: 50%;
+
+            background:
+                var(--reviews-avatar-bg) !important;
+
+            color:
+                var(--reviews-avatar-text) !important;
+
+            display: flex;
+
+            align-items: center;
+            justify-content: center;
+
+            font-size: 20px;
+
+            font-weight: 800;
+        }
+
+
+        .reviews-technician-profile strong {
+
+            display: block;
+
+            color:
+                var(--reviews-heading) !important;
+
+            font-size: 16px;
+
+            font-weight: 800;
+        }
+
+
+        .reviews-technician-profile span {
+
+            display: block;
+
+            margin-top: 4px;
+
+            color:
+                var(--reviews-muted) !important;
+
+            font-size: 13px;
+        }
+
+
+        /* =====================================================
+           STATISTICS
+           ===================================================== */
+
+        .reviews-statistics {
+
+            display: grid;
+
+            grid-template-columns:
+                repeat(2, minmax(0, 1fr));
+
+            gap: 18px;
+
+            margin-bottom: 24px;
+        }
+
+
+        .reviews-stat-card {
+
+            background:
+                var(--reviews-card) !important;
+
+            border: 1px solid
+                var(--reviews-card-border) !important;
+
+            border-radius: 16px;
+
+            padding: 22px;
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 16px;
+
+            box-shadow:
+                var(--reviews-small-shadow);
+
+            color: var(--reviews-text) !important;
+        }
+
+
+        .reviews-stat-icon {
+
+            width: 52px;
+            height: 52px;
+
+            min-width: 52px;
+
+            border-radius: 13px;
+
+            display: flex;
+
+            align-items: center;
+            justify-content: center;
+
+            font-size: 24px;
+        }
+
+
+        .reviews-stat-icon.total {
+
+            background:
+                var(--reviews-total-icon-bg) !important;
+        }
+
+
+        .reviews-stat-icon.rating {
+
+            background:
+                var(--reviews-rating-icon-bg) !important;
+        }
+
+
+        .reviews-stat-content span {
+
+            display: block;
+
+            color:
+                var(--reviews-muted) !important;
+
+            font-size: 13px;
+
+            font-weight: 700;
+        }
+
+
+        .reviews-stat-content strong {
+
+            display: block;
+
+            margin-top: 4px;
+
+            color:
+                var(--reviews-heading) !important;
+
+            font-size: 26px;
+
+            font-weight: 800;
+        }
+
+
+        .reviews-stat-content small {
+
+            display: block;
+
+            margin-top: 2px;
+
+            color:
+                var(--reviews-muted) !important;
+
+            font-size: 12px;
+        }
+
+
+        /* =====================================================
+           REVIEWS CONTENT
+           ===================================================== */
+
+        .reviews-content-card {
+
+            background:
+                var(--reviews-card) !important;
+
+            border: 1px solid
+                var(--reviews-card-border) !important;
+
+            border-radius: 18px;
+
+            overflow: hidden;
+
+            box-shadow:
+                var(--reviews-shadow);
+
+            color:
+                var(--reviews-text) !important;
+        }
+
+
+        .reviews-card-heading {
+
+            padding: 24px 26px;
+
+            border-bottom:
+                1px solid
+                var(--reviews-card-border) !important;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: space-between;
+
+            gap: 15px;
+
+            background:
+                var(--reviews-card) !important;
+        }
+
+
+        .reviews-card-heading span {
+
+            display: block;
+
+            color:
+                var(--reviews-muted) !important;
+
+            font-size: 11px;
+
+            font-weight: 800;
+
+            letter-spacing: 0.08em;
+        }
+
+
+        .reviews-card-heading h2 {
+
+            margin: 5px 0 0;
+
+            color:
+                var(--reviews-heading) !important;
+
+            font-size: 21px;
+
+            font-weight: 800;
+        }
+
+
+        .reviews-card-heading p {
+
+            margin: 5px 0 0;
+
+            color:
+                var(--reviews-muted) !important;
+
+            font-size: 13px;
+
+            line-height: 1.5;
+        }
+
+
+        .reviews-count-badge {
+
+            padding: 8px 13px;
+
+            background:
+                var(--reviews-count-bg) !important;
+
+            border: 1px solid
+                var(--reviews-card-border) !important;
+
+            border-radius: 9px;
+
+            color:
+                var(--reviews-count-text) !important;
+
+            font-size: 13px;
+
+            font-weight: 800;
+
+            white-space: nowrap;
+        }
+
+
+        /* =====================================================
+           REVIEW LIST
+           ===================================================== */
+
+        .reviews-list {
+
+            padding: 22px;
+
+            background:
+                var(--reviews-card) !important;
+        }
+
+
+        .review-item {
+
+            border:
+                1px solid
+                var(--reviews-review-border) !important;
+
+            border-radius: 15px;
+
+            padding: 20px;
+
+            background:
+                var(--reviews-review-bg) !important;
+
+            color:
+                var(--reviews-text) !important;
+
+            transition:
+                border-color 0.2s ease,
+                box-shadow 0.2s ease,
+                transform 0.2s ease,
+                background-color 0.2s ease;
+        }
+
+
+        .review-item:hover {
+
+            border-color:
+                var(--reviews-card-border) !important;
+
+            box-shadow:
+                var(--reviews-small-shadow);
+
+            transform: translateY(-1px);
+        }
+
+
+        .review-item + .review-item {
+
+            margin-top: 16px;
+        }
+
+
+        /* =====================================================
+           REVIEW TOP
+           ===================================================== */
+
+        .review-top {
+
+            display: flex;
+
+            align-items: flex-start;
+
+            justify-content: space-between;
+
+            gap: 15px;
+        }
+
+
+        .review-customer {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 13px;
+        }
+
+
+        .review-customer-avatar {
+
+            width: 44px;
+            height: 44px;
+
+            min-width: 44px;
+
+            border-radius: 50%;
+
+            background:
+                var(--reviews-inner) !important;
+
+            border:
+                1px solid
+                var(--reviews-inner-border) !important;
+
+            color:
+                var(--reviews-detail-strong) !important;
+
+            display: flex;
+
+            align-items: center;
+            justify-content: center;
+
+            font-size: 16px;
+
+            font-weight: 800;
+        }
+
+
+        .review-customer-info strong {
+
+            display: block;
+
+            color:
+                var(--reviews-heading) !important;
+
+            font-size: 15px;
+
+            font-weight: 800;
+        }
+
+
+        .review-service {
+
+            display: inline-block;
+
+            margin-top: 5px;
+
+            padding: 4px 9px;
+
+            background:
+                var(--reviews-service-bg) !important;
+
+            border-radius: 6px;
+
+            color:
+                var(--reviews-service-text) !important;
+
+            font-size: 11px;
+
+            font-weight: 800;
+        }
+
+
+        /* =====================================================
+           RATING
+           ===================================================== */
+
+        .review-rating-box {
+
+            text-align: right;
+        }
+
+
+        .review-stars {
+
+            color:
+                var(--reviews-star) !important;
+
+            font-size: 17px;
+
+            letter-spacing: 2px;
+
+            white-space: nowrap;
+        }
+
+
+        .review-rating-number {
+
+            display: block;
+
+            margin-top: 4px;
+
+            color:
+                var(--reviews-muted) !important;
+
+            font-size: 12px;
+
+            font-weight: 800;
+        }
+
+
+        /* =====================================================
+           REVIEW TEXT
+           ===================================================== */
+
+        .review-text {
+
+            margin-top: 18px;
+
+            padding: 15px 16px;
+
+            background:
+                var(--reviews-review-text-bg) !important;
+
+            border:
+                1px solid
+                var(--reviews-review-text-border) !important;
+
+            border-radius: 10px;
+
+            color:
+                var(--reviews-review-text-color) !important;
+
+            font-size: 14px;
+
+            line-height: 1.65;
+        }
+
+
+        .review-no-text {
+
+            color:
+                var(--reviews-muted) !important;
+
+            font-style: italic;
+        }
+
+
+        /* =====================================================
+           REVIEW DETAILS
+           ===================================================== */
+
+        .review-details {
+
+            margin-top: 17px;
+
+            padding-top: 15px;
+
+            border-top:
+                1px solid
+                var(--reviews-detail-border) !important;
+
+            display: flex;
+
+            flex-wrap: wrap;
+
+            gap: 10px 22px;
+        }
+
+
+        .review-detail {
+
+            color:
+                var(--reviews-detail-color) !important;
+
+            font-size: 12px;
+        }
+
+
+        .review-detail strong {
+
+            color:
+                var(--reviews-detail-strong) !important;
+
+            font-weight: 800;
+        }
+
+
+        /* =====================================================
+           EMPTY STATE
+           ===================================================== */
+
+        .reviews-empty {
+
+            padding: 55px 25px;
+
+            text-align: center;
+
+            background:
+                var(--reviews-card) !important;
+
+            color:
+                var(--reviews-text) !important;
+        }
+
+
+        .reviews-empty-icon {
+
+            width: 65px;
+            height: 65px;
+
+            margin: 0 auto 16px;
+
+            border-radius: 17px;
+
+            background:
+                var(--reviews-inner) !important;
+
+            border:
+                1px solid
+                var(--reviews-inner-border) !important;
+
+            display: flex;
+
+            align-items: center;
+            justify-content: center;
+
+            font-size: 28px;
+        }
+
+
+        .reviews-empty h3 {
+
+            margin: 0;
+
+            color:
+                var(--reviews-heading) !important;
+
+            font-size: 19px;
+        }
+
+
+        .reviews-empty p {
+
+            max-width: 450px;
+
+            margin: 8px auto 0;
+
+            color:
+                var(--reviews-muted) !important;
+
+            font-size: 14px;
+
+            line-height: 1.6;
+        }
+
+
+        /* =====================================================
+           BOTTOM NAVIGATION
+           ===================================================== */
+
+        .reviews-bottom-navigation {
+
+            margin-top: 24px;
+
+            display: flex;
+
+            justify-content: flex-end;
+        }
+
+
+        .reviews-back-button {
+
+            display: inline-flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            gap: 8px;
+
+            padding: 11px 18px;
+
+            border-radius: 10px;
+
+            background:
+                var(--reviews-card) !important;
+
+            color:
+                var(--reviews-text) !important;
+
+            border:
+                1px solid
+                var(--reviews-card-border) !important;
+
+            text-decoration: none;
+
+            font-size: 14px;
+
+            font-weight: 800;
+
+            transition:
+                background-color 0.2s ease,
+                border-color 0.2s ease,
+                transform 0.2s ease,
+                color 0.2s ease;
+        }
+
+
+        .reviews-back-button:hover {
+
+            background:
+                var(--reviews-inner) !important;
+
+            color:
+                var(--reviews-heading) !important;
+
+            transform: translateY(-1px);
+        }
+
+
+        /* =====================================================
+           FOOTER
+           ===================================================== */
+
+        .reviews-footer {
+
+            margin-top: 24px;
+
+            padding: 18px 22px;
+
+            background:
+                var(--reviews-footer-bg) !important;
+
+            border:
+                1px solid
+                var(--reviews-card-border) !important;
+
+            border-radius: 14px;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: space-between;
+
+            gap: 15px;
+
+            color:
+                var(--reviews-muted) !important;
+
+            font-size: 12px;
+
+            box-shadow:
+                var(--reviews-small-shadow);
+        }
+
+
+        /* =====================================================
+           FINAL DARK-MODE FORCE
+           ===================================================== */
+
+        html[data-technician-theme="dark"]
+        body.technician-reviews-page,
+        html[data-technician-theme="dark"]
+        body.technician-reviews-page
+        .technician-reviews-page {
+
+            background:
+                #0f172a !important;
+
+            color:
+                #e2e8f0 !important;
+        }
+
+
+        html[data-technician-theme="dark"]
+        .reviews-top-header,
+        html[data-technician-theme="dark"]
+        .reviews-profile-strip,
+        html[data-technician-theme="dark"]
+        .reviews-stat-card,
+        html[data-technician-theme="dark"]
+        .reviews-content-card,
+        html[data-technician-theme="dark"]
+        .reviews-list,
+        html[data-technician-theme="dark"]
+        .review-item,
+        html[data-technician-theme="dark"]
+        .reviews-footer {
+
+            background:
+                #1e293b !important;
+        }
+
+
+        html[data-technician-theme="dark"]
+        .reviews-card-heading {
+
+            background:
+                #1e293b !important;
+        }
+
+
+        html[data-technician-theme="dark"]
+        .review-text {
+
+            background:
+                #172033 !important;
+        }
+
+
+        html[data-technician-theme="dark"]
+        .review-customer-avatar {
+
+            background:
+                #172033 !important;
+        }
+
+
+        /* =====================================================
+           FINAL SYSTEM-DARK FORCE
+           ===================================================== */
+
+        @media (prefers-color-scheme: dark) {
+
+            html[data-technician-theme="system"]
+            body.technician-reviews-page {
+
+                background:
+                    #0f172a !important;
+
+                color:
+                    #e2e8f0 !important;
+            }
+
+
+            html[data-technician-theme="system"]
+            .reviews-top-header,
+            html[data-technician-theme="system"]
+            .reviews-profile-strip,
+            html[data-technician-theme="system"]
+            .reviews-stat-card,
+            html[data-technician-theme="system"]
+            .reviews-content-card,
+            html[data-technician-theme="system"]
+            .reviews-list,
+            html[data-technician-theme="system"]
+            .review-item,
+            html[data-technician-theme="system"]
+            .reviews-footer {
+
+                background:
+                    #1e293b !important;
+            }
+
+
+            html[data-technician-theme="system"]
+            .reviews-card-heading {
+
+                background:
+                    #1e293b !important;
+            }
+
+
+            html[data-technician-theme="system"]
+            .review-text {
+
+                background:
+                    #172033 !important;
+            }
+        }
+
+
+        /* =====================================================
+           MOBILE
+           ===================================================== */
+
+        @media (max-width: 700px) {
+
+            .technician-reviews-page {
+
+                padding: 16px !important;
+            }
+
+
+            .reviews-top-header {
+
+                flex-direction: column;
+
+                align-items: flex-start;
+            }
+
+
+            .reviews-profile-strip {
+
+                flex-direction: column;
+
+                align-items: flex-start;
+            }
+
+
+            .reviews-statistics {
+
+                grid-template-columns: 1fr;
+            }
+
+
+            .review-top {
+
+                flex-direction: column;
+            }
+
+
+            .review-rating-box {
+
+                text-align: left;
+            }
+
+
+            .reviews-footer {
+
+                flex-direction: column;
+
+                align-items: flex-start;
+            }
+
+
+            .reviews-card-heading {
+
+                flex-direction: column;
+
+                align-items: flex-start;
+            }
+
+
+            .reviews-count-badge {
+
+                align-self: flex-start;
+            }
+
+
+            .reviews-bottom-navigation {
+
+                justify-content: stretch;
+            }
+
+
+            .reviews-back-button {
+
+                width: 100%;
+            }
+        }
+
+
+        @media (max-width: 500px) {
+
+            .technician-reviews-page {
+
+                padding: 12px !important;
+            }
+
+
+            .reviews-top-header {
+
+                padding: 20px;
+            }
+
+
+            .reviews-profile-strip {
+
+                padding: 18px;
+            }
+
+
+            .reviews-stat-card {
+
+                padding: 18px;
+            }
+
+
+            .reviews-card-heading {
+
+                padding: 20px;
+            }
+
+
+            .reviews-list {
+
+                padding: 14px;
+            }
+
+
+            .review-item {
+
+                padding: 16px;
+            }
+
+
+            .reviews-header-text h1 {
+
+                font-size: 24px;
+            }
+        }
+
+    </style>
+</head>
+
+
+<body class="technician-reviews-page">
+
+    <div class="reviews-main-container">
+
+        <!-- =================================================
+             TOP HEADER
+             ================================================= -->
+
+        <header class="reviews-top-header">
+
+            <div class="reviews-header-left">
+
+                <div class="reviews-header-icon">
+                    ⭐
+                </div>
+
+                <div class="reviews-header-text">
+
+                    <span>
+                        TECHNICIAN PORTAL
+                    </span>
+
+                    <h1>
+                        Customer Reviews
+                    </h1>
+
+                    <p>
+                        View feedback and ratings shared by your customers.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <!-- =================================================
+             PROFILE
+             ================================================= -->
+
+        <section class="reviews-profile-strip">
+
+            <div class="reviews-technician-profile">
+
+                <div class="reviews-avatar">
+
+                    {{ full_name[0]|upper }}
+
+                </div>
+
+                <div>
+
+                    <strong>
+                        {{ full_name }}
+                    </strong>
+
+                    <span>
+                        Technician • Customer Feedback
+                    </span>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =================================================
+             STATISTICS
+             ================================================= -->
+
+        <section class="reviews-statistics">
+
+            <!-- TOTAL REVIEWS -->
+
+            <div class="reviews-stat-card">
+
+                <div class="reviews-stat-icon total">
+                    ⭐
+                </div>
+
+                <div class="reviews-stat-content">
+
+                    <span>
+                        Total Reviews
+                    </span>
+
+                    <strong>
+                        {{ review_count }}
+                    </strong>
+
+                    <small>
+                        Customer feedback received
+                    </small>
+
+                </div>
+
+            </div>
+
+
+            <!-- AVERAGE RATING -->
+
+            <div class="reviews-stat-card">
+
+                <div class="reviews-stat-icon rating">
+                    ★
+                </div>
+
+                <div class="reviews-stat-content">
+
+                    <span>
+                        Average Rating
+                    </span>
+
+                    <strong>
+                        {{ average_rating }}
+                    </strong>
+
+                    <small>
+                        Out of 5 stars
+                    </small>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =================================================
+             REVIEWS
+             ================================================= -->
+
+        <section class="reviews-content-card">
+
+            <div class="reviews-card-heading">
+
+                <div>
+
+                    <span>
+                        CUSTOMER FEEDBACK
+                    </span>
+
+                    <h2>
+                        Reviews & Ratings
+                    </h2>
+
+                    <p>
+                        Feedback received from customers after completed repairs.
+                    </p>
+
+                </div>
+
+
+                <div class="reviews-count-badge">
+
+                    {{ review_count }}
+
+                    {% if review_count == 1 %}
+                        Review
+                    {% else %}
+                        Reviews
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+
+            {% if reviews %}
+
+                <div class="reviews-list">
+
+                    {% for review in reviews %}
+
+                    <article class="review-item">
+
+                        <!-- REVIEW TOP -->
+
+                        <div class="review-top">
+
+                            <!-- CUSTOMER -->
+
+                            <div class="review-customer">
+
+                                <div class="review-customer-avatar">
+
+                                    {{ review.customer_name[0]|upper }}
+
+                                </div>
+
+
+                                <div class="review-customer-info">
+
+                                    <strong>
+                                        {{ review.customer_name }}
+                                    </strong>
+
+                                    <span class="review-service">
+                                        {{ review.service_name }}
+                                    </span>
+
+                                </div>
+
+                            </div>
+
+
+                            <!-- RATING -->
+
+                            <div class="review-rating-box">
+
+                                <div class="review-stars">
+
+                                    {% for i in range(1, 6) %}
+
+                                        {% if i <= review.rating|int %}
+                                            ★
+                                        {% else %}
+                                            ☆
+                                        {% endif %}
+
+                                    {% endfor %}
+
+                                </div>
+
+                                <span class="review-rating-number">
+
+                                    {{ review.rating }}/5
+
+                                </span>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- REVIEW TEXT -->
+
+                        <div class="review-text">
+
+                            {% if review.review_text %}
+
+                                {{ review.review_text }}
+
+                            {% else %}
+
+                                <span class="review-no-text">
+
+                                    Customer provided a rating
+                                    without written feedback.
+
+                                </span>
+
+                            {% endif %}
+
+                        </div>
+
+
+                        <!-- REVIEW DETAILS -->
+
+                        <div class="review-details">
+
+                            <div class="review-detail">
+
+                                🔧
+
+                                <strong>
+                                    Service:
+                                </strong>
+
+                                {{ review.service_name }}
+
+                            </div>
+
+
+                            <div class="review-detail">
+
+                                🛠️
+
+                                <strong>
+                                    Repair:
+                                </strong>
+
+                                #{{ review.repair_request_id }}
+
+                            </div>
+
+
+                            <div class="review-detail">
+
+                                📅
+
+                                <strong>
+                                    Date:
+                                </strong>
+
+                                {{ review.created_at }}
+
+                            </div>
+
+                        </div>
+
+                    </article>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <!-- =================================================
+                     EMPTY STATE
+                     ================================================= -->
+
+                <div class="reviews-empty">
+
+                    <div class="reviews-empty-icon">
+                        ⭐
+                    </div>
+
+                    <h3>
+                        No Customer Reviews Yet
+                    </h3>
+
+                    <p>
+                        Customer reviews will appear here after customers
+                        complete their repairs and submit their feedback.
+                    </p>
+
+                </div>
+
+            {% endif %}
+
+        </section>
+
+
+        <!-- =================================================
+             BACK TO DASHBOARD
+             ================================================= -->
+
+        <div class="reviews-bottom-navigation">
+
+            <a
+                href="{{ url_for('technician_dashboard') }}"
+                class="reviews-back-button"
+            >
+                ← Back to Dashboard
+            </a>
+
+        </div>
+
+
+        <!-- =================================================
+             FOOTER
+             ================================================= -->
+
+        <footer class="reviews-footer">
+
+            <span>
+                Smart Repair System • Technician Portal
+            </span>
+
+            <span>
+                Customer Feedback & Reviews
+            </span>
+
+        </footer>
+
+    </div>
+
+
+    <!-- =====================================================
+         THEME RE-APPLY
+         Keeps the page synchronized with technicianTheme
+         ===================================================== -->
+
+    <script>
+
+        (function () {
+
+            function applyTechnicianTheme() {
+
+                const savedTheme =
+                    localStorage.getItem("technicianTheme") || "system";
+
+                const validThemes = [
+                    "light",
+                    "dark",
+                    "system"
+                ];
+
+                const theme =
+                    validThemes.includes(savedTheme)
+                        ? savedTheme
+                        : "system";
+
+                document.documentElement.setAttribute(
+                    "data-technician-theme",
+                    theme
+                );
+
+            }
+
+            applyTechnicianTheme();
+
+
+            /*
+             * If another technician page changes the theme
+             * and returns to this page, keep it synchronized.
+             */
+
+            window.addEventListener(
+                "storage",
+                function (event) {
+
+                    if (
+                        event.key === "technicianTheme"
+                    ) {
+
+                        applyTechnicianTheme();
+
+                    }
+
+                }
+            );
+
+
+            /*
+             * System theme change
+             */
+
+            const mediaQuery =
+                window.matchMedia(
+                    "(prefers-color-scheme: dark)"
+                );
+
+            if (mediaQuery.addEventListener) {
+
+                mediaQuery.addEventListener(
+                    "change",
+                    function () {
+
+                        const currentTheme =
+                            localStorage.getItem(
+                                "technicianTheme"
+                            ) || "system";
+
+                        if (currentTheme === "system") {
+
+                            applyTechnicianTheme();
+
+                        }
+
+                    }
+                );
+
+            }
+
+        })();
+
+    </script>
+
+</body>
+
+</html>

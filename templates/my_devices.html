@@ -1,0 +1,820 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>My Devices | Smart Repair System</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+</head>
+
+
+<body class="devices-page">
+
+
+<div class="devices-wrapper">
+
+
+    <!-- =====================================================
+         HEADER
+    ====================================================== -->
+
+    <header class="devices-header">
+
+        <div class="devices-header-content">
+
+            <span class="page-badge">
+                DEVICE MANAGEMENT
+            </span>
+
+            <h1>
+                My Devices
+            </h1>
+
+            <p>
+                Manage your registered electronic devices and request
+                professional repair services whenever you need them.
+            </p>
+
+        </div>
+
+
+        <div class="devices-header-icon">
+            📱
+        </div>
+
+    </header>
+
+
+
+    <!-- =====================================================
+         SUMMARY CARDS
+    ====================================================== -->
+
+    <section class="device-summary">
+
+
+        <div class="summary-card">
+
+            <div class="summary-icon">
+                📱
+            </div>
+
+            <div class="summary-content">
+
+                <span>
+                    Total Devices
+                </span>
+
+                <strong>
+                    {{ devices|length }}
+                </strong>
+
+            </div>
+
+        </div>
+
+
+
+        <div class="summary-card">
+
+            <div class="summary-icon">
+                🔧
+            </div>
+
+            <div class="summary-content">
+
+                <span>
+                    Repair Available
+                </span>
+
+                <strong>
+                    {{ devices|length }}
+                </strong>
+
+            </div>
+
+        </div>
+
+
+
+        <div class="summary-card">
+
+            <div class="summary-icon">
+                🛡️
+            </div>
+
+            <div class="summary-content">
+
+                <span>
+                    Device Status
+                </span>
+
+                <strong class="active-status">
+                    Active
+                </strong>
+
+            </div>
+
+        </div>
+
+
+    </section>
+
+
+
+    <!-- =====================================================
+         DEVICE SECTION HEADER
+    ====================================================== -->
+
+    <section class="devices-section">
+
+
+        <div class="section-heading">
+
+            <div>
+
+                <span class="section-label">
+                    YOUR DEVICE COLLECTION
+                </span>
+
+                <h2>
+                    Registered Devices
+                </h2>
+
+                <p>
+                    View, manage or request repair for your devices.
+                </p>
+
+            </div>
+
+
+            <button
+                type="button"
+                class="add-device-button"
+                onclick="openAddDeviceModal()"
+            >
+                <span class="add-icon">+</span>
+                Add Device
+            </button>
+
+        </div>
+
+
+
+        <!-- =================================================
+             DEVICE LIST
+        ================================================== -->
+
+        {% if devices %}
+
+            <div class="devices-grid">
+
+
+                {% for device in devices %}
+
+
+                    <article class="professional-device-card">
+
+
+                        <!-- DEVICE TOP -->
+
+                        <div class="device-card-top">
+
+
+                            <div class="device-type-icon">
+
+                                {% if device.device_type|lower == "mobile" %}
+
+                                    📱
+
+                                {% elif device.device_type|lower == "laptop" %}
+
+                                    💻
+
+                                {% elif device.device_type|lower == "tablet" %}
+
+                                    📲
+
+                                {% elif device.device_type|lower == "tv" %}
+
+                                    📺
+
+                                {% elif device.device_type|lower == "computer" %}
+
+                                    🖥️
+
+                                {% elif device.device_type|lower == "desktop" %}
+
+                                    🖥️
+
+                                {% elif device.device_type|lower == "printer" %}
+
+                                    🖨️
+
+                                {% elif device.device_type|lower == "camera" %}
+
+                                    📷
+
+                                {% else %}
+
+                                    ⚙️
+
+                                {% endif %}
+
+                            </div>
+
+
+                            <span class="device-status">
+                                ● Registered
+                            </span>
+
+
+                        </div>
+
+
+
+                        <!-- DEVICE TITLE -->
+
+                        <div class="device-title-area">
+
+                            <h3>
+
+                                {{ device.brand or "Electronic Device" }}
+
+                                {% if device.model %}
+                                    {{ device.model }}
+                                {% endif %}
+
+                            </h3>
+
+
+                            <span class="device-type">
+
+                                {{ device.device_type or "Electronic Device" }}
+
+                            </span>
+
+                        </div>
+
+
+
+                        <!-- DEVICE DETAILS -->
+
+                        <div class="device-details">
+
+
+                            {% if device.brand %}
+
+                            <div class="device-detail-row">
+
+                                <span>
+                                    🏷️ Brand
+                                </span>
+
+                                <strong>
+                                    {{ device.brand }}
+                                </strong>
+
+                            </div>
+
+                            {% endif %}
+
+
+
+                            {% if device.model %}
+
+                            <div class="device-detail-row">
+
+                                <span>
+                                    📦 Model
+                                </span>
+
+                                <strong>
+                                    {{ device.model }}
+                                </strong>
+
+                            </div>
+
+                            {% endif %}
+
+
+
+                            {% if device.serial_number %}
+
+                            <div class="device-detail-row">
+
+                                <span>
+                                    🔢 Serial Number
+                                </span>
+
+                                <strong>
+                                    {{ device.serial_number }}
+                                </strong>
+
+                            </div>
+
+                            {% endif %}
+
+
+
+                            {% if device.purchase_date %}
+
+                            <div class="device-detail-row">
+
+                                <span>
+                                    📅 Purchase Date
+                                </span>
+
+                                <strong>
+                                    {{ device.purchase_date }}
+                                </strong>
+
+                            </div>
+
+                            {% endif %}
+
+
+                        </div>
+
+
+
+                        <!-- PROBLEM -->
+
+                        <div class="device-problem">
+
+                            <span>
+                                CURRENT PROBLEM
+                            </span>
+
+                            <p>
+
+                                {% if device.problem_description %}
+
+                                    {{ device.problem_description }}
+
+                                {% else %}
+
+                                    No problem description provided.
+
+                                {% endif %}
+
+                            </p>
+
+                        </div>
+
+
+
+                        <!-- ================= DEVICE ACTIONS ================= -->
+                         <div class="device-actions">
+                            <button
+                                type="button"
+                                class="repair-device-button"
+                                onclick="showRepairMessage()"
+                            >
+                            <span>🔧</span>
+                                Request Repair
+                            </button>
+                            <form
+                                action="{{ url_for('delete_device', device_id=device.id) }}"
+                                method="POST"
+                                class="delete-device-form"
+                                onsubmit="return confirm('Are you sure you want to remove this device?');"
+                            >
+                                <button
+                                    type="submit"
+                                    class="delete-device-button"
+                                >
+                                    <span>🗑</span>
+                                    Remove Device
+                                </button>
+                            </form>
+                        </div>
+
+
+                    </article>
+
+
+                {% endfor %}
+
+
+            </div>
+
+
+        {% else %}
+
+
+            <!-- =================================================
+                 EMPTY STATE
+            ================================================== -->
+
+            <div class="professional-empty-state">
+
+
+                <div class="empty-device-icon">
+                    📱
+                </div>
+
+
+                <span class="empty-label">
+                    DEVICE MANAGEMENT
+                </span>
+
+
+                <h2>
+                    No Devices Added Yet
+                </h2>
+
+
+                <p>
+                    You haven't registered any electronic devices yet.
+                    Add your first device to quickly manage repairs,
+                    service requests and device information.
+                </p>
+
+
+                <button
+                    type="button"
+                    class="empty-add-button"
+                    onclick="openAddDeviceModal()"
+                >
+                    + Add Your First Device
+                </button>
+
+
+            </div>
+
+
+        {% endif %}
+
+
+    </section>
+
+
+
+    <!-- =====================================================
+         BACK TO DASHBOARD
+    ====================================================== -->
+
+    <footer class="devices-footer">
+
+        <a
+            href="{{ url_for('customer_dashboard') }}"
+            class="back-dashboard-button"
+        >
+            ← Back to Dashboard
+        </a>
+
+    </footer>
+
+
+</div>
+
+
+
+<!-- =========================================================
+     ADD DEVICE MODAL
+========================================================== -->
+
+<div
+    id="addDeviceModal"
+    class="device-modal"
+>
+
+
+    <div class="device-modal-overlay"
+         onclick="closeAddDeviceModal()">
+    </div>
+
+
+    <div class="device-modal-content">
+
+
+        <div class="modal-header">
+
+            <div>
+
+                <span class="modal-label">
+                    DEVICE MANAGEMENT
+                </span>
+
+                <h2>
+                    Add New Device
+                </h2>
+
+                <p>
+                    Enter your device information below.
+                </p>
+
+            </div>
+
+
+            <button
+                type="button"
+                class="modal-close"
+                onclick="closeAddDeviceModal()"
+            >
+                ×
+            </button>
+
+        </div>
+
+
+
+        <!-- =================================================
+             ADD DEVICE FORM
+        ================================================== -->
+
+        <form
+            action="{{ url_for('add_device') }}"
+            method="POST"
+            class="add-device-form"
+        >
+
+
+            <div class="form-grid">
+
+
+                <!-- DEVICE TYPE -->
+
+                <div class="form-group">
+
+                    <label for="device_type">
+                        Device Type
+                    </label>
+
+                    <select
+                        id="device_type"
+                        name="device_type"
+                        required
+                    >
+
+                        <option value="">
+                            Select Device Type
+                        </option>
+
+                        <option value="Mobile">
+                            📱 Mobile
+                        </option>
+
+                        <option value="Laptop">
+                            💻 Laptop
+                        </option>
+
+                        <option value="Tablet">
+                            📲 Tablet
+                        </option>
+
+                        <option value="TV">
+                            📺 TV
+                        </option>
+
+                        <option value="Computer">
+                            🖥️ Computer
+                        </option>
+
+                        <option value="Printer">
+                            🖨️ Printer
+                        </option>
+
+                        <option value="Camera">
+                            📷 Camera
+                        </option>
+
+                        <option value="Other">
+                            ⚙️ Other
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+
+                <!-- BRAND -->
+
+                <div class="form-group">
+
+                    <label for="brand">
+                        Brand
+                    </label>
+
+                    <input
+                        type="text"
+                        id="brand"
+                        name="brand"
+                        placeholder="e.g. Samsung, Apple, Dell"
+                        required
+                    >
+
+                </div>
+
+
+
+                <!-- MODEL -->
+
+                <div class="form-group">
+
+                    <label for="model">
+                        Model
+                    </label>
+
+                    <input
+                        type="text"
+                        id="model"
+                        name="model"
+                        placeholder="Enter device model"
+                    >
+
+                </div>
+
+
+
+                <!-- SERIAL NUMBER -->
+
+                <div class="form-group">
+
+                    <label for="serial_number">
+                        Serial Number
+                    </label>
+
+                    <input
+                        type="text"
+                        id="serial_number"
+                        name="serial_number"
+                        placeholder="Enter serial number"
+                    >
+
+                </div>
+
+
+
+                <!-- PURCHASE DATE -->
+
+                <div class="form-group">
+
+                    <label for="purchase_date">
+                        Purchase Date
+                    </label>
+
+                    <input
+                        type="date"
+                        id="purchase_date"
+                        name="purchase_date"
+                    >
+
+                </div>
+
+
+            </div>
+
+
+
+            <!-- PROBLEM -->
+
+            <div class="form-group full-width">
+
+                <label for="problem_description">
+                    Current Problem
+                </label>
+
+                <textarea
+                    id="problem_description"
+                    name="problem_description"
+                    rows="4"
+                    placeholder="Describe the problem with your device..."
+                ></textarea>
+
+            </div>
+
+
+
+            <!-- MODAL ACTIONS -->
+
+            <div class="modal-actions">
+
+                <button
+                    type="button"
+                    class="cancel-button"
+                    onclick="closeAddDeviceModal()"
+                >
+                    Cancel
+                </button>
+
+
+                <button
+                    type="submit"
+                    class="save-device-button"
+                >
+                    ✓ Save Device
+                </button>
+
+            </div>
+
+
+        </form>
+
+
+    </div>
+
+</div>
+
+
+
+<!-- =========================================================
+     JAVASCRIPT
+========================================================== -->
+
+<script>
+
+function openAddDeviceModal() {
+
+    const modal = document.getElementById("addDeviceModal");
+
+    if (modal) {
+
+        modal.classList.add("active");
+
+        document.body.classList.add("modal-open");
+
+    }
+
+}
+
+
+function closeAddDeviceModal() {
+
+    const modal = document.getElementById("addDeviceModal");
+
+    if (modal) {
+
+        modal.classList.remove("active");
+
+        document.body.classList.remove("modal-open");
+
+    }
+
+}
+
+
+function showRepairMessage() {
+
+    alert(
+        "Repair Request\n\n" +
+        "The repair booking system will be connected here next."
+    );
+
+}
+
+
+document.addEventListener("keydown", function(event) {
+
+    if (event.key === "Escape") {
+
+        closeAddDeviceModal();
+
+    }
+
+});
+
+
+</script>
+
+
+</body>
+
+</html>
+<script>
+function openAddDeviceModal() {
+    const modal = document.getElementById("addDeviceModal");
+
+    if (modal) {
+        modal.style.display = "flex";
+    }
+}
+
+function closeAddDeviceModal() {
+    const modal = document.getElementById("addDeviceModal");
+
+    if (modal) {
+        modal.style.display = "none";
+    }
+}
+
+function showRepairMessage() {
+    alert("Repair Request will be available soon.");
+}
+</script>
+

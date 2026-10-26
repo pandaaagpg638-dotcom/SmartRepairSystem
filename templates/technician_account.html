@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <!-- Browser theme support -->
+    <meta name="color-scheme" content="light dark">
+
+    <title>
+        Account | Smart Repair Technician Portal
+    </title>
+
+
+    <!-- =====================================================
+         TECHNICIAN THEME ENGINE
+         ===================================================== -->
+
+    <script>
+
+        (function () {
+
+            const THEME_KEY = "technicianTheme";
+
+
+            /* =================================================
+               GET SAVED THEME
+               ================================================= */
+
+            function getSavedTheme() {
+
+                let theme =
+                    localStorage.getItem(THEME_KEY);
+
+                if (
+                    theme !== "light" &&
+                    theme !== "dark" &&
+                    theme !== "system"
+                ) {
+
+                    theme = "system";
+
+                }
+
+                return theme;
+
+            }
+
+
+            /* =================================================
+               GET ACTUAL THEME
+               ================================================= */
+
+            function getActualTheme(theme) {
+
+                if (theme === "system") {
+
+                    return window.matchMedia(
+                        "(prefers-color-scheme: dark)"
+                    ).matches
+                        ? "dark"
+                        : "light";
+
+                }
+
+                return theme;
+
+            }
+
+
+            /* =================================================
+               APPLY THEME
+               ================================================= */
+
+            function applyTechnicianTheme() {
+
+                const savedTheme =
+                    getSavedTheme();
+
+                const actualTheme =
+                    getActualTheme(savedTheme);
+
+
+                /*
+                 * Apply actual theme to HTML.
+                 */
+                document.documentElement.setAttribute(
+                    "data-technician-theme",
+                    actualTheme
+                );
+
+
+                /*
+                 * Keep saved preference available.
+                 */
+                document.documentElement.setAttribute(
+                    "data-technician-saved-theme",
+                    savedTheme
+                );
+
+
+                /*
+                 * Browser UI theme.
+                 */
+                document.documentElement.style.colorScheme =
+                    actualTheme;
+
+
+                /*
+                 * Apply to body when available.
+                 */
+                if (document.body) {
+
+                    document.body.setAttribute(
+                        "data-technician-theme",
+                        actualTheme
+                    );
+
+                    document.body.classList.remove(
+                        "technician-dark-mode",
+                        "technician-light-mode"
+                    );
+
+                    document.body.classList.add(
+                        actualTheme === "dark"
+                            ? "technician-dark-mode"
+                            : "technician-light-mode"
+                    );
+
+                }
+
+            }
+
+
+            /*
+             * Apply before page is displayed.
+             * This helps prevent light-theme flash.
+             */
+            applyTechnicianTheme();
+
+
+            /*
+             * Apply again when DOM is ready.
+             */
+            document.addEventListener(
+                "DOMContentLoaded",
+                function () {
+
+                    applyTechnicianTheme();
+
+                }
+            );
+
+
+            /*
+             * Listen for theme changes from
+             * another Technician page.
+             */
+            window.addEventListener(
+                "storage",
+                function (event) {
+
+                    if (
+                        event.key === THEME_KEY
+                    ) {
+
+                        applyTechnicianTheme();
+
+                    }
+
+                }
+            );
+
+
+            /*
+             * Listen for same-page custom event.
+             */
+            window.addEventListener(
+                "technician-theme-changed",
+                function () {
+
+                    applyTechnicianTheme();
+
+                }
+            );
+
+
+            /*
+             * Listen for system theme changes.
+             */
+            const systemTheme =
+                window.matchMedia(
+                    "(prefers-color-scheme: dark)"
+                );
+
+
+            if (systemTheme.addEventListener) {
+
+                systemTheme.addEventListener(
+                    "change",
+                    function () {
+
+                        if (
+                            getSavedTheme() === "system"
+                        ) {
+
+                            applyTechnicianTheme();
+
+                        }
+
+                    }
+                );
+
+            }
+
+
+            /*
+             * Fallback check.
+             */
+            setInterval(
+                function () {
+
+                    const currentTheme =
+                        getSavedTheme();
+
+                    const actualTheme =
+                        getActualTheme(currentTheme);
+
+                    const appliedTheme =
+                        document.documentElement.getAttribute(
+                            "data-technician-theme"
+                        );
+
+                    if (
+                        actualTheme !== appliedTheme
+                    ) {
+
+                        applyTechnicianTheme();
+
+                    }
+
+                },
+                1000
+            );
+
+        })();
+
+    </script>
+
+
+    <!-- =====================================================
+         MAIN WEBSITE CSS
+         ===================================================== -->
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+
+    <!-- =====================================================
+         ACCOUNT PAGE THEME CSS
+         ===================================================== -->
+
+    <style>
+
+
+        /* =================================================
+           GLOBAL
+           ================================================= */
+
+        html,
+        body {
+
+            margin: 0 !important;
+            padding: 0 !important;
+
+            width: 100%;
+            min-height: 100%;
+
+            transition:
+                background-color 0.25s ease,
+                color 0.25s ease;
+
+        }
+
+
+        /* =================================================
+           LIGHT THEME
+           ================================================= */
+
+        html[data-technician-theme="light"],
+        html[data-technician-theme="light"] body {
+
+            background: #f6f8fc !important;
+            color: #1e293b !important;
+
+        }
+
+
+        /* =================================================
+           DARK THEME
+           ================================================= */
+
+        html[data-technician-theme="dark"],
+        html[data-technician-theme="dark"] body {
+
+            background: #0f172a !important;
+            color: #e2e8f0 !important;
+
+        }
+
+
+        /* =================================================
+           ACCOUNT PAGE
+           ================================================= */
+
+        .technician-account-page {
+
+            min-height: 100vh !important;
+
+            background: #f6f8fc !important;
+
+            color: #1e293b !important;
+
+            padding: 40px 30px 50px;
+
+            transition:
+                background-color 0.25s ease,
+                color 0.25s ease;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-account-page {
+
+            background: #0f172a !important;
+            color: #e2e8f0 !important;
+
+        }
+
+
+        /* =================================================
+           CONTAINER
+           ================================================= */
+
+        .technician-account-container {
+
+            width: min(950px, 100%);
+
+            margin: 0 auto;
+
+        }
+
+
+        /* =================================================
+           HEADER
+           ================================================= */
+
+        .technician-account-header {
+
+            margin-bottom: 28px;
+
+        }
+
+
+        .technician-account-label {
+
+            display: inline-block;
+
+            margin-bottom: 8px;
+
+            color: #2563eb;
+
+            font-size: 11px;
+
+            font-weight: 800;
+
+            letter-spacing: 1px;
+
+            text-transform: uppercase;
+
+        }
+
+
+        .technician-account-header h1 {
+
+            margin: 0;
+
+            color: #111827;
+
+            font-size: 34px;
+
+            font-weight: 800;
+
+            letter-spacing: -0.7px;
+
+        }
+
+
+        .technician-account-header p {
+
+            margin: 9px 0 0;
+
+            color: #64748b;
+
+            font-size: 14px;
+
+            line-height: 1.6;
+
+        }
+
+
+        /* =================================================
+           DARK HEADER
+           ================================================= */
+
+        html[data-technician-theme="dark"]
+        .technician-account-header h1 {
+
+            color: #f8fafc !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-account-header p {
+
+            color: #94a3b8 !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-account-label {
+
+            color: #60a5fa !important;
+
+        }
+
+
+        /* =================================================
+           MAIN CARD
+           ================================================= */
+
+        .technician-account-card {
+
+            background: #ffffff;
+
+            border: 1px solid #e2e8f0;
+
+            border-radius: 20px;
+
+            overflow: hidden;
+
+            box-shadow:
+                0 10px 30px rgba(
+                    15,
+                    23,
+                    42,
+                    0.06
+                );
+
+            transition:
+                background-color 0.25s ease,
+                border-color 0.25s ease,
+                box-shadow 0.25s ease;
+
+        }
+
+
+        /* =================================================
+           DARK MAIN CARD
+           ================================================= */
+
+        html[data-technician-theme="dark"]
+        .technician-account-card {
+
+            background: #1e293b !important;
+
+            border-color: #334155 !important;
+
+            box-shadow:
+                0 15px 35px rgba(
+                    0,
+                    0,
+                    0,
+                    0.30
+                ) !important;
+
+        }
+
+
+        /* =================================================
+           PROFILE HEADER
+           ================================================= */
+
+        .technician-account-profile {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 18px;
+
+            padding: 28px;
+
+            background: linear-gradient(
+                135deg,
+                #eff6ff,
+                #eef2ff
+            );
+
+            border-bottom: 1px solid #e2e8f0;
+
+        }
+
+
+        /* =================================================
+           DARK PROFILE HEADER
+           ================================================= */
+
+        html[data-technician-theme="dark"]
+        .technician-account-profile {
+
+            background: linear-gradient(
+                135deg,
+                #172554,
+                #1e1b4b
+            ) !important;
+
+            border-bottom-color: #334155 !important;
+
+        }
+
+
+        /* =================================================
+           AVATAR
+           ================================================= */
+
+        .technician-account-avatar {
+
+            width: 70px;
+
+            height: 70px;
+
+            flex: 0 0 70px;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            border-radius: 20px;
+
+            background: linear-gradient(
+                135deg,
+                #2563eb,
+                #4f46e5
+            );
+
+            color: #ffffff;
+
+            font-size: 27px;
+
+            font-weight: 800;
+
+            box-shadow:
+                0 8px 20px rgba(
+                    37,
+                    99,
+                    235,
+                    0.22
+                );
+
+        }
+
+
+        /* =================================================
+           PROFILE TEXT
+           ================================================= */
+
+        .technician-account-profile-text strong {
+
+            display: block;
+
+            color: #111827;
+
+            font-size: 21px;
+
+            font-weight: 800;
+
+        }
+
+
+        .technician-account-profile-text span {
+
+            display: block;
+
+            margin-top: 5px;
+
+            color: #64748b;
+
+            font-size: 13px;
+
+            font-weight: 600;
+
+        }
+
+
+        /* =================================================
+           DARK PROFILE TEXT
+           ================================================= */
+
+        html[data-technician-theme="dark"]
+        .technician-account-profile-text strong {
+
+            color: #f8fafc !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-account-profile-text span {
+
+            color: #94a3b8 !important;
+
+        }
+
+
+        /* =================================================
+           DETAILS
+           ================================================= */
+
+        .technician-account-details {
+
+            padding: 28px;
+
+            display: grid;
+
+            grid-template-columns:
+                repeat(2, minmax(0, 1fr));
+
+            gap: 16px;
+
+        }
+
+
+        /* =================================================
+           DETAIL BOX
+           ================================================= */
+
+        .technician-account-detail {
+
+            padding: 17px;
+
+            border: 1px solid #edf2f7;
+
+            border-radius: 14px;
+
+            background: #fafbfc;
+
+            transition:
+                background-color 0.25s ease,
+                border-color 0.25s ease;
+
+        }
+
+
+        /* =================================================
+           DARK DETAIL BOX
+           ================================================= */
+
+        html[data-technician-theme="dark"]
+        .technician-account-detail {
+
+            background: #172033 !important;
+
+            border-color: #334155 !important;
+
+        }
+
+
+        /* =================================================
+           DETAIL LABEL
+           ================================================= */
+
+        .technician-account-detail-label {
+
+            display: block;
+
+            margin-bottom: 7px;
+
+            color: #64748b;
+
+            font-size: 10px;
+
+            font-weight: 800;
+
+            text-transform: uppercase;
+
+            letter-spacing: 0.6px;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-account-detail-label {
+
+            color: #94a3b8 !important;
+
+        }
+
+
+        /* =================================================
+           DETAIL VALUE
+           ================================================= */
+
+        .technician-account-detail-value {
+
+            color: #1e293b;
+
+            font-size: 14px;
+
+            font-weight: 700;
+
+            line-height: 1.5;
+
+            word-break: break-word;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-account-detail-value {
+
+            color: #f1f5f9 !important;
+
+        }
+
+
+        /* =================================================
+           TECHNICIAN ID
+           ================================================= */
+
+        .technician-account-id {
+
+            grid-column: 1 / -1;
+
+            padding: 17px;
+
+            border-radius: 14px;
+
+            background: #f8fafc;
+
+            border: 1px solid #e2e8f0;
+
+            transition:
+                background-color 0.25s ease,
+                border-color 0.25s ease;
+
+        }
+
+
+        /* =================================================
+           DARK TECHNICIAN ID
+           ================================================= */
+
+        html[data-technician-theme="dark"]
+        .technician-account-id {
+
+            background: #172033 !important;
+
+            border-color: #334155 !important;
+
+        }
+
+
+        /* =================================================
+           ID LABEL
+           ================================================= */
+
+        .technician-account-id-label {
+
+            display: block;
+
+            margin-bottom: 6px;
+
+            color: #64748b;
+
+            font-size: 10px;
+
+            font-weight: 800;
+
+            text-transform: uppercase;
+
+            letter-spacing: 0.6px;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-account-id-label {
+
+            color: #94a3b8 !important;
+
+        }
+
+
+        /* =================================================
+           ID VALUE
+           ================================================= */
+
+        .technician-account-id-value {
+
+            color: #2563eb;
+
+            font-size: 15px;
+
+            font-weight: 800;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-account-id-value {
+
+            color: #60a5fa !important;
+
+        }
+
+
+        /* =================================================
+           FOOTER
+           ================================================= */
+
+        .technician-account-footer {
+
+            display: flex;
+
+            justify-content: flex-end;
+
+            gap: 10px;
+
+            padding: 0 28px 28px;
+
+        }
+
+
+        /* =================================================
+           BACK BUTTON
+           ================================================= */
+
+        .technician-account-back {
+
+            min-height: 43px;
+
+            padding: 0 20px;
+
+            display: inline-flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            gap: 8px;
+
+            border-radius: 10px;
+
+            background: #ffffff;
+
+            border: 1px solid #dbe3ec;
+
+            color: #475569;
+
+            font-size: 13px;
+
+            font-weight: 800;
+
+            text-decoration: none;
+
+            box-shadow:
+                0 4px 12px rgba(
+                    15,
+                    23,
+                    42,
+                    0.05
+                );
+
+            transition: 0.2s ease;
+
+        }
+
+
+        .technician-account-back:hover {
+
+            background: #f1f5f9;
+
+            border-color: #cbd5e1;
+
+            transform: translateY(-1px);
+
+        }
+
+
+        /* =================================================
+           DARK BACK BUTTON
+           ================================================= */
+
+        html[data-technician-theme="dark"]
+        .technician-account-back {
+
+            background: #172033 !important;
+
+            border-color: #475569 !important;
+
+            color: #cbd5e1 !important;
+
+            box-shadow:
+                0 6px 15px rgba(
+                    0,
+                    0,
+                    0,
+                    0.20
+                ) !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-account-back:hover {
+
+            background: #334155 !important;
+
+            border-color: #64748b !important;
+
+            color: #ffffff !important;
+
+        }
+
+
+        /* =================================================
+           DARK MODE - GLOBAL ACCOUNT TEXT
+           ================================================= */
+
+        html[data-technician-theme="dark"]
+        .technician-account-page h1,
+        html[data-technician-theme="dark"]
+        .technician-account-page h2,
+        html[data-technician-theme="dark"]
+        .technician-account-page h3 {
+
+            color: #f8fafc !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-account-page p {
+
+            color: #cbd5e1;
+
+        }
+
+
+        /* =================================================
+           MOBILE
+           ================================================= */
+
+        @media (max-width: 650px) {
+
+            .technician-account-page {
+
+                padding: 25px 15px 35px;
+
+            }
+
+
+            .technician-account-header h1 {
+
+                font-size: 28px;
+
+            }
+
+
+            .technician-account-profile {
+
+                padding: 22px;
+
+            }
+
+
+            .technician-account-avatar {
+
+                width: 58px;
+
+                height: 58px;
+
+                flex-basis: 58px;
+
+                border-radius: 16px;
+
+                font-size: 23px;
+
+            }
+
+
+            .technician-account-profile-text strong {
+
+                font-size: 18px;
+
+            }
+
+
+            .technician-account-details {
+
+                grid-template-columns: 1fr;
+
+                padding: 20px;
+
+            }
+
+
+            .technician-account-id {
+
+                grid-column: auto;
+
+            }
+
+
+            .technician-account-footer {
+
+                padding: 0 20px 20px;
+
+            }
+
+
+            .technician-account-back {
+
+                width: 100%;
+
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body
+    class="technician-account-page"
+    data-technician-theme="light"
+>
+
+
+<div class="technician-account-page">
+
+
+    <main class="technician-account-container">
+
+
+        <!-- =================================================
+             HEADER
+             ================================================= -->
+
+        <header class="technician-account-header">
+
+            <span class="technician-account-label">
+                TECHNICIAN PORTAL
+            </span>
+
+            <h1>
+                👤 Account
+            </h1>
+
+            <p>
+                View your personal technician account information.
+            </p>
+
+        </header>
+
+
+        <!-- =================================================
+             ACCOUNT CARD
+             ================================================= -->
+
+        <section class="technician-account-card">
+
+
+            <!-- =================================================
+                 PROFILE
+                 ================================================= -->
+
+            <div class="technician-account-profile">
+
+                <div class="technician-account-avatar">
+
+                    {{ technician.full_name[0]|upper }}
+
+                </div>
+
+
+                <div class="technician-account-profile-text">
+
+                    <strong>
+                        {{ technician.full_name }}
+                    </strong>
+
+                    <span>
+                        Technician Account
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <!-- =================================================
+                 DETAILS
+                 ================================================= -->
+
+            <div class="technician-account-details">
+
+
+                <!-- =================================================
+                     TECHNICIAN ID
+                     ================================================= -->
+
+                <div class="technician-account-id">
+
+                    <span class="technician-account-id-label">
+                        Technician ID
+                    </span>
+
+                    <span class="technician-account-id-value">
+
+                        #{{ technician.technician_id or "N/A" }}
+
+                    </span>
+
+                </div>
+
+
+                <!-- =================================================
+                     FULL NAME
+                     ================================================= -->
+
+                <div class="technician-account-detail">
+
+                    <span class="technician-account-detail-label">
+                        Full Name
+                    </span>
+
+                    <span class="technician-account-detail-value">
+
+                        {{ technician.full_name or "N/A" }}
+
+                    </span>
+
+                </div>
+
+
+                <!-- =================================================
+                     EMAIL
+                     ================================================= -->
+
+                <div class="technician-account-detail">
+
+                    <span class="technician-account-detail-label">
+                        Email
+                    </span>
+
+                    <span class="technician-account-detail-value">
+
+                        {{ technician.email or "N/A" }}
+
+                    </span>
+
+                </div>
+
+
+                <!-- =================================================
+                     PHONE
+                     ================================================= -->
+
+                <div class="technician-account-detail">
+
+                    <span class="technician-account-detail-label">
+                        Phone
+                    </span>
+
+                    <span class="technician-account-detail-value">
+
+                        {{ technician.phone or "N/A" }}
+
+                    </span>
+
+                </div>
+
+
+                <!-- =================================================
+                     EXPERIENCE
+                     ================================================= -->
+
+                <div class="technician-account-detail">
+
+                    <span class="technician-account-detail-label">
+                        Experience
+                    </span>
+
+                    <span class="technician-account-detail-value">
+
+                        {{ technician.experience or "N/A" }}
+
+                    </span>
+
+                </div>
+
+
+                <!-- =================================================
+                     SKILLS
+                     ================================================= -->
+
+                <div class="technician-account-detail">
+
+                    <span class="technician-account-detail-label">
+                        Skills
+                    </span>
+
+                    <span class="technician-account-detail-value">
+
+                        {{ technician.skills or "N/A" }}
+
+                    </span>
+
+                </div>
+
+
+                <!-- =================================================
+                     SPECIALIZATION
+                     ================================================= -->
+
+                <div class="technician-account-detail">
+
+                    <span class="technician-account-detail-label">
+                        Specialization
+                    </span>
+
+                    <span class="technician-account-detail-value">
+
+                        {{ technician.specialization or "N/A" }}
+
+                    </span>
+
+                </div>
+
+
+                <!-- =================================================
+                     SERVICE AREA
+                     ================================================= -->
+
+                <div class="technician-account-detail">
+
+                    <span class="technician-account-detail-label">
+                        Service Area
+                    </span>
+
+                    <span class="technician-account-detail-value">
+
+                        {{ technician.service_area or "N/A" }}
+
+                    </span>
+
+                </div>
+
+
+                <!-- =================================================
+                     AVAILABILITY
+                     ================================================= -->
+
+                <div class="technician-account-detail">
+
+                    <span class="technician-account-detail-label">
+                        Availability
+                    </span>
+
+                    <span class="technician-account-detail-value">
+
+                        {{ technician.availability or "N/A" }}
+
+                    </span>
+
+                </div>
+
+
+                <!-- =================================================
+                     SERVICE CHARGE
+                     ================================================= -->
+
+                <div class="technician-account-detail">
+
+                    <span class="technician-account-detail-label">
+                        Service Charge
+                    </span>
+
+                    <span class="technician-account-detail-value">
+
+                        ₹{{ technician.service_charge or "0.00" }}
+
+                    </span>
+
+                </div>
+
+
+            </div>
+
+
+            <!-- =================================================
+                 FOOTER
+                 ================================================= -->
+
+            <div class="technician-account-footer">
+
+                <a
+                    href="{{ url_for('technician_settings') }}"
+                    class="technician-account-back"
+                >
+
+                    ← Back to Settings
+
+                </a>
+
+            </div>
+
+
+        </section>
+
+
+    </main>
+
+
+</div>
+
+
+</body>
+
+</html>

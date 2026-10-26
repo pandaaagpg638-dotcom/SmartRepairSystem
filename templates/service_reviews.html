@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Service Reviews | Smart Repair System</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+        }
+
+        .service-reviews-page {
+            min-height: 100vh;
+            background: #f5f7fb;
+            font-family: Arial, Helvetica, sans-serif;
+            color: #1e293b;
+        }
+
+        .service-reviews-container {
+            width: min(1180px, calc(100% - 40px));
+            margin: 40px auto;
+        }
+
+        /* HEADER */
+
+        .sr-header {
+            width: 100%;
+            min-height: 170px;
+            padding: 38px 42px;
+            background: #ffffff;
+            border: 1px solid #e3e7f0;
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 25px;
+            box-shadow: 0 12px 35px rgba(20, 30, 60, 0.07);
+        }
+
+        .sr-header-content {
+            min-width: 0;
+        }
+
+        .sr-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 8px 14px;
+            margin-bottom: 12px;
+            border-radius: 999px;
+            background: #eef0ff;
+            color: #4f46e5;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .sr-header h1 {
+            margin: 0;
+            color: #10213f;
+            font-size: 36px;
+            line-height: 1.15;
+            font-weight: 800;
+        }
+
+        .sr-header p {
+            margin: 10px 0 0;
+            color: #64748b;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .sr-header-icon {
+            width: 72px;
+            height: 72px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #fff7e8;
+            border-radius: 20px;
+            font-size: 36px;
+        }
+
+        /* SUMMARY CARDS */
+
+        .device-summary {
+            width: 100%;
+            margin-top: 24px;
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .summary-card {
+            min-height: 120px;
+            padding: 20px;
+            background: #ffffff;
+            border: 1px solid #e1e6ef;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            text-decoration: none;
+            color: inherit;
+            box-shadow: 0 8px 25px rgba(20, 30, 60, 0.05);
+            transition: transform 0.2s ease,
+                        border-color 0.2s ease,
+                        box-shadow 0.2s ease;
+        }
+
+        .summary-card:hover {
+            transform: translateY(-3px);
+            border-color: #6366f1;
+            box-shadow: 0 12px 30px rgba(79, 70, 229, 0.12);
+        }
+
+        .summary-icon {
+            width: 52px;
+            height: 52px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f1f2ff;
+            border-radius: 15px;
+            font-size: 25px;
+        }
+
+        .summary-content {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .summary-content > span {
+            display: block;
+            margin-bottom: 4px;
+            color: #64748b;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .summary-content strong {
+            display: block;
+            color: #10213f;
+            font-size: 22px;
+            font-weight: 800;
+            word-break: break-word;
+        }
+
+        .summary-content small {
+            display: block;
+            margin-top: 4px;
+            color: #94a3b8;
+            font-size: 11px;
+            line-height: 1.4;
+        }
+
+        .stat-card-arrow {
+            flex-shrink: 0;
+            color: #4f46e5;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        /* MAIN SECTION */
+
+        .sr-main-section {
+            width: 100%;
+            margin-top: 28px;
+            padding: 30px;
+            background: #ffffff;
+            border: 1px solid #e1e6ef;
+            border-radius: 24px;
+            box-shadow: 0 12px 35px rgba(20, 30, 60, 0.06);
+        }
+
+        /* SECTION HEADER */
+
+        .sr-section-header {
+            width: 100%;
+            padding-bottom: 22px;
+            border-bottom: 1px solid #e6eaf1;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .sr-section-header h2 {
+            margin: 0;
+            color: #10213f;
+            font-size: 25px;
+            font-weight: 800;
+        }
+
+        .sr-section-header p {
+            margin: 7px 0 0;
+            color: #64748b;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .sr-count {
+            flex-shrink: 0;
+            padding: 9px 15px;
+            background: #f1f2ff;
+            color: #4f46e5;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        /* REPAIR GRID */
+
+        .sr-repair-grid {
+            width: 100%;
+            margin-top: 25px;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 22px;
+        }
+
+        /* REPAIR CARD */
+
+        .sr-repair-card {
+            width: 100%;
+            padding: 25px;
+            background: #ffffff;
+            border: 1px solid #e0e5ed;
+            border-radius: 20px;
+            box-shadow: 0 7px 22px rgba(20, 30, 60, 0.05);
+            transition: transform 0.2s ease,
+                        box-shadow 0.2s ease,
+                        border-color 0.2s ease;
+        }
+
+        .sr-repair-card:hover {
+            transform: translateY(-3px);
+            border-color: #d5d9f8;
+            box-shadow: 0 12px 30px rgba(20, 30, 60, 0.08);
+        }
+
+        /* CARD TOP */
+
+        .sr-card-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 18px;
+        }
+
+        .sr-device-icon {
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f1f2ff;
+            border-radius: 14px;
+            font-size: 25px;
+        }
+
+        .sr-completed-status {
+            padding: 7px 11px;
+            border-radius: 999px;
+            background: #ecfdf3;
+            color: #16834b;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        /* SERVICE NAME */
+
+        .sr-repair-card h3 {
+            margin: 0;
+            color: #10213f;
+            font-size: 20px;
+            line-height: 1.4;
+            font-weight: 800;
+        }
+
+        .sr-device-name {
+            margin: 7px 0 18px;
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        /* DETAILS */
+
+        .sr-details {
+            padding: 15px;
+            background: #f8fafc;
+            border-radius: 14px;
+        }
+
+        .sr-detail-row {
+            padding: 9px 0;
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            border-bottom: 1px solid #e6eaf0;
+        }
+
+        .sr-detail-row:last-child {
+            border-bottom: none;
+        }
+
+        .sr-detail-row span {
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .sr-detail-row strong {
+            color: #1e293b;
+            font-size: 13px;
+            text-align: right;
+            word-break: break-word;
+        }
+
+        /* PROBLEM */
+
+        .sr-problem {
+            margin-top: 18px;
+            padding: 16px;
+            background: #fafbff;
+            border: 1px solid #e5e7ff;
+            border-radius: 14px;
+        }
+
+        .sr-problem-title {
+            display: block;
+            margin-bottom: 7px;
+            color: #4f46e5;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .sr-problem p {
+            margin: 0;
+            color: #475569;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        /* REVIEW FORM */
+
+        .sr-review-form {
+            margin-top: 20px;
+            padding: 20px;
+            background: #f8f9ff;
+            border: 1px solid #e3e5ff;
+            border-radius: 16px;
+        }
+
+        .sr-form-group {
+            margin-bottom: 18px;
+        }
+
+        .sr-form-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .sr-form-label {
+            display: block;
+            margin-bottom: 9px;
+            color: #1e293b;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        /* RATING */
+
+        .sr-rating-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .sr-rating-option {
+            position: relative;
+        }
+
+        .sr-rating-option input {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .sr-rating-option span {
+            display: block;
+            padding: 9px 12px;
+            background: #ffffff;
+            border: 1px solid #dce1ea;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.2s ease;
+        }
+
+        .sr-rating-option span:hover {
+            border-color: #a5b4fc;
+            background: #fafaff;
+        }
+
+        .sr-rating-option input:checked + span {
+            border-color: #4f46e5;
+            background: #eef0ff;
+            box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.12);
+        }
+
+        /* TEXTAREA */
+
+        .sr-review-textarea {
+            width: 100%;
+            min-height: 110px;
+            padding: 13px 14px;
+            resize: vertical;
+            background: #ffffff;
+            border: 1px solid #dce1ea;
+            border-radius: 12px;
+            color: #1e293b;
+            font-family: inherit;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s ease,
+                        box-shadow 0.2s ease;
+        }
+
+        .sr-review-textarea::placeholder {
+            color: #94a3b8;
+        }
+
+        .sr-review-textarea:focus {
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        /* SUBMIT BUTTON */
+
+        .sr-submit-button {
+            width: 100%;
+            border: none;
+            padding: 13px 18px;
+            background: #4f46e5;
+            color: #ffffff;
+            border-radius: 11px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s ease,
+                        transform 0.2s ease,
+                        box-shadow 0.2s ease;
+        }
+
+        .sr-submit-button:hover {
+            background: #4338ca;
+            transform: translateY(-1px);
+            box-shadow: 0 7px 18px rgba(79, 70, 229, 0.2);
+        }
+
+        .sr-submit-button:active {
+            transform: translateY(0);
+        }
+
+        /* SUBMITTED REVIEW */
+
+        .sr-submitted-review {
+            margin-top: 18px;
+            padding: 18px;
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 14px;
+        }
+
+        .sr-submitted-title {
+            display: block;
+            margin-bottom: 8px;
+            color: #15803d;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .sr-stars {
+            margin: 0 0 8px;
+            font-size: 20px;
+            letter-spacing: 2px;
+        }
+
+        .sr-submitted-text {
+            margin: 0;
+            color: #475569;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .sr-submitted-date {
+            display: block;
+            margin-top: 10px;
+            color: #64748b;
+            font-size: 12px;
+        }
+
+        /* EMPTY STATE */
+
+        .sr-empty-state {
+            width: 100%;
+            min-height: 360px;
+            margin-top: 25px;
+            padding: 45px 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            background: #fbfcfe;
+            border: 1px dashed #cfd6e2;
+            border-radius: 20px;
+        }
+
+        .sr-empty-icon {
+            width: 72px;
+            height: 72px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            background: #fff7e8;
+            border-radius: 20px;
+            font-size: 35px;
+        }
+
+        .sr-empty-state h2 {
+            margin: 0;
+            color: #10213f;
+            font-size: 23px;
+            font-weight: 800;
+        }
+
+        .sr-empty-state p {
+            max-width: 570px;
+            margin: 10px 0 24px;
+            color: #64748b;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .sr-primary-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 13px 22px;
+            background: #4f46e5;
+            color: #ffffff;
+            border-radius: 11px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 700;
+            transition: background 0.2s ease,
+                        transform 0.2s ease,
+                        box-shadow 0.2s ease;
+        }
+
+        .sr-primary-button:hover {
+            background: #4338ca;
+            transform: translateY(-1px);
+            box-shadow: 0 7px 18px rgba(79, 70, 229, 0.2);
+        }
+
+        /* FOOTER */
+
+        .sr-footer {
+            width: 100%;
+            margin-top: 25px;
+            padding: 20px 0;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .sr-back-button {
+            display: inline-flex;
+            align-items: center;
+            padding: 11px 17px;
+            background: #ffffff;
+            border: 1px solid #dfe4ec;
+            border-radius: 10px;
+            color: #334155;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .sr-back-button:hover {
+            border-color: #6366f1;
+            color: #4f46e5;
+            transform: translateY(-1px);
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 1000px) {
+
+            .device-summary {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .sr-repair-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 650px) {
+
+            .service-reviews-container {
+                width: calc(100% - 24px);
+                margin: 20px auto;
+            }
+
+            .sr-header {
+                padding: 28px 22px;
+                align-items: flex-start;
+            }
+
+            .sr-header h1 {
+                font-size: 29px;
+            }
+
+            .sr-header p {
+                font-size: 14px;
+            }
+
+            .sr-header-icon {
+                width: 55px;
+                height: 55px;
+                font-size: 27px;
+            }
+
+            .device-summary {
+                grid-template-columns: 1fr;
+            }
+
+            .sr-main-section {
+                padding: 20px;
+            }
+
+            .sr-section-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .sr-detail-row {
+                flex-direction: column;
+                gap: 4px;
+            }
+
+            .sr-detail-row strong {
+                text-align: left;
+            }
+
+            .sr-footer {
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 420px) {
+
+            .sr-header {
+                padding: 24px 18px;
+            }
+
+            .sr-header h1 {
+                font-size: 25px;
+            }
+
+            .sr-header-icon {
+                width: 48px;
+                height: 48px;
+                font-size: 23px;
+            }
+
+            .sr-repair-card {
+                padding: 18px;
+            }
+
+            .sr-main-section {
+                padding: 16px;
+            }
+
+            .summary-card {
+                padding: 17px;
+            }
+        }
+    </style>
+</head>
+
+<body class="service-reviews-page">
+
+<div class="service-reviews-container">
+
+    <!-- HEADER -->
+
+    <header class="sr-header">
+
+        <div class="sr-header-content">
+
+            <span class="sr-badge">
+                CUSTOMER FEEDBACK
+            </span>
+
+            <h1>
+                Service Reviews
+            </h1>
+
+            <p>
+                Rate your completed repair services and share your experience.
+            </p>
+
+        </div>
+
+        <div class="sr-header-icon">
+            ⭐
+        </div>
+
+    </header>
+
+
+    <!-- SUMMARY CARDS -->
+
+    <div class="device-summary">
+
+        <!-- COMPLETED REPAIRS -->
+
+        <a href="{{ url_for('completed_service_repairs') }}"
+           class="summary-card review-summary-link"
+           aria-label="View completed repairs">
+
+            <div class="summary-icon">
+                🔧
+            </div>
+
+            <div class="summary-content">
+
+                <span>
+                    Completed Repairs
+                </span>
+
+                <strong>
+                    {{ completed_repairs|length }}
+                </strong>
+
+                <small>
+                    Successfully completed repairs
+                </small>
+
+            </div>
+
+            <span class="stat-card-arrow">
+                →
+            </span>
+
+        </a>
+
+
+        <!-- REVIEWS GIVEN -->
+
+        <a href="{{ url_for('reviews_given') }}"
+           class="summary-card review-summary-link"
+           aria-label="View reviews given">
+
+            <div class="summary-icon">
+                ⭐
+            </div>
+
+            <div class="summary-content">
+
+                <span>
+                    Reviews Given
+                </span>
+
+                <strong>
+                    {{ review_count }}
+                </strong>
+
+                <small>
+                    Reviews you have submitted
+                </small>
+
+            </div>
+
+            <span class="stat-card-arrow">
+                →
+            </span>
+
+        </a>
+
+
+        <!-- PENDING REVIEWS -->
+
+        <a href="{{ url_for('pending_service_reviews') }}"
+           class="summary-card review-summary-link"
+           aria-label="View pending reviews">
+
+            <div class="summary-icon">
+                📝
+            </div>
+
+            <div class="summary-content">
+
+                <span>
+                    Pending Reviews
+                </span>
+
+                <strong>
+                    {{ pending_review_count }}
+                </strong>
+
+                <small>
+                    Reviews waiting for your feedback
+                </small>
+
+            </div>
+
+            <span class="stat-card-arrow">
+                →
+            </span>
+
+        </a>
+
+
+        <!-- YOUR FEEDBACK -->
+
+        <a href="{{ url_for('customer_feedback') }}"
+           class="summary-card review-summary-link"
+           aria-label="View your feedback">
+
+            <div class="summary-icon">
+                💬
+            </div>
+
+            <div class="summary-content">
+
+                <span>
+                    Your Feedback
+                </span>
+
+                <strong>
+                    {% if review_count > 0 %}
+                        Shared
+                    {% else %}
+                        Not Shared
+                    {% endif %}
+                </strong>
+
+                <small>
+                    {% if review_count > 0 %}
+                        View your submitted feedback
+                    {% else %}
+                        No feedback shared yet
+                    {% endif %}
+                </small>
+
+            </div>
+
+            <span class="stat-card-arrow">
+                →
+            </span>
+
+        </a>
+
+    </div>
+
+
+    <!-- COMPLETED REPAIRS -->
+
+    <main class="sr-main-section">
+
+        <!-- SECTION HEADER -->
+
+        <div class="sr-section-header">
+
+            <div>
+
+                <h2>
+                    Completed Repairs
+                </h2>
+
+                <p>
+                    Share your experience for the repair services you have completed.
+                </p>
+
+            </div>
+
+            <span class="sr-count">
+
+                {{ completed_repairs|length }}
+
+                Repair{% if completed_repairs|length != 1 %}s{% endif %}
+
+            </span>
+
+        </div>
+
+
+        <!-- COMPLETED REPAIRS EXIST -->
+
+        {% if completed_repairs %}
+
+        <div class="sr-repair-grid">
+
+            {% for repair in completed_repairs %}
+
+            <article class="sr-repair-card">
+
+                <!-- CARD TOP -->
+
+                <div class="sr-card-top">
+
+                    <div class="sr-device-icon">
+
+                        {% if repair.device_type|lower == "mobile" %}
+                            📱
+
+                        {% elif repair.device_type|lower == "laptop" %}
+                            💻
+
+                        {% elif repair.device_type|lower == "tablet" %}
+                            📲
+
+                        {% elif repair.device_type|lower == "tv" %}
+                            📺
+
+                        {% elif repair.device_type|lower == "computer" %}
+                            🖥️
+
+                        {% else %}
+                            ⚙️
+                        {% endif %}
+
+                    </div>
+
+                    <span class="sr-completed-status">
+                        ✓ Completed
+                    </span>
+
+                </div>
+
+
+                <!-- SERVICE NAME -->
+
+                <h3>
+                    {{ repair.service_name }}
+                </h3>
+
+                <p class="sr-device-name">
+
+                    {% if repair.brand %}
+                        {{ repair.brand }}
+                    {% endif %}
+
+                    {% if repair.brand and repair.model %}
+                        •
+                    {% endif %}
+
+                    {% if repair.model %}
+                        {{ repair.model }}
+                    {% endif %}
+
+                    {% if not repair.brand and not repair.model %}
+                        Electronic Device
+                    {% endif %}
+
+                </p>
+
+
+                <!-- REPAIR DETAILS -->
+
+                <div class="sr-details">
+
+                    <div class="sr-detail-row">
+
+                        <span>
+                            📱 Device
+                        </span>
+
+                        <strong>
+                            {{ repair.device_type or "Device" }}
+                        </strong>
+
+                    </div>
+
+
+                    {% if repair.serial_number %}
+
+                    <div class="sr-detail-row">
+
+                        <span>
+                            🔢 Serial Number
+                        </span>
+
+                        <strong>
+                            {{ repair.serial_number }}
+                        </strong>
+
+                    </div>
+
+                    {% endif %}
+
+
+                    <div class="sr-detail-row">
+
+                        <span>
+                            📅 Requested
+                        </span>
+
+                        <strong>
+                            {{ repair.requested_at }}
+                        </strong>
+
+                    </div>
+
+
+                    <div class="sr-detail-row">
+
+                        <span>
+                            🔧 Status
+                        </span>
+
+                        <strong>
+                            Completed
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <!-- PROBLEM DESCRIPTION -->
+
+                {% if repair.problem_description %}
+
+                <div class="sr-problem">
+
+                    <span class="sr-problem-title">
+                        Problem Description
+                    </span>
+
+                    <p>
+                        {{ repair.problem_description }}
+                    </p>
+
+                </div>
+
+                {% endif %}
+
+
+                <!-- REVIEW ALREADY SUBMITTED -->
+
+                {% if repair.review_id %}
+
+                <div class="sr-submitted-review">
+
+                    <span class="sr-submitted-title">
+                        ✓ Your Review Submitted
+                    </span>
+
+                    <p class="sr-stars">
+
+                        {% for star in range(1, 6) %}
+
+                            {% if star <= repair.rating %}
+                                ⭐
+                            {% else %}
+                                ☆
+                            {% endif %}
+
+                        {% endfor %}
+
+                    </p>
+
+
+                    {% if repair.review_text %}
+
+                    <p class="sr-submitted-text">
+                        {{ repair.review_text }}
+                    </p>
+
+                    {% endif %}
+
+
+                    {% if repair.review_created_at %}
+
+                    <small class="sr-submitted-date">
+                        Reviewed on {{ repair.review_created_at }}
+                    </small>
+
+                    {% endif %}
+
+                </div>
+
+
+                <!-- REVIEW NOT SUBMITTED -->
+
+                {% else %}
+
+                <form action="{{ url_for('submit_service_review') }}"
+                      method="POST"
+                      class="sr-review-form">
+
+                    <!-- REPAIR REQUEST ID -->
+
+                    <input type="hidden"
+                           name="repair_request_id"
+                           value="{{ repair.repair_request_id }}">
+
+
+                    <!-- RATING -->
+
+                    <div class="sr-form-group">
+
+                        <label class="sr-form-label">
+                            Your Rating
+                        </label>
+
+                        <div class="sr-rating-options">
+
+                            {% for rating in range(1, 6) %}
+
+                            <label class="sr-rating-option">
+
+                                <input type="radio"
+                                       name="rating"
+                                       value="{{ rating }}"
+                                       required>
+
+                                <span>
+
+                                    {% for star in range(1, rating + 1) %}
+                                        ⭐
+                                    {% endfor %}
+
+                                </span>
+
+                            </label>
+
+                            {% endfor %}
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- FEEDBACK -->
+
+                    <div class="sr-form-group">
+
+                        <label class="sr-form-label"
+                               for="review-{{ repair.repair_request_id }}">
+
+                            Your Feedback
+
+                        </label>
+
+                        <textarea
+                            id="review-{{ repair.repair_request_id }}"
+                            name="review_text"
+                            class="sr-review-textarea"
+                            maxlength="1000"
+                            placeholder="Tell us about your repair experience..."
+                        ></textarea>
+
+                    </div>
+
+
+                    <!-- SUBMIT -->
+
+                    <button type="submit"
+                            class="sr-submit-button">
+
+                        ⭐ Submit Review
+
+                    </button>
+
+                </form>
+
+                {% endif %}
+
+            </article>
+
+            {% endfor %}
+
+        </div>
+
+
+        <!-- NO COMPLETED REPAIRS -->
+
+        {% else %}
+
+        <div class="sr-empty-state">
+
+            <div class="sr-empty-icon">
+                ⭐
+            </div>
+
+            <h2>
+                No Completed Repairs Yet
+            </h2>
+
+            <p>
+                You can submit a service review after one of your
+                repair requests has been successfully completed.
+                Once a repair is completed by a technician,
+                it will appear here and you can rate the service.
+            </p>
+
+            <a href="{{ url_for('repair_services') }}"
+               class="sr-primary-button">
+
+                Find Repair Service →
+
+            </a>
+
+        </div>
+
+        {% endif %}
+
+    </main>
+
+
+    <!-- FOOTER -->
+
+    <footer class="sr-footer">
+
+        <a href="{{ url_for('customer_dashboard') }}"
+           class="sr-back-button">
+
+            ← Back to Dashboard
+
+        </a>
+
+    </footer>
+
+</div>
+
+</body>
+</html>

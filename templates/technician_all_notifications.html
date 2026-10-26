@@ -1,0 +1,1779 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        Notifications | Smart Repair Technician Portal
+    </title>
+
+
+    <!-- =====================================================
+         TECHNICIAN THEME
+         ===================================================== -->
+
+    <script>
+
+        (function () {
+
+            function applyTechnicianTheme() {
+
+                let savedTheme =
+                    localStorage.getItem("technicianTheme");
+
+                if (
+                    savedTheme !== "light" &&
+                    savedTheme !== "dark" &&
+                    savedTheme !== "system"
+                ) {
+                    savedTheme = "system";
+                }
+
+
+                document.documentElement.setAttribute(
+                    "data-technician-theme",
+                    savedTheme
+                );
+
+
+                if (document.body) {
+
+                    document.body.setAttribute(
+                        "data-technician-theme",
+                        savedTheme
+                    );
+
+                }
+
+            }
+
+
+            applyTechnicianTheme();
+
+
+            document.addEventListener(
+                "DOMContentLoaded",
+                function () {
+
+                    applyTechnicianTheme();
+
+                }
+            );
+
+
+            /*
+             * If theme is changed from another technician page,
+             * notification page will update automatically.
+             */
+
+            window.addEventListener(
+                "storage",
+                function (event) {
+
+                    if (
+                        event.key === "technicianTheme"
+                    ) {
+
+                        applyTechnicianTheme();
+
+                    }
+
+                }
+            );
+
+
+            /*
+             * Extra protection for same-page theme changes.
+             */
+
+            setInterval(
+                applyTechnicianTheme,
+                500
+            );
+
+        })();
+
+    </script>
+
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+
+    <style>
+
+        /* =====================================================
+           BASE
+           ===================================================== */
+
+        html,
+        body {
+
+            margin: 0;
+            padding: 0;
+
+            width: 100%;
+            min-height: 100%;
+
+            background: #f6f8fc;
+
+            color: #1e293b;
+
+            transition:
+                background-color 0.25s ease,
+                color 0.25s ease;
+
+        }
+
+
+        body {
+
+            min-height: 100vh;
+
+            font-family:
+                Arial,
+                Helvetica,
+                sans-serif;
+
+        }
+
+
+        /* =====================================================
+           MAIN PAGE
+           ===================================================== */
+
+        .technician-notifications-page {
+
+            min-height: 100vh;
+
+            width: 100%;
+
+            background: #f6f8fc;
+
+            color: #1e293b;
+
+            padding:
+                40px 30px 50px;
+
+            box-sizing: border-box;
+
+            transition:
+                background-color 0.25s ease,
+                color 0.25s ease;
+
+        }
+
+
+        .technician-notifications-container {
+
+            width: min(1000px, 100%);
+
+            margin: 0 auto;
+
+        }
+
+
+        /* =====================================================
+           HEADER
+           ===================================================== */
+
+        .technician-notifications-header {
+
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: flex-start;
+
+            gap: 25px;
+
+            margin-bottom: 30px;
+
+        }
+
+
+        .technician-notifications-header-content {
+
+            flex: 1;
+
+        }
+
+
+        .technician-notifications-label {
+
+            display: block;
+
+            margin-bottom: 8px;
+
+            color: #2563eb;
+
+            font-size: 13px;
+
+            font-weight: 800;
+
+            letter-spacing: 1.5px;
+
+        }
+
+
+        .technician-notifications-header h1 {
+
+            margin: 0;
+
+            color: #111827;
+
+            font-size: 34px;
+
+            font-weight: 800;
+
+            letter-spacing: -0.7px;
+
+        }
+
+
+        .technician-notifications-header p {
+
+            margin:
+                10px 0 0;
+
+            color: #64748b;
+
+            font-size: 14px;
+
+            line-height: 1.6;
+
+        }
+
+
+        /* =====================================================
+           TECHNICIAN PROFILE MINI CARD
+           ===================================================== */
+
+        .technician-mini-profile {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 12px;
+
+            min-width: 165px;
+
+            padding:
+                11px 15px;
+
+            background: #ffffff;
+
+            border:
+                1px solid #dbe3ef;
+
+            border-radius: 15px;
+
+            box-shadow:
+                0 8px 25px rgba(
+                    15,
+                    23,
+                    42,
+                    0.06
+                );
+
+            transition:
+                background-color 0.25s ease,
+                border-color 0.25s ease,
+                box-shadow 0.25s ease;
+
+        }
+
+
+        .technician-mini-avatar {
+
+            width: 44px;
+
+            height: 44px;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            flex: 0 0 44px;
+
+            border-radius: 50%;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #2563eb,
+                    #4f46e5
+                );
+
+            color: #ffffff;
+
+            font-size: 18px;
+
+            font-weight: 800;
+
+        }
+
+
+        .technician-mini-profile-name {
+
+            color: #111827;
+
+            font-size: 14px;
+
+            font-weight: 800;
+
+        }
+
+
+        .technician-mini-profile-role {
+
+            margin-top: 3px;
+
+            color: #64748b;
+
+            font-size: 12px;
+
+        }
+
+
+        /* =====================================================
+           SUMMARY CARDS
+           ===================================================== */
+
+        .technician-notification-summary {
+
+            display: grid;
+
+            grid-template-columns:
+                repeat(2, minmax(0, 1fr));
+
+            gap: 20px;
+
+            margin-bottom: 28px;
+
+        }
+
+
+        .technician-summary-card {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 16px;
+
+            min-height: 96px;
+
+            padding:
+                18px 22px;
+
+            box-sizing: border-box;
+
+            background: #ffffff;
+
+            border:
+                1px solid #dbe3ef;
+
+            border-radius: 16px;
+
+            box-shadow:
+                0 8px 25px rgba(
+                    15,
+                    23,
+                    42,
+                    0.05
+                );
+
+            transition:
+                background-color 0.25s ease,
+                border-color 0.25s ease,
+                box-shadow 0.25s ease;
+
+        }
+
+
+        .technician-summary-icon {
+
+            width: 52px;
+
+            height: 52px;
+
+            flex: 0 0 52px;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            border-radius: 14px;
+
+            background: #eff6ff;
+
+            font-size: 23px;
+
+        }
+
+
+        .technician-summary-label {
+
+            color: #475569;
+
+            font-size: 13px;
+
+            font-weight: 700;
+
+            margin-bottom: 3px;
+
+        }
+
+
+        .technician-summary-number {
+
+            color: #0f172a;
+
+            font-size: 30px;
+
+            font-weight: 800;
+
+            line-height: 1;
+
+        }
+
+
+        /* =====================================================
+           MAIN NOTIFICATION CARD
+           ===================================================== */
+
+        .technician-notifications-card {
+
+            background: #ffffff;
+
+            border:
+                1px solid #dbe3ef;
+
+            border-radius: 20px;
+
+            overflow: hidden;
+
+            box-shadow:
+                0 10px 30px rgba(
+                    15,
+                    23,
+                    42,
+                    0.06
+                );
+
+            transition:
+                background-color 0.25s ease,
+                border-color 0.25s ease,
+                box-shadow 0.25s ease;
+
+        }
+
+
+        /* =====================================================
+           CARD HEADER
+           ===================================================== */
+
+        .technician-notifications-card-header {
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: space-between;
+
+            gap: 20px;
+
+            padding:
+                27px 28px;
+
+            border-bottom:
+                1px solid #e2e8f0;
+
+            background: #ffffff;
+
+            transition:
+                background-color 0.25s ease,
+                border-color 0.25s ease;
+
+        }
+
+
+        .technician-notifications-card-title h2 {
+
+            margin: 0;
+
+            color: #111827;
+
+            font-size: 22px;
+
+            font-weight: 800;
+
+        }
+
+
+        .technician-notifications-card-title p {
+
+            margin:
+                7px 0 0;
+
+            color: #64748b;
+
+            font-size: 13px;
+
+        }
+
+
+        .technician-notification-actions {
+
+            display: flex;
+
+            gap: 10px;
+
+            flex-wrap: wrap;
+
+        }
+
+
+        .technician-notification-action-btn {
+
+            min-height: 39px;
+
+            padding:
+                0 15px;
+
+            display: inline-flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            border-radius: 9px;
+
+            text-decoration: none;
+
+            font-size: 12px;
+
+            font-weight: 800;
+
+            cursor: pointer;
+
+            transition:
+                background-color 0.2s ease,
+                border-color 0.2s ease,
+                color 0.2s ease;
+
+        }
+
+
+        .technician-notification-action-primary {
+
+            background: #2563eb;
+
+            color: #ffffff;
+
+            border:
+                1px solid #2563eb;
+
+        }
+
+
+        .technician-notification-action-primary:hover {
+
+            background: #1d4ed8;
+
+        }
+
+
+        .technician-notification-action-secondary {
+
+            background: #ffffff;
+
+            color: #475569;
+
+            border:
+                1px solid #cbd5e1;
+
+        }
+
+
+        .technician-notification-action-secondary:hover {
+
+            background: #f1f5f9;
+
+        }
+
+
+        /* =====================================================
+           NOTIFICATION LIST
+           ===================================================== */
+
+        .technician-notification-list {
+
+            padding:
+                20px;
+
+            background: #ffffff;
+
+            transition:
+                background-color 0.25s ease;
+
+        }
+
+
+        .technician-notification-item {
+
+            display: grid;
+
+            grid-template-columns:
+                50px
+                minmax(0, 1fr)
+                115px;
+
+            gap: 18px;
+
+            align-items: start;
+
+            padding:
+                20px;
+
+            margin-bottom: 13px;
+
+            background: #f8fafc;
+
+            border:
+                1px solid #e2e8f0;
+
+            border-radius: 15px;
+
+            transition:
+                background-color 0.25s ease,
+                border-color 0.25s ease;
+
+        }
+
+
+        .technician-notification-item:last-child {
+
+            margin-bottom: 0;
+
+        }
+
+
+        .technician-notification-item.unread {
+
+            background: #eef4ff;
+
+            border-color: #bfdbfe;
+
+        }
+
+
+        .technician-notification-icon {
+
+            width: 44px;
+
+            height: 44px;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            border-radius: 12px;
+
+            background: #ffffff;
+
+            border:
+                1px solid #dbe3ef;
+
+            font-size: 19px;
+
+            box-sizing: border-box;
+
+        }
+
+
+        .technician-notification-content {
+
+            min-width: 0;
+
+        }
+
+
+        .technician-notification-title {
+
+            margin: 0 0 6px;
+
+            color: #111827;
+
+            font-size: 15px;
+
+            font-weight: 800;
+
+        }
+
+
+        .technician-notification-message {
+
+            margin: 0;
+
+            color: #64748b;
+
+            font-size: 13px;
+
+            line-height: 1.6;
+
+            word-break: break-word;
+
+        }
+
+
+        .technician-notification-date {
+
+            color: #64748b;
+
+            font-size: 11px;
+
+            line-height: 1.5;
+
+            text-align: right;
+
+            white-space: normal;
+
+        }
+
+
+        /* =====================================================
+           EMPTY STATE
+           ===================================================== */
+
+        .technician-notification-empty {
+
+            padding:
+                55px 25px;
+
+            text-align: center;
+
+            background: #ffffff;
+
+        }
+
+
+        .technician-notification-empty-icon {
+
+            font-size: 42px;
+
+            margin-bottom: 12px;
+
+        }
+
+
+        .technician-notification-empty h3 {
+
+            margin:
+                0 0 7px;
+
+            color: #111827;
+
+            font-size: 19px;
+
+        }
+
+
+        .technician-notification-empty p {
+
+            margin: 0;
+
+            color: #64748b;
+
+            font-size: 13px;
+
+        }
+
+
+        /* =====================================================
+           FOOTER
+           ===================================================== */
+
+        .technician-notifications-footer {
+
+            display: flex;
+
+            justify-content: flex-end;
+
+            gap: 10px;
+
+            margin-top: 22px;
+
+        }
+
+
+        .technician-notifications-back-btn {
+
+            min-height: 43px;
+
+            padding:
+                0 19px;
+
+            display: inline-flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            background: #ffffff;
+
+            color: #475569;
+
+            border:
+                1px solid #dbe3ec;
+
+            border-radius: 10px;
+
+            text-decoration: none;
+
+            font-size: 13px;
+
+            font-weight: 800;
+
+            transition:
+                background-color 0.2s ease,
+                border-color 0.2s ease,
+                color 0.2s ease;
+
+        }
+
+
+        .technician-notifications-back-btn:hover {
+
+            background: #f1f5f9;
+
+            border-color: #cbd5e1;
+
+        }
+
+
+        /* =====================================================
+           DARK MODE
+           ===================================================== */
+
+        html[data-technician-theme="dark"],
+        html[data-technician-theme="dark"] body {
+
+            background: #0f172a !important;
+
+            color: #e2e8f0 !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-notifications-page {
+
+            background: #0f172a !important;
+
+            color: #e2e8f0 !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-notifications-header h1 {
+
+            color: #f8fafc !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-notifications-header p {
+
+            color: #94a3b8 !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-mini-profile {
+
+            background: #1e293b !important;
+
+            border-color: #334155 !important;
+
+            box-shadow:
+                0 8px 25px rgba(
+                    0,
+                    0,
+                    0,
+                    0.25
+                ) !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-mini-profile-name {
+
+            color: #f8fafc !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-mini-profile-role {
+
+            color: #94a3b8 !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-summary-card {
+
+            background: #1e293b !important;
+
+            border-color: #334155 !important;
+
+            box-shadow:
+                0 10px 30px rgba(
+                    0,
+                    0,
+                    0,
+                    0.25
+                ) !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-summary-icon {
+
+            background: #172554 !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-summary-label {
+
+            color: #94a3b8 !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-summary-number {
+
+            color: #f8fafc !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-notifications-card {
+
+            background: #1e293b !important;
+
+            border-color: #334155 !important;
+
+            box-shadow:
+                0 10px 35px rgba(
+                    0,
+                    0,
+                    0,
+                    0.30
+                ) !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-notifications-card-header {
+
+            background: #1e293b !important;
+
+            border-bottom-color: #334155 !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-notifications-card-title h2 {
+
+            color: #f8fafc !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-notifications-card-title p {
+
+            color: #94a3b8 !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-notification-list {
+
+            background: #1e293b !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-notification-item {
+
+            background: #172033 !important;
+
+            border-color: #334155 !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-notification-item.unread {
+
+            background: #172554 !important;
+
+            border-color: #1d4ed8 !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-notification-icon {
+
+            background: #0f172a !important;
+
+            border-color: #475569 !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-notification-title {
+
+            color: #f8fafc !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-notification-message {
+
+            color: #94a3b8 !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-notification-date {
+
+            color: #94a3b8 !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-notification-action-secondary {
+
+            background: #1e293b !important;
+
+            color: #cbd5e1 !important;
+
+            border-color: #475569 !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-notification-action-secondary:hover {
+
+            background: #334155 !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-notification-empty {
+
+            background: #1e293b !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-notification-empty h3 {
+
+            color: #f8fafc !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-notification-empty p {
+
+            color: #94a3b8 !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-notifications-back-btn {
+
+            background: #1e293b !important;
+
+            color: #cbd5e1 !important;
+
+            border-color: #475569 !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-notifications-back-btn:hover {
+
+            background: #334155 !important;
+
+        }
+
+
+        /* =====================================================
+           SYSTEM DARK MODE
+           ===================================================== */
+
+        @media (prefers-color-scheme: dark) {
+
+            html[data-technician-theme="system"],
+            html[data-technician-theme="system"] body {
+
+                background: #0f172a !important;
+
+                color: #e2e8f0 !important;
+
+            }
+
+
+            html[data-technician-theme="system"]
+            .technician-notifications-page {
+
+                background: #0f172a !important;
+
+                color: #e2e8f0 !important;
+
+            }
+
+
+            html[data-technician-theme="system"]
+            .technician-notifications-header h1 {
+
+                color: #f8fafc !important;
+
+            }
+
+
+            html[data-technician-theme="system"]
+            .technician-notifications-header p {
+
+                color: #94a3b8 !important;
+
+            }
+
+
+            html[data-technician-theme="system"]
+            .technician-mini-profile {
+
+                background: #1e293b !important;
+
+                border-color: #334155 !important;
+
+            }
+
+
+            html[data-technician-theme="system"]
+            .technician-mini-profile-name {
+
+                color: #f8fafc !important;
+
+            }
+
+
+            html[data-technician-theme="system"]
+            .technician-mini-profile-role {
+
+                color: #94a3b8 !important;
+
+            }
+
+
+            html[data-technician-theme="system"]
+            .technician-summary-card {
+
+                background: #1e293b !important;
+
+                border-color: #334155 !important;
+
+            }
+
+
+            html[data-technician-theme="system"]
+            .technician-summary-icon {
+
+                background: #172554 !important;
+
+            }
+
+
+            html[data-technician-theme="system"]
+            .technician-summary-label {
+
+                color: #94a3b8 !important;
+
+            }
+
+
+            html[data-technician-theme="system"]
+            .technician-summary-number {
+
+                color: #f8fafc !important;
+
+            }
+
+
+            html[data-technician-theme="system"]
+            .technician-notifications-card {
+
+                background: #1e293b !important;
+
+                border-color: #334155 !important;
+
+            }
+
+
+            html[data-technician-theme="system"]
+            .technician-notifications-card-header {
+
+                background: #1e293b !important;
+
+                border-bottom-color: #334155 !important;
+
+            }
+
+
+            html[data-technician-theme="system"]
+            .technician-notifications-card-title h2 {
+
+                color: #f8fafc !important;
+
+            }
+
+
+            html[data-technician-theme="system"]
+            .technician-notifications-card-title p {
+
+                color: #94a3b8 !important;
+
+            }
+
+
+            html[data-technician-theme="system"]
+            .technician-notification-list {
+
+                background: #1e293b !important;
+
+            }
+
+
+            html[data-technician-theme="system"]
+            .technician-notification-item {
+
+                background: #172033 !important;
+
+                border-color: #334155 !important;
+
+            }
+
+
+            html[data-technician-theme="system"]
+            .technician-notification-item.unread {
+
+                background: #172554 !important;
+
+                border-color: #1d4ed8 !important;
+
+            }
+
+
+            html[data-technician-theme="system"]
+            .technician-notification-icon {
+
+                background: #0f172a !important;
+
+                border-color: #475569 !important;
+
+            }
+
+
+            html[data-technician-theme="system"]
+            .technician-notification-title {
+
+                color: #f8fafc !important;
+
+            }
+
+
+            html[data-technician-theme="system"]
+            .technician-notification-message {
+
+                color: #94a3b8 !important;
+
+            }
+
+
+            html[data-technician-theme="system"]
+            .technician-notification-date {
+
+                color: #94a3b8 !important;
+
+            }
+
+
+            html[data-technician-theme="system"]
+            .technician-notification-action-secondary {
+
+                background: #1e293b !important;
+
+                color: #cbd5e1 !important;
+
+                border-color: #475569 !important;
+
+            }
+
+
+            html[data-technician-theme="system"]
+            .technician-notification-empty {
+
+                background: #1e293b !important;
+
+            }
+
+
+            html[data-technician-theme="system"]
+            .technician-notification-empty h3 {
+
+                color: #f8fafc !important;
+
+            }
+
+
+            html[data-technician-theme="system"]
+            .technician-notification-empty p {
+
+                color: #94a3b8 !important;
+
+            }
+
+
+            html[data-technician-theme="system"]
+            .technician-notifications-back-btn {
+
+                background: #1e293b !important;
+
+                color: #cbd5e1 !important;
+
+                border-color: #475569 !important;
+
+            }
+
+        }
+
+
+        /* =====================================================
+           MOBILE
+           ===================================================== */
+
+        @media (max-width: 700px) {
+
+            .technician-notifications-page {
+
+                padding:
+                    25px 15px 35px;
+
+            }
+
+
+            .technician-notifications-header {
+
+                flex-direction: column;
+
+            }
+
+
+            .technician-mini-profile {
+
+                width: 100%;
+
+                box-sizing: border-box;
+
+            }
+
+
+            .technician-notification-summary {
+
+                grid-template-columns: 1fr;
+
+            }
+
+
+            .technician-notifications-card-header {
+
+                flex-direction: column;
+
+                align-items: flex-start;
+
+            }
+
+
+            .technician-notification-item {
+
+                grid-template-columns:
+                    45px
+                    minmax(0, 1fr);
+
+            }
+
+
+            .technician-notification-date {
+
+                grid-column: 2;
+
+                text-align: left;
+
+                margin-top: -8px;
+
+            }
+
+
+            .technician-notifications-footer {
+
+                flex-direction: column;
+
+            }
+
+
+            .technician-notifications-back-btn {
+
+                width: 100%;
+
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<div class="technician-notifications-page">
+
+
+    <main class="technician-notifications-container">
+
+
+        <!-- =================================================
+             HEADER
+             ================================================= -->
+
+        <header class="technician-notifications-header">
+
+            <div class="technician-notifications-header-content">
+
+                <span class="technician-notifications-label">
+                    TECHNICIAN PORTAL
+                </span>
+
+                <h1>
+                    Notifications
+                </h1>
+
+                <p>
+                    Stay updated with your repair requests and
+                    account activity.
+                </p>
+
+            </div>
+
+
+            <div class="technician-mini-profile">
+
+                <div class="technician-mini-avatar">
+
+                    {{ full_name[0]|upper if full_name else "T" }}
+
+                </div>
+
+                <div>
+
+                    <div class="technician-mini-profile-name">
+                        {{ full_name or "Technician" }}
+                    </div>
+
+                    <div class="technician-mini-profile-role">
+                        Technician
+                    </div>
+
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <!-- =================================================
+             SUMMARY
+             ================================================= -->
+
+        <section class="technician-notification-summary">
+
+
+            <div class="technician-summary-card">
+
+                <div class="technician-summary-icon">
+                    🔔
+                </div>
+
+                <div>
+
+                    <div class="technician-summary-label">
+                        Total Notifications
+                    </div>
+
+                    <div class="technician-summary-number">
+                        {{ total_notifications }}
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="technician-summary-card">
+
+                <div class="technician-summary-icon">
+                    📩
+                </div>
+
+                <div>
+
+                    <div class="technician-summary-label">
+                        Unread Notifications
+                    </div>
+
+                    <div class="technician-summary-number">
+                        {{ unread_notifications }}
+                    </div>
+
+                </div>
+
+            </div>
+
+
+        </section>
+
+
+        <!-- =================================================
+             NOTIFICATIONS
+             ================================================= -->
+
+        <section class="technician-notifications-card">
+
+
+            <div class="technician-notifications-card-header">
+
+                <div class="technician-notifications-card-title">
+
+                    <h2>
+                        Your Notifications
+                    </h2>
+
+                    <p>
+                        Important updates related to your
+                        technician account.
+                    </p>
+
+                </div>
+
+
+                <div class="technician-notification-actions">
+
+                    <a
+                        href="{{ url_for('technician_unread_notifications') }}"
+                        class="technician-notification-action-btn technician-notification-action-primary"
+                    >
+                        📩 Unread Only
+                    </a>
+
+                </div>
+
+            </div>
+
+
+            <div class="technician-notification-list">
+
+
+                {% if notifications %}
+
+
+                    {% for notification in notifications %}
+
+
+                        <div
+                            class="technician-notification-item
+                            {% if not notification.is_read %}
+                                unread
+                            {% endif %}"
+                        >
+
+
+                            <div class="technician-notification-icon">
+
+                                {% if notification.is_read %}
+                                    ✓
+                                {% else %}
+                                    🔔
+                                {% endif %}
+
+                            </div>
+
+
+                            <div class="technician-notification-content">
+
+                                <h3 class="technician-notification-title">
+                                    {{ notification.title }}
+                                </h3>
+
+                                <p class="technician-notification-message">
+                                    {{ notification.message }}
+                                </p>
+
+                            </div>
+
+                            <div class="technician-notification-action">
+
+    {% if not notification.is_read %}
+
+        <form
+            method="POST"
+            action="{{ url_for(
+                'technician_mark_notification_as_read',
+                notification_id=notification.id
+            ) }}"
+        >
+
+            <button
+                type="submit"
+                class="technician-mark-read-btn"
+            >
+                ✓ Mark as Read
+            </button>
+
+        </form>
+
+    {% else %}
+
+        <span class="technician-read-badge">
+            ✓ Read
+        </span>
+
+    {% endif %}
+
+</div>
+
+
+                            <div class="technician-notification-date">
+
+                                {{ notification.created_at }}
+
+                            </div>
+
+
+                        </div>
+
+
+                    {% endfor %}
+
+
+                {% else %}
+
+
+                    <div class="technician-notification-empty">
+
+                        <div class="technician-notification-empty-icon">
+                            🔔
+                        </div>
+
+                        <h3>
+                            No Notifications
+                        </h3>
+
+                        <p>
+                            You don't have any notifications yet.
+                        </p>
+
+                    </div>
+
+
+                {% endif %}
+
+
+            </div>
+
+
+        </section>
+
+
+        <!-- =================================================
+             FOOTER
+             ================================================= -->
+
+        <div class="technician-notifications-footer">
+
+            <a
+                href="{{ url_for('technician_dashboard') }}"
+                class="technician-notifications-back-btn"
+            >
+                ← Back to Dashboard
+            </a>
+
+        </div>
+
+
+    </main>
+
+
+</div>
+
+
+</body>
+
+</html>

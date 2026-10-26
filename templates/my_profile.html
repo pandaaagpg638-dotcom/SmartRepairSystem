@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>My Profile - Smart Repair System</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+</head>
+
+
+<body class="customer-profile-page">
+
+
+<main class="profile-page">
+
+    <div class="profile-container">
+
+
+        <!-- =================================================
+             PAGE HEADER
+        ================================================== -->
+
+        <div class="profile-page-header">
+
+            <div>
+
+                <span class="profile-page-label">
+                    ACCOUNT
+                </span>
+
+                <h1>
+                    My Profile
+                </h1>
+
+                <p>
+                    Manage your Smart Repair System account information.
+                </p>
+
+            </div>
+
+
+            <div class="profile-header-icon">
+                👤
+            </div>
+
+        </div>
+
+
+
+        <!-- =================================================
+             PROFILE CARD
+        ================================================== -->
+
+        <div class="profile-main-card">
+
+
+            <!-- =================================================
+                 PROFILE HEADER
+            ================================================== -->
+
+            <div class="profile-user-header">
+
+                <div class="large-profile-avatar">
+                    {{ customer.full_name[0]|upper }}
+                </div>
+
+
+                <div class="profile-user-details">
+
+                    <h2>
+                        {{ customer.full_name }}
+                    </h2>
+
+                    <p>
+                        {{ customer.email }}
+                    </p>
+
+                    <span class="customer-badge">
+                        ✓ Customer Account
+                    </span>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- =================================================
+                 PERSONAL INFORMATION
+            ================================================== -->
+
+            <section class="profile-section">
+
+                <div class="profile-section-title">
+
+                    <div class="section-title-icon">
+                        👤
+                    </div>
+
+                    <div>
+
+                        <h2>
+                            Personal Information
+                        </h2>
+
+                        <p>
+                            Update your basic account information.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <form
+                    action="{{ url_for('customer_profile') }}"
+                    method="POST"
+                    class="profile-edit-form"
+                >
+
+
+                    <!-- PERSONAL DETAILS GRID -->
+
+                    <div class="profile-form-grid">
+
+
+                        <!-- FULL NAME -->
+
+                        <div class="profile-form-group">
+
+                            <label for="full_name">
+                                Full Name
+                            </label>
+
+                            <div class="profile-input-wrapper">
+
+                                <span>
+                                    👤
+                                </span>
+
+                                <input
+                                    type="text"
+                                    id="full_name"
+                                    name="full_name"
+                                    value="{{ customer.full_name or '' }}"
+                                    placeholder="Enter your full name"
+                                    required
+                                >
+
+                            </div>
+
+                        </div>
+
+
+
+                        <!-- EMAIL -->
+
+                        <div class="profile-form-group">
+
+                            <label for="email">
+                                Email Address
+                            </label>
+
+                            <div class="profile-input-wrapper">
+
+                                <span>
+                                    📧
+                                </span>
+
+                                <input
+                                    type="email"
+                                    id="email"
+                                    name="email"
+                                    value="{{ customer.email or '' }}"
+                                    placeholder="Enter your email address"
+                                    required
+                                >
+
+                            </div>
+
+                        </div>
+
+
+
+                        <!-- PHONE -->
+
+                        <div class="profile-form-group">
+
+                            <label for="phone">
+                                Phone Number
+                            </label>
+
+                            <div class="profile-input-wrapper">
+
+                                <span>
+                                    📱
+                                </span>
+
+                                <input
+                                    type="tel"
+                                    id="phone"
+                                    name="phone"
+                                    value="{{ customer.phone or '' }}"
+                                    placeholder="Enter your phone number"
+                                    required
+                                >
+
+                            </div>
+
+                        </div>
+
+
+
+                        <!-- ACCOUNT TYPE -->
+
+                        <div class="profile-form-group">
+
+                            <label>
+                                Account Type
+                            </label>
+
+                            <div class="profile-readonly-field">
+
+                                <span>
+                                    🛡️
+                                </span>
+
+                                <input
+                                    type="text"
+                                    value="Customer"
+                                    readonly
+                                >
+
+                            </div>
+
+                        </div>
+
+
+                    </div>
+
+
+
+                    <!-- =================================================
+                         ADDRESS INFORMATION
+                    ================================================== -->
+
+                    <div class="profile-subsection">
+
+                        <div class="profile-section-title">
+
+                            <div class="section-title-icon">
+                                📍
+                            </div>
+
+                            <div>
+
+                                <h2>
+                                    Address Information
+                                </h2>
+
+                                <p>
+                                    Keep your location details up to date.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="profile-form-grid">
+
+
+                            <!-- CITY -->
+
+                            <div class="profile-form-group">
+
+                                <label for="city">
+                                    City
+                                </label>
+
+                                <div class="profile-input-wrapper">
+
+                                    <span>
+                                        🏙️
+                                    </span>
+
+                                    <input
+                                        type="text"
+                                        id="city"
+                                        name="city"
+                                        value="{{ customer.city or '' }}"
+                                        placeholder="Enter your city"
+                                    >
+
+                                </div>
+
+                            </div>
+
+
+
+                            <!-- PINCODE -->
+
+                            <div class="profile-form-group">
+
+                                <label for="pincode">
+                                    Pincode
+                                </label>
+
+                                <div class="profile-input-wrapper">
+
+                                    <span>
+                                        📮
+                                    </span>
+
+                                    <input
+                                        type="text"
+                                        id="pincode"
+                                        name="pincode"
+                                        value="{{ customer.pincode or '' }}"
+                                        placeholder="Enter your pincode"
+                                    >
+
+                                </div>
+
+                            </div>
+
+
+
+                            <!-- ADDRESS -->
+
+                            <div class="profile-form-group profile-full-width">
+
+                                <label for="address">
+                                    Complete Address
+                                </label>
+
+                                <div class="profile-textarea-wrapper">
+
+                                    <span>
+                                        🏠
+                                    </span>
+
+                                    <textarea
+                                        id="address"
+                                        name="address"
+                                        rows="4"
+                                        placeholder="Enter your complete address"
+                                    >{{ customer.address or '' }}</textarea>
+
+                                </div>
+
+                            </div>
+
+
+                        </div>
+
+                    </div>
+
+
+
+                    <!-- =================================================
+                         ACCOUNT STATUS
+                    ================================================== -->
+
+                    <div class="profile-status-box">
+
+                        <div class="status-icon">
+                            ✓
+                        </div>
+
+                        <div>
+
+                            <strong>
+                                Account Status
+                            </strong>
+
+                            <p>
+                                Your customer account is active and ready
+                                to use.
+                            </p>
+
+                        </div>
+
+                        <span class="active-status">
+                            Active
+                        </span>
+
+                    </div>
+
+
+
+                    <!-- =================================================
+                         UPDATE BUTTON
+                    ================================================== -->
+
+                    <div class="profile-update-area">
+
+                        <button
+                            type="submit"
+                            class="profile-update-button"
+                        >
+                            💾 Update Profile
+                        </button>
+
+                    </div>
+
+
+                </form>
+
+
+
+                <!-- =================================================
+                     BACK TO DASHBOARD
+                ================================================== -->
+
+                <div class="profile-back-area">
+
+                    <a
+                        href="{{ url_for('customer_dashboard') }}"
+                        class="profile-back-button"
+                    >
+                        ← Back to Dashboard
+                    </a>
+
+                </div>
+
+
+            </section>
+
+
+        </div>
+
+
+
+        <!-- =================================================
+             FOOTER
+        ================================================== -->
+
+        <footer class="profile-footer">
+
+            <p>
+                © 2026 Smart Repair System. All rights reserved.
+            </p>
+
+        </footer>
+
+
+    </div>
+
+</main>
+
+
+</body>
+
+</html>

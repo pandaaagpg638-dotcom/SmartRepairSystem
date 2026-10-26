@@ -1,0 +1,2284 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <meta name="color-scheme" content="light dark">
+
+    <title>
+        Create Payment Receipt | Smart Repair
+    </title>
+
+
+    <!-- =====================================================
+         TECHNICIAN THEME ENGINE
+         ===================================================== -->
+
+    <script>
+
+        (function () {
+
+            const VALID_THEMES = [
+                "light",
+                "dark",
+                "system"
+            ];
+
+
+            function getSavedTheme() {
+
+                let theme =
+                    localStorage.getItem(
+                        "technicianTheme"
+                    ) || "system";
+
+
+                if (!VALID_THEMES.includes(theme)) {
+
+                    theme = "system";
+
+                }
+
+                return theme;
+            }
+
+
+            function getActualTheme(savedTheme) {
+
+                if (savedTheme === "dark") {
+
+                    return "dark";
+
+                }
+
+
+                if (savedTheme === "light") {
+
+                    return "light";
+
+                }
+
+
+                return window.matchMedia(
+                    "(prefers-color-scheme: dark)"
+                ).matches
+                    ? "dark"
+                    : "light";
+            }
+
+
+            function applyTechnicianTheme() {
+
+                const savedTheme =
+                    getSavedTheme();
+
+
+                const actualTheme =
+                    getActualTheme(savedTheme);
+
+
+                /* HTML THEME */
+
+                document.documentElement.setAttribute(
+                    "data-technician-theme",
+                    actualTheme
+                );
+
+
+                document.documentElement.setAttribute(
+                    "data-technician-saved-theme",
+                    savedTheme
+                );
+
+
+                /* BODY THEME */
+
+                if (document.body) {
+
+                    document.body.classList.remove(
+                        "technician-dark-mode",
+                        "technician-light-mode"
+                    );
+
+
+                    document.body.classList.add(
+
+                        actualTheme === "dark"
+                            ? "technician-dark-mode"
+                            : "technician-light-mode"
+
+                    );
+
+
+                    document.body.setAttribute(
+                        "data-technician-theme",
+                        actualTheme
+                    );
+
+                }
+
+
+                /* BROWSER UI */
+
+                document.documentElement.style.colorScheme =
+                    actualTheme;
+
+
+                /* PAGE BACKGROUND */
+
+                const background =
+                    actualTheme === "dark"
+                        ? "#0f172a"
+                        : "#f6f8fc";
+
+
+                document.documentElement.style.setProperty(
+                    "background-color",
+                    background,
+                    "important"
+                );
+
+
+                if (document.body) {
+
+                    document.body.style.setProperty(
+                        "background-color",
+                        background,
+                        "important"
+                    );
+
+                }
+
+            }
+
+
+            /* APPLY IMMEDIATELY */
+
+            applyTechnicianTheme();
+
+
+            /* APPLY AFTER DOM LOAD */
+
+            document.addEventListener(
+                "DOMContentLoaded",
+                function () {
+
+                    applyTechnicianTheme();
+
+                }
+            );
+
+
+            /* THEME CHANGED FROM ANOTHER TAB */
+
+            window.addEventListener(
+                "storage",
+                function (event) {
+
+                    if (
+                        event.key ===
+                        "technicianTheme"
+                    ) {
+
+                        applyTechnicianTheme();
+
+                    }
+
+                }
+            );
+
+
+            /* SYSTEM MODE CHANGE */
+
+            const systemTheme =
+                window.matchMedia(
+                    "(prefers-color-scheme: dark)"
+                );
+
+
+            if (systemTheme.addEventListener) {
+
+                systemTheme.addEventListener(
+                    "change",
+                    function () {
+
+                        if (
+                            getSavedTheme() ===
+                            "system"
+                        ) {
+
+                            applyTechnicianTheme();
+
+                        }
+
+                    }
+                );
+
+            }
+
+        })();
+
+    </script>
+
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+
+    <style>
+
+        /* =====================================================
+           PAYMENT RECEIPT PAGE
+           BASE
+           ===================================================== */
+
+        html,
+        body {
+            min-height: 100%;
+        }
+
+
+        body {
+            background: #f6f8fc;
+            color: #0f172a;
+        }
+
+
+        /* =====================================================
+           PAYMENT FORM - LIGHT MODE
+           ===================================================== */
+
+        .technician-payment-form {
+
+            background: #ffffff !important;
+
+            border: 1px solid #dbe3ef !important;
+
+            border-radius: 14px !important;
+
+            padding: 24px !important;
+
+            box-sizing: border-box !important;
+
+        }
+
+
+        .technician-payment-form
+        .technician-form-group
+        label {
+
+            color: #18263d !important;
+
+        }
+
+
+        .technician-payment-form
+        .technician-form-group
+        input,
+        .technician-payment-form
+        .technician-form-group
+        select {
+
+            width: 100% !important;
+
+            box-sizing: border-box !important;
+
+            background: #ffffff !important;
+
+            color: #172554 !important;
+
+            border: 1px solid #cbd5e1 !important;
+
+            border-radius: 10px !important;
+
+        }
+
+
+        .technician-payment-form
+        .technician-form-group
+        input::placeholder {
+
+            color: #94a3b8 !important;
+
+        }
+
+
+        .technician-payment-confirmation {
+
+            background: #f8fafc !important;
+
+            border: 1px solid #d8e0ec !important;
+
+            border-radius: 12px !important;
+
+        }
+
+
+        .technician-payment-confirmation strong {
+
+            color: #18263d !important;
+
+        }
+
+
+        .technician-payment-confirmation p {
+
+            color: #64748b !important;
+
+        }
+
+
+        .technician-payment-form
+        .technician-request-card-footer {
+
+            background: transparent !important;
+
+            border-top: 1px solid #e2e8f0 !important;
+
+        }
+
+
+        /* =====================================================
+           DARK MODE
+           THIS IS THE IMPORTANT FIX
+           ===================================================== */
+
+        body.technician-dark-mode {
+
+            background: #0f172a !important;
+
+            color: #e2e8f0 !important;
+
+        }
+
+
+        html[data-technician-theme="dark"] {
+
+            background: #0f172a !important;
+
+        }
+
+
+        /* Main technician area */
+
+        body.technician-dark-mode
+        .technician-main {
+
+            background: #0f172a !important;
+
+            color: #e2e8f0 !important;
+
+        }
+
+
+        /* Page header */
+
+        body.technician-dark-mode
+        .technician-page-header h1 {
+
+            color: #f8fafc !important;
+
+        }
+
+
+        body.technician-dark-mode
+        .technician-page-header p {
+
+            color: #94a3b8 !important;
+
+        }
+
+
+        body.technician-dark-mode
+        .technician-page-label {
+
+            color: #93c5fd !important;
+
+        }
+
+
+        body.technician-dark-mode
+        .technician-page-count {
+
+            background: #1e293b !important;
+
+            color: #e2e8f0 !important;
+
+            border-color: #334155 !important;
+
+        }
+
+
+        body.technician-dark-mode
+        .technician-page-count strong {
+
+            color: #f8fafc !important;
+
+        }
+
+
+        body.technician-dark-mode
+        .technician-page-count span {
+
+            color: #94a3b8 !important;
+
+        }
+
+
+        /* Main payment card */
+
+        body.technician-dark-mode
+        .technician-dashboard-card {
+
+            background: #1e293b !important;
+
+            color: #e2e8f0 !important;
+
+            border-color: #334155 !important;
+
+            box-shadow:
+                0 10px 28px
+                rgba(0, 0, 0, 0.18) !important;
+
+        }
+
+
+        /* Card heading */
+
+        body.technician-dark-mode
+        .technician-card-heading h3 {
+
+            color: #f8fafc !important;
+
+        }
+
+
+        body.technician-dark-mode
+        .technician-card-heading p {
+
+            color: #94a3b8 !important;
+
+        }
+
+
+        body.technician-dark-mode
+        .technician-card-heading
+        > div:first-child
+        > span {
+
+            color: #93c5fd !important;
+
+        }
+
+
+        body.technician-dark-mode
+        .technician-heading-icon {
+
+            background: #26344a !important;
+
+            color: #cbd5e1 !important;
+
+            border-color: #334155 !important;
+
+        }
+
+
+        /* =====================================================
+           COMPLETED REPAIR CARD
+           ===================================================== */
+
+        body.technician-dark-mode
+        .technician-request-card {
+
+            background: #172235 !important;
+
+            color: #e2e8f0 !important;
+
+            border-color: #34445d !important;
+
+        }
+
+
+        body.technician-dark-mode
+        .technician-request-card-top {
+
+            background: #172235 !important;
+
+            border-bottom-color: #34445d !important;
+
+        }
+
+
+        body.technician-dark-mode
+        .technician-request-device-icon {
+
+            background: #243244 !important;
+
+            color: #e2e8f0 !important;
+
+        }
+
+
+        body.technician-dark-mode
+        .technician-request-device
+        span {
+
+            color: #93c5fd !important;
+
+        }
+
+
+        body.technician-dark-mode
+        .technician-request-device
+        h4 {
+
+            color: #f8fafc !important;
+
+        }
+
+
+        body.technician-dark-mode
+        .technician-request-status {
+
+            background: #064e3b !important;
+
+            color: #6ee7b7 !important;
+
+            border-color: #065f46 !important;
+
+        }
+
+
+        /* Request information */
+
+        body.technician-dark-mode
+        .technician-request-card-body {
+
+            background: #172235 !important;
+
+        }
+
+
+        body.technician-dark-mode
+        .technician-request-card-body > div {
+
+            border-color: #34445d !important;
+
+        }
+
+
+        body.technician-dark-mode
+        .technician-request-card-body
+        span {
+
+            color: #93a4ba !important;
+
+        }
+
+
+        body.technician-dark-mode
+        .technician-request-card-body
+        strong {
+
+            color: #f1f5f9 !important;
+
+        }
+
+
+        /* =====================================================
+           PAYMENT FORM DARK MODE
+           ===================================================== */
+
+        body.technician-dark-mode
+        .technician-payment-form {
+
+            background: #172235 !important;
+
+            color: #e2e8f0 !important;
+
+            border-color: #34445d !important;
+
+        }
+
+
+        body.technician-dark-mode
+        .technician-payment-form
+        .technician-form-group
+        label {
+
+            color: #e5edf8 !important;
+
+        }
+
+
+        /* =====================================================
+   PAYMENT FORM INPUTS - DARK MODE
+   ===================================================== */
+
+html[data-technician-theme="dark"]
+body.technician-dark-mode
+.technician-payment-form
+.technician-form-group
+input {
+
+    background-color: #1f2b40 !important;
+    background: #1f2b40 !important;
+
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+
+    border: 1px solid #40506a !important;
+    color-scheme: dark !important;
+}
+
+
+/* =====================================================
+   PAYMENT METHOD SELECT - DARK MODE FIX
+   ===================================================== */
+
+html[data-technician-theme="dark"]
+body.technician-dark-mode
+.technician-payment-form
+.technician-form-group
+select#payment_method {
+
+    width: 100% !important;
+    box-sizing: border-box !important;
+
+    background-color: #1f2b40 !important;
+    background: #1f2b40 !important;
+
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+
+    border: 1px solid #40506a !important;
+    border-radius: 10px !important;
+
+    color-scheme: dark !important;
+
+    /* IMPORTANT:
+       Remove browser's white native select appearance */
+    -webkit-appearance: none !important;
+    -moz-appearance: none !important;
+    appearance: none !important;
+
+    /* Dark dropdown arrow */
+    background-image:
+        linear-gradient(
+            45deg,
+            transparent 50%,
+            #cbd5e1 50%
+        ),
+        linear-gradient(
+            135deg,
+            #cbd5e1 50%,
+            transparent 50%
+        ) !important;
+
+    background-position:
+        calc(100% - 18px) 50%,
+        calc(100% - 12px) 50% !important;
+
+    background-size:
+        6px 6px,
+        6px 6px !important;
+
+    background-repeat: no-repeat !important;
+
+    padding-right: 45px !important;
+}
+
+
+/* =====================================================
+   PAYMENT METHOD OPTIONS - DARK MODE
+   ===================================================== */
+
+html[data-technician-theme="dark"]
+body.technician-dark-mode
+.technician-payment-form
+select#payment_method option {
+
+    background-color: #1f2b40 !important;
+    background: #1f2b40 !important;
+
+    color: #ffffff !important;
+
+    color-scheme: dark !important;
+}
+
+
+/* =====================================================
+   PAYMENT METHOD - PLACEHOLDER OPTION
+   ===================================================== */
+
+html[data-technician-theme="dark"]
+body.technician-dark-mode
+.technician-payment-form
+select#payment_method
+option[value=""] {
+
+    background-color: #1f2b40 !important;
+    color: #aebbd0 !important;
+}
+
+
+/* =====================================================
+   PAYMENT METHOD - FOCUS
+   ===================================================== */
+
+html[data-technician-theme="dark"]
+body.technician-dark-mode
+.technician-payment-form
+select#payment_method:focus {
+
+    background-color: #243249 !important;
+    background: #243249 !important;
+
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+
+    border-color: #4f8cff !important;
+
+    box-shadow:
+        0 0 0 3px
+        rgba(79, 140, 255, 0.14) !important;
+
+    outline: none !important;
+
+    color-scheme: dark !important;
+}
+
+
+/* =====================================================
+   DATE / TIME - DARK MODE
+   ===================================================== */
+
+html[data-technician-theme="dark"]
+body.technician-dark-mode
+.technician-payment-form
+input[type="date"],
+html[data-technician-theme="dark"]
+body.technician-dark-mode
+.technician-payment-form
+input[type="time"] {
+
+    background-color: #1f2b40 !important;
+    background: #1f2b40 !important;
+
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+
+    border-color: #40506a !important;
+
+    color-scheme: dark !important;
+}
+
+
+        body.technician-dark-mode
+        .technician-payment-form
+        .technician-form-group
+        input::placeholder {
+
+            color: #8190a5 !important;
+
+        }
+
+
+        body.technician-dark-mode
+        .technician-payment-form
+        .technician-form-group
+        input:focus,
+
+        body.technician-dark-mode
+        .technician-payment-form
+        .technician-form-group
+        select:focus {
+
+            background: #243249 !important;
+
+            color: #ffffff !important;
+
+            border-color: #4f8cff !important;
+
+            box-shadow:
+                0 0 0 3px
+                rgba(79, 140, 255, 0.14) !important;
+
+            outline: none !important;
+
+        }
+
+
+        /* Select dropdown */
+
+        body.technician-dark-mode
+        .technician-payment-form
+        select
+        option {
+
+            background: #1f2b40 !important;
+
+            color: #ffffff !important;
+
+        }
+
+
+        /* Date/time controls */
+
+        body.technician-dark-mode
+        .technician-payment-form
+        input[type="date"],
+
+        body.technician-dark-mode
+        .technician-payment-form
+        input[type="time"] {
+
+            background: #1f2b40 !important;
+
+            color: #ffffff !important;
+
+            color-scheme: dark !important;
+
+        }
+
+
+        /* =====================================================
+           CONFIRM PAYMENT BOX
+           ===================================================== */
+
+        body.technician-dark-mode
+        .technician-payment-confirmation {
+
+            background: #1c293d !important;
+
+            border-color: #3a4b64 !important;
+
+            color: #e2e8f0 !important;
+
+        }
+
+
+        body.technician-dark-mode
+        .technician-payment-confirmation-icon {
+
+            background: #064e3b !important;
+
+            color: #86efac !important;
+
+        }
+
+
+        body.technician-dark-mode
+        .technician-payment-confirmation
+        strong {
+
+            color: #ffffff !important;
+
+        }
+
+
+        body.technician-dark-mode
+        .technician-payment-confirmation
+        p {
+
+            color: #aab8cc !important;
+
+        }
+
+
+        /* =====================================================
+           FORM FOOTER
+           THIS REMOVES THE WHITE BOX IN DARK MODE
+           ===================================================== */
+
+        body.technician-dark-mode
+        .technician-payment-form
+        .technician-request-card-footer {
+
+            background: #172235 !important;
+
+            border-top-color: #34445d !important;
+
+        }
+
+
+        body.technician-dark-mode
+        .payment-receipt-actions {
+
+            background: #172235 !important;
+
+        }
+
+
+        /* =====================================================
+           CANCEL BUTTON
+           ===================================================== */
+
+        body.technician-dark-mode
+        .payment-receipt-cancel-btn {
+
+            background: #243244 !important;
+
+            color: #f8fafc !important;
+
+            border-color: #40506a !important;
+
+        }
+
+
+        body.technician-dark-mode
+        .payment-receipt-cancel-btn:hover {
+
+            background: #334155 !important;
+
+            color: #ffffff !important;
+
+            border-color: #52657f !important;
+
+        }
+
+
+        body.technician-dark-mode
+        .payment-receipt-cancel-btn span {
+
+            color: #ffffff !important;
+
+        }
+
+
+        /* =====================================================
+           CREATE PAYMENT RECEIPT BUTTON
+           ===================================================== */
+
+        body.technician-dark-mode
+        .technician-start-button {
+
+            background: #08b968 !important;
+
+            color: #ffffff !important;
+
+            border-color: #08b968 !important;
+
+        }
+
+
+        body.technician-dark-mode
+        .technician-start-button span {
+
+            color: #ffffff !important;
+
+        }
+
+
+        /* =====================================================
+           BACK TO DASHBOARD
+           ===================================================== */
+
+        body.technician-dark-mode
+        .home-visit-back-btn {
+
+            background: #1e293b !important;
+
+            color: #e2e8f0 !important;
+
+            border-color: #334155 !important;
+
+        }
+
+
+        body.technician-dark-mode
+        .home-visit-back-btn:hover {
+
+            background: #334155 !important;
+
+            color: #ffffff !important;
+
+        }
+
+
+        /* =====================================================
+           LIGHT MODE BACK BUTTON
+           ===================================================== */
+
+        body.technician-light-mode
+        .home-visit-back-btn {
+
+            background: #ffffff;
+
+            color: #475569;
+
+            border-color: #dbe3ec;
+
+        }
+
+
+        /* =====================================================
+           MOBILE
+           ===================================================== */
+
+        @media (max-width: 700px) {
+
+            .technician-payment-form {
+
+                padding: 18px !important;
+
+                border-radius: 12px !important;
+
+            }
+
+
+            .technician-payment-confirmation {
+
+                align-items: flex-start !important;
+
+                padding: 15px !important;
+
+            }
+
+
+            .technician-payment-form
+            .technician-request-card-footer {
+
+                flex-direction: column !important;
+
+                align-items: stretch !important;
+
+            }
+
+
+            .technician-payment-form
+            .technician-view-button,
+
+            .technician-payment-form
+            .technician-start-button,
+
+            .payment-receipt-cancel-btn {
+
+                width: 100% !important;
+
+            }
+
+        }
+
+                /* =========================================================
+           FINAL PAYMENT RECEIPT DARK MODE FIX
+           DO NOT CHANGE PAGE STRUCTURE
+           ========================================================= */
+
+        /* ---------------------------------------------------------
+           MAIN PAYMENT FORM
+           --------------------------------------------------------- */
+        html[data-technician-theme="dark"] .technician-payment-form {
+            background: #172235 !important;
+            background-color: #172235 !important;
+            color: #e2e8f0 !important;
+            border-color: #34445d !important;
+        }
+
+
+        /* ---------------------------------------------------------
+           PAYMENT FORM INNER AREAS
+           Removes any white background coming from style.css
+           --------------------------------------------------------- */
+        html[data-technician-theme="dark"]
+        .technician-payment-form
+        .technician-form-group {
+
+            background: transparent !important;
+            color: #e2e8f0 !important;
+        }
+
+
+        /* ---------------------------------------------------------
+           LABELS
+           --------------------------------------------------------- */
+        html[data-technician-theme="dark"]
+        .technician-payment-form
+        .technician-form-group
+        label {
+
+            color: #e5edf8 !important;
+            background: transparent !important;
+        }
+
+
+        /* ---------------------------------------------------------
+           ALL INPUTS
+           --------------------------------------------------------- */
+        html[data-technician-theme="dark"]
+        .technician-payment-form
+        input {
+
+            background: #1f2b40 !important;
+            background-color: #1f2b40 !important;
+
+            color: #ffffff !important;
+
+            border: 1px solid #40506a !important;
+
+            -webkit-text-fill-color: #ffffff !important;
+
+            color-scheme: dark !important;
+        }
+
+
+        /* ---------------------------------------------------------
+           INPUT PLACEHOLDER
+           --------------------------------------------------------- */
+        html[data-technician-theme="dark"]
+        .technician-payment-form
+        input::placeholder {
+
+            color: #8190a5 !important;
+            opacity: 1 !important;
+        }
+
+
+        /* ---------------------------------------------------------
+           INPUT FOCUS
+           --------------------------------------------------------- */
+        html[data-technician-theme="dark"]
+        .technician-payment-form
+        input:focus {
+
+            background: #243249 !important;
+            background-color: #243249 !important;
+
+            color: #ffffff !important;
+
+            border-color: #4f8cff !important;
+
+            box-shadow:
+                0 0 0 3px
+                rgba(79, 140, 255, 0.14) !important;
+
+            outline: none !important;
+        }
+
+
+        /* ---------------------------------------------------------
+           PAYMENT METHOD SELECT
+           THIS FIXES THE WHITE SELECT BOX
+           --------------------------------------------------------- */
+        html[data-technician-theme="dark"]
+        .technician-payment-form
+        select {
+
+            width: 100% !important;
+
+            background-color: #1f2b40 !important;
+            background: #1f2b40 !important;
+
+            color: #ffffff !important;
+
+            border: 1px solid #40506a !important;
+
+            color-scheme: dark !important;
+
+            -webkit-text-fill-color: #ffffff !important;
+
+            -webkit-appearance: none !important;
+            appearance: none !important;
+
+            padding-right: 45px !important;
+
+            background-image:
+                linear-gradient(
+                    45deg,
+                    transparent 50%,
+                    #cbd5e1 50%
+                ),
+                linear-gradient(
+                    135deg,
+                    #cbd5e1 50%,
+                    transparent 50%
+                ) !important;
+
+            background-position:
+                calc(100% - 20px) 50%,
+                calc(100% - 14px) 50% !important;
+
+            background-size:
+                6px 6px,
+                6px 6px !important;
+
+            background-repeat: no-repeat !important;
+        }
+
+
+        /* ---------------------------------------------------------
+           SELECT FOCUS
+           --------------------------------------------------------- */
+        html[data-technician-theme="dark"]
+        .technician-payment-form
+        select:focus {
+
+            background-color: #243249 !important;
+            background: #243249 !important;
+
+            color: #ffffff !important;
+
+            border-color: #4f8cff !important;
+
+            outline: none !important;
+
+            box-shadow:
+                0 0 0 3px
+                rgba(79, 140, 255, 0.14) !important;
+        }
+
+
+        /* ---------------------------------------------------------
+           SELECT OPTIONS
+           --------------------------------------------------------- */
+        html[data-technician-theme="dark"]
+        .technician-payment-form
+        select option {
+
+            background: #1f2b40 !important;
+            background-color: #1f2b40 !important;
+
+            color: #ffffff !important;
+        }
+
+
+        /* ---------------------------------------------------------
+           DATE INPUT
+           --------------------------------------------------------- */
+        html[data-technician-theme="dark"]
+        .technician-payment-form
+        input[type="date"] {
+
+            background: #1f2b40 !important;
+            background-color: #1f2b40 !important;
+
+            color: #ffffff !important;
+
+            color-scheme: dark !important;
+
+            -webkit-text-fill-color: #ffffff !important;
+        }
+
+
+        /* ---------------------------------------------------------
+           TIME INPUT
+           --------------------------------------------------------- */
+        html[data-technician-theme="dark"]
+        .technician-payment-form
+        input[type="time"] {
+
+            background: #1f2b40 !important;
+            background-color: #1f2b40 !important;
+
+            color: #ffffff !important;
+
+            color-scheme: dark !important;
+
+            -webkit-text-fill-color: #ffffff !important;
+        }
+
+
+        /* ---------------------------------------------------------
+           CONFIRM PAYMENT BOX
+           --------------------------------------------------------- */
+        html[data-technician-theme="dark"]
+        .technician-payment-confirmation {
+
+            background: #1c293d !important;
+            background-color: #1c293d !important;
+
+            color: #e2e8f0 !important;
+
+            border: 1px solid #3a4b64 !important;
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-payment-confirmation strong {
+
+            color: #ffffff !important;
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-payment-confirmation p {
+
+            color: #aab8cc !important;
+        }
+
+
+        /* ---------------------------------------------------------
+           CONFIRM PAYMENT ICON
+           --------------------------------------------------------- */
+        html[data-technician-theme="dark"]
+        .technician-payment-confirmation-icon {
+
+            background: #064e3b !important;
+            color: #86efac !important;
+        }
+
+
+        /* ---------------------------------------------------------
+           FOOTER
+           THIS IS THE WHITE BOX FIX
+           --------------------------------------------------------- */
+        html[data-technician-theme="dark"]
+        .technician-payment-form
+        .technician-request-card-footer {
+
+            background: #172235 !important;
+            background-color: #172235 !important;
+
+            border-top: 1px solid #34445d !important;
+
+            color: #e2e8f0 !important;
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-payment-form
+        .payment-receipt-actions {
+
+            background: #172235 !important;
+            background-color: #172235 !important;
+
+            border-top-color: #34445d !important;
+
+            color: #e2e8f0 !important;
+        }
+
+
+        /* ---------------------------------------------------------
+           CANCEL BUTTON
+           --------------------------------------------------------- */
+        html[data-technician-theme="dark"]
+        .payment-receipt-cancel-btn {
+
+            background: #243244 !important;
+            background-color: #243244 !important;
+
+            color: #f8fafc !important;
+
+            border-color: #40506a !important;
+        }
+
+
+        html[data-technician-theme="dark"]
+        .payment-receipt-cancel-btn span {
+
+            color: #ffffff !important;
+        }
+
+
+        html[data-technician-theme="dark"]
+        .payment-receipt-cancel-btn:hover {
+
+            background: #334155 !important;
+            background-color: #334155 !important;
+
+            color: #ffffff !important;
+
+            border-color: #52657f !important;
+        }
+
+
+        /* ---------------------------------------------------------
+           CREATE PAYMENT RECEIPT BUTTON
+           --------------------------------------------------------- */
+        html[data-technician-theme="dark"]
+        .technician-start-button {
+
+            background: #08b968 !important;
+            background-color: #08b968 !important;
+
+            color: #ffffff !important;
+
+            border-color: #08b968 !important;
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-start-button span {
+
+            color: #ffffff !important;
+        }
+
+
+        /* ---------------------------------------------------------
+           BACK TO DASHBOARD
+           --------------------------------------------------------- */
+        html[data-technician-theme="dark"]
+        .home-visit-back-btn {
+
+            background: #1e293b !important;
+            background-color: #1e293b !important;
+
+            color: #e2e8f0 !important;
+
+            border-color: #334155 !important;
+        }
+
+
+        html[data-technician-theme="dark"]
+        .home-visit-back-btn:hover {
+
+            background: #334155 !important;
+            background-color: #334155 !important;
+
+            color: #ffffff !important;
+        }
+
+
+        /* ---------------------------------------------------------
+           EXTRA SAFETY:
+           PREVENT WHITE BACKGROUND FROM CHILD ELEMENTS
+           --------------------------------------------------------- */
+        html[data-technician-theme="dark"]
+        .technician-payment-form
+        .technician-request-card-footer > * {
+
+            background-color: transparent !important;
+        }
+
+
+        /* Keep actual buttons visible */
+        html[data-technician-theme="dark"]
+        .technician-payment-form
+        .technician-request-card-footer
+        .payment-receipt-cancel-btn {
+
+            background-color: #243244 !important;
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-payment-form
+        .technician-request-card-footer
+        .technician-start-button {
+
+            background-color: #08b968 !important;
+        }
+
+    </style>
+
+    <style>
+
+/* =========================================================
+   PAYMENT RECEIPT - DARK MODE FIX
+   Existing structure ko change nahi karta
+   ========================================================= */
+
+
+/* ---------------------------------------------------------
+   DARK MODE - MAIN PAYMENT FORM
+   --------------------------------------------------------- */
+
+body.dark-mode .payment-form-card,
+body.dark .payment-form-card,
+.dark-mode .payment-form-card,
+[data-theme="dark"] .payment-form-card {
+    background: #17243a !important;
+    border-color: #334766 !important;
+    color: #f8fafc !important;
+}
+
+
+/* ---------------------------------------------------------
+   DARK MODE - PAYMENT INPUTS
+   --------------------------------------------------------- */
+
+body.dark-mode input,
+body.dark-mode select,
+body.dark-mode textarea,
+
+body.dark input,
+body.dark select,
+body.dark textarea,
+
+.dark-mode input,
+.dark-mode select,
+.dark-mode textarea,
+
+[data-theme="dark"] input,
+[data-theme="dark"] select,
+[data-theme="dark"] textarea {
+    background-color: #1e2c43 !important;
+    color: #f8fafc !important;
+    border-color: #405573 !important;
+}
+
+
+/* ---------------------------------------------------------
+   PAYMENT METHOD SELECT - MAIN FIX
+   --------------------------------------------------------- */
+
+body.dark-mode select,
+body.dark select,
+.dark-mode select,
+[data-theme="dark"] select {
+    background-color: #1e2c43 !important;
+    color: #f8fafc !important;
+    border: 1px solid #405573 !important;
+    color-scheme: dark !important;
+}
+
+
+/* ---------------------------------------------------------
+   SELECT PLACEHOLDER / DEFAULT TEXT
+   --------------------------------------------------------- */
+
+body.dark-mode select option,
+body.dark select option,
+.dark-mode select option,
+[data-theme="dark"] select option {
+    background-color: #1e2c43 !important;
+    color: #f8fafc !important;
+}
+
+
+/* ---------------------------------------------------------
+   SELECT WHEN FOCUSED
+   --------------------------------------------------------- */
+
+body.dark-mode select:focus,
+body.dark select:focus,
+.dark-mode select:focus,
+[data-theme="dark"] select:focus {
+    background-color: #1e2c43 !important;
+    color: #ffffff !important;
+    border-color: #6366f1 !important;
+    outline: none !important;
+}
+
+
+/* ---------------------------------------------------------
+   ALL PAYMENT FORM INPUTS
+   --------------------------------------------------------- */
+
+body.dark-mode input[type="number"],
+body.dark-mode input[type="date"],
+body.dark-mode input[type="time"],
+
+body.dark input[type="number"],
+body.dark input[type="date"],
+body.dark input[type="time"],
+
+.dark-mode input[type="number"],
+.dark-mode input[type="date"],
+.dark-mode input[type="time"],
+
+[data-theme="dark"] input[type="number"],
+[data-theme="dark"] input[type="date"],
+[data-theme="dark"] input[type="time"] {
+    background-color: #1e2c43 !important;
+    color: #f8fafc !important;
+    border-color: #405573 !important;
+}
+
+
+/* ---------------------------------------------------------
+   PLACEHOLDER TEXT
+   --------------------------------------------------------- */
+
+body.dark-mode input::placeholder,
+body.dark input::placeholder,
+.dark-mode input::placeholder,
+[data-theme="dark"] input::placeholder {
+    color: #94a3b8 !important;
+    opacity: 1 !important;
+}
+
+
+/* ---------------------------------------------------------
+   DATE / TIME NATIVE CONTROLS
+   --------------------------------------------------------- */
+
+body.dark-mode input[type="date"],
+body.dark-mode input[type="time"],
+body.dark input[type="date"],
+body.dark input[type="time"],
+.dark-mode input[type="date"],
+.dark-mode input[type="time"],
+[data-theme="dark"] input[type="date"],
+[data-theme="dark"] input[type="time"] {
+    color-scheme: dark !important;
+}
+
+
+/* ---------------------------------------------------------
+   CONFIRM PAYMENT BOX
+   --------------------------------------------------------- */
+
+body.dark-mode .payment-confirm-box,
+body.dark .payment-confirm-box,
+.dark-mode .payment-confirm-box,
+[data-theme="dark"] .payment-confirm-box {
+    background: #1e2c43 !important;
+    border-color: #405573 !important;
+    color: #f8fafc !important;
+}
+
+
+/* ---------------------------------------------------------
+   CONFIRM PAYMENT TEXT
+   --------------------------------------------------------- */
+
+body.dark-mode .payment-confirm-box strong,
+body.dark-mode .payment-confirm-box span,
+
+body.dark .payment-confirm-box strong,
+body.dark .payment-confirm-box span,
+
+.dark-mode .payment-confirm-box strong,
+.dark-mode .payment-confirm-box span,
+
+[data-theme="dark"] .payment-confirm-box strong,
+[data-theme="dark"] .payment-confirm-box span {
+    color: #f8fafc !important;
+}
+
+
+/* ---------------------------------------------------------
+   WHITE FOOTER / BUTTON AREA FIX
+   --------------------------------------------------------- */
+
+body.dark-mode .payment-form-footer,
+body.dark .payment-form-footer,
+.dark-mode .payment-form-footer,
+[data-theme="dark"] .payment-form-footer {
+    background: #17243a !important;
+    border-color: #334766 !important;
+}
+
+
+/* ---------------------------------------------------------
+   CANCEL BUTTON
+   --------------------------------------------------------- */
+
+body.dark-mode .payment-cancel-button,
+body.dark .payment-cancel-button,
+.dark-mode .payment-cancel-button,
+[data-theme="dark"] .payment-cancel-button {
+    background: #1e2c43 !important;
+    color: #f8fafc !important;
+    border-color: #405573 !important;
+}
+
+
+/* ---------------------------------------------------------
+   CREATE PAYMENT RECEIPT BUTTON
+   --------------------------------------------------------- */
+
+body.dark-mode .payment-submit-button,
+body.dark .payment-submit-button,
+.dark-mode .payment-submit-button,
+[data-theme="dark"] .payment-submit-button {
+    color: #ffffff !important;
+}
+
+
+/* ---------------------------------------------------------
+   GENERIC WHITE BOXES INSIDE PAYMENT PAGE
+   --------------------------------------------------------- */
+
+body.dark-mode .payment-section,
+body.dark-mode .payment-details,
+body.dark-mode .payment-form-section,
+
+body.dark .payment-section,
+body.dark .payment-details,
+body.dark .payment-form-section,
+
+.dark-mode .payment-section,
+.dark-mode .payment-details,
+.dark-mode .payment-form-section,
+
+[data-theme="dark"] .payment-section,
+[data-theme="dark"] .payment-details,
+[data-theme="dark"] .payment-form-section {
+    background: #17243a !important;
+    color: #f8fafc !important;
+    border-color: #334766 !important;
+}
+
+
+/* ---------------------------------------------------------
+   DARK MODE - LABELS
+   --------------------------------------------------------- */
+
+body.dark-mode label,
+body.dark label,
+.dark-mode label,
+[data-theme="dark"] label {
+    color: #f8fafc !important;
+}
+
+
+/* ---------------------------------------------------------
+   DARK MODE - TABLE / CARD CONTENT
+   --------------------------------------------------------- */
+
+body.dark-mode .payment-card,
+body.dark .payment-card,
+.dark-mode .payment-card,
+[data-theme="dark"] .payment-card {
+    background: #17243a !important;
+    color: #f8fafc !important;
+    border-color: #334766 !important;
+}
+
+
+/* ---------------------------------------------------------
+   SYSTEM DARK MODE
+   Agar system dark mode use ho raha ho
+   --------------------------------------------------------- */
+
+@media (prefers-color-scheme: dark) {
+
+    body:not(.light-mode) select {
+        background-color: #1e2c43 !important;
+        color: #f8fafc !important;
+        border-color: #405573 !important;
+        color-scheme: dark !important;
+    }
+
+    body:not(.light-mode) select option {
+        background-color: #1e2c43 !important;
+        color: #f8fafc !important;
+    }
+
+    body:not(.light-mode) input,
+    body:not(.light-mode) textarea {
+        background-color: #1e2c43 !important;
+        color: #f8fafc !important;
+        border-color: #405573 !important;
+    }
+
+}
+
+</style>
+
+</head>
+
+
+<body>
+
+<div class="technician-layout">
+
+
+    <main class="technician-main">
+
+
+        <!-- =================================================
+             PAGE HEADER
+             ================================================= -->
+
+        <div class="technician-page-header">
+
+            <div>
+
+                <span class="technician-page-label">
+                    PAYMENT MANAGEMENT
+                </span>
+
+                <h1>
+                    Create Payment Receipt
+                </h1>
+
+                <p>
+                    Confirm the payment details for this completed repair.
+                </p>
+
+            </div>
+
+
+            <div class="technician-page-count">
+
+                <strong>
+                    #{{ repair.id }}
+                </strong>
+
+                <span>
+                    Repair Request
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <!-- =================================================
+             PAYMENT RECEIPT CARD
+             ================================================= -->
+
+        <section class="technician-dashboard-card">
+
+
+            <!-- CARD HEADING -->
+
+            <div class="technician-card-heading">
+
+                <div>
+
+                    <span>
+                        PAYMENT RECEIPT
+                    </span>
+
+                    <h3>
+                        Payment Details
+                    </h3>
+
+                    <p>
+                        Enter the payment details received from the customer.
+                    </p>
+
+                </div>
+
+
+                <div class="technician-heading-icon">
+                    🧾
+                </div>
+
+            </div>
+
+
+            <!-- =================================================
+                 REPAIR INFORMATION
+                 ================================================= -->
+
+            <div class="technician-request-card">
+
+                <div class="technician-request-card-top">
+
+                    <div class="technician-request-device">
+
+                        <div class="technician-request-device-icon">
+                            🔧
+                        </div>
+
+                        <div>
+
+                            <span>
+                                COMPLETED REPAIR
+                            </span>
+
+                            <h4>
+                                {{ repair.device_type or 'Device' }}
+                            </h4>
+
+                        </div>
+
+                    </div>
+
+
+                    <span class="technician-request-status">
+                        {{ repair.status }}
+                    </span>
+
+                </div>
+
+
+                <div class="technician-request-card-body">
+
+
+                    <div>
+
+                        <span>
+                            CUSTOMER
+                        </span>
+
+                        <strong>
+                            {{ repair.customer_name }}
+                        </strong>
+
+                    </div>
+
+
+                    <div>
+
+                        <span>
+                            EMAIL
+                        </span>
+
+                        <strong>
+                            {{ repair.customer_email }}
+                        </strong>
+
+                    </div>
+
+
+                    <div>
+
+                        <span>
+                            SERVICE
+                        </span>
+
+                        <strong>
+                            {{ repair.service_name }}
+                        </strong>
+
+                    </div>
+
+
+                    <div>
+
+                        <span>
+                            DEVICE
+                        </span>
+
+                        <strong>
+                            {{ repair.brand or '—' }}
+                            {{ repair.model or '' }}
+                        </strong>
+
+                    </div>
+
+
+                    <div>
+
+                        <span>
+                            REQUEST ID
+                        </span>
+
+                        <strong>
+                            #{{ repair.id }}
+                        </strong>
+
+                    </div>
+
+
+                    <div>
+
+                        <span>
+                            SERVICE TYPE
+                        </span>
+
+                        <strong>
+                            {{ repair.service_type or '—' }}
+                        </strong>
+
+                    </div>
+
+
+                </div>
+
+            </div>
+
+
+            <!-- =================================================
+                 PAYMENT FORM
+                 ================================================= -->
+
+            <form
+                method="POST"
+                class="technician-payment-form"
+            >
+
+
+                <!-- PAYMENT AMOUNT -->
+
+                <div class="technician-form-group">
+
+                    <label for="amount">
+                        Payment Amount
+                    </label>
+
+                    <input
+                        type="number"
+                        id="amount"
+                        name="amount"
+                        step="0.01"
+                        min="0"
+                        placeholder="Enter payment amount"
+                        required
+                    >
+
+                </div>
+
+
+                <!-- PAYMENT METHOD -->
+
+                <div class="technician-form-group">
+
+                    <label for="payment_method">
+                        Payment Method
+                    </label>
+
+                    <select
+                        id="payment_method"
+                        name="payment_method"
+                        required
+                    >
+
+                        <option value="">
+                            Select Payment Method
+                        </option>
+
+                        <option value="Cash">
+                            Cash
+                        </option>
+
+                        <option value="Google Pay">
+                            Google Pay
+                        </option>
+
+                        <option value="PhonePe">
+                            PhonePe
+                        </option>
+
+                        <option value="Paytm">
+                            Paytm
+                        </option>
+
+                        <option value="UPI">
+                            UPI
+                        </option>
+
+                        <option value="Bank Transfer">
+                            Bank Transfer
+                        </option>
+
+                        <option value="Other">
+                            Other
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- PAYMENT DATE -->
+
+                <div class="technician-form-group">
+
+                    <label for="payment_date">
+                        Payment Date
+                    </label>
+
+                    <input
+                        type="date"
+                        id="payment_date"
+                        name="payment_date"
+                        required
+                    >
+
+                </div>
+
+
+                <!-- PAYMENT TIME -->
+
+                <div class="technician-form-group">
+
+                    <label for="payment_time">
+                        Payment Time
+                    </label>
+
+                    <input
+                        type="time"
+                        id="payment_time"
+                        name="payment_time"
+                        required
+                    >
+
+                </div>
+
+
+                <!-- =================================================
+                     CONFIRM PAYMENT
+                     ================================================= -->
+
+                <div class="technician-payment-confirmation">
+
+                    <div class="technician-payment-confirmation-icon">
+                        ✓
+                    </div>
+
+                    <div>
+
+                        <strong>
+                            Confirm Payment
+                        </strong>
+
+                        <p>
+                            Confirm that the payment has been received
+                            from the customer before creating the receipt.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <!-- =================================================
+                     ACTIONS
+                     ================================================= -->
+
+                <div
+                    class="technician-request-card-footer payment-receipt-actions"
+                >
+
+
+                    <!-- CANCEL -->
+
+                    <a
+                        href="{{ url_for('technician_payment_receipts') }}"
+                        class="payment-receipt-cancel-btn"
+                    >
+
+                        <span>
+                            Cancel
+                        </span>
+
+                        <span class="button-arrow">
+                            →
+                        </span>
+
+                    </a>
+
+
+                    <!-- CREATE -->
+
+                    <button
+                        type="submit"
+                        class="technician-start-button"
+                    >
+
+                        <span>
+                            Create Payment Receipt
+                        </span>
+
+                        <span class="button-arrow">
+                            →
+                        </span>
+
+                    </button>
+
+
+                </div>
+
+
+            </form>
+
+
+        </section>
+
+
+        <!-- =================================================
+             BACK TO DASHBOARD
+             ================================================= -->
+
+        <div class="home-visit-back-wrapper">
+
+            <a
+                href="{{ url_for('technician_dashboard') }}"
+                class="home-visit-back-btn"
+            >
+                ← Back to Dashboard
+            </a>
+
+        </div>
+
+
+    </main>
+
+</div>
+
+
+<!-- =========================================================
+     PAYMENT DATE / TIME DEFAULT
+     ========================================================= -->
+
+<script>
+
+    document.addEventListener(
+        "DOMContentLoaded",
+        function () {
+
+
+            const dateInput =
+                document.getElementById(
+                    "payment_date"
+                );
+
+
+            const timeInput =
+                document.getElementById(
+                    "payment_time"
+                );
+
+
+            if (
+                dateInput &&
+                !dateInput.value
+            ) {
+
+                const now =
+                    new Date();
+
+
+                const year =
+                    now.getFullYear();
+
+
+                const month =
+                    String(
+                        now.getMonth() + 1
+                    ).padStart(2, "0");
+
+
+                const day =
+                    String(
+                        now.getDate()
+                    ).padStart(2, "0");
+
+
+                dateInput.value =
+                    `${year}-${month}-${day}`;
+
+            }
+
+
+            if (
+                timeInput &&
+                !timeInput.value
+            ) {
+
+                const now =
+                    new Date();
+
+
+                const hours =
+                    String(
+                        now.getHours()
+                    ).padStart(2, "0");
+
+
+                const minutes =
+                    String(
+                        now.getMinutes()
+                    ).padStart(2, "0");
+
+
+                timeInput.value =
+                    `${hours}:${minutes}`;
+
+            }
+
+        }
+    );
+
+</script>
+
+
+</body>
+
+</html>

@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Create Account - Smart Repair System</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+</head>
+
+<body>
+
+<main class="register-container">
+
+    <section class="register-card">
+
+        <!-- LOGO -->
+
+        <div class="logo">
+            🔧
+        </div>
+
+        <h1>
+            Create Account
+        </h1>
+
+        <p class="register-subtitle">
+            Join Smart Repair System
+        </p>
+
+
+        <!-- ACCOUNT TYPE -->
+
+        <h3>
+            Select Account Type
+        </h3>
+
+
+        <div class="roles">
+
+            <!-- CUSTOMER -->
+
+            <div
+                class="role"
+                id="customerRegisterRole"
+                onclick="selectRegisterRole('customer')"
+            >
+
+                <span class="role-icon">
+                    👤
+                </span>
+
+                <span class="role-name">
+                    Customer
+                </span>
+
+                <small>
+                    Book repair services
+                </small>
+
+            </div>
+
+
+            <!-- TECHNICIAN -->
+
+            <div
+                class="role"
+                id="technicianRegisterRole"
+                onclick="selectRegisterRole('technician')"
+            >
+
+                <span class="role-icon">
+                    👨‍🔧
+                </span>
+
+                <span class="role-name">
+                    Technician
+                </span>
+
+                <small>
+                    Provide repair services
+                </small>
+
+            </div>
+
+        </div>
+
+
+        <p
+            id="registerSelectedRole"
+            class="selected-role"
+        >
+            Please select your account type
+        </p>
+
+
+        <!-- =================================================
+             FLASH MESSAGES
+        ================================================== -->
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+
+            {% if messages %}
+
+                <div class="flash-container">
+
+                    {% for category, message in messages %}
+
+                        <div class="flash-message {{ category }}">
+                            {{ message }}
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            {% endif %}
+
+        {% endwith %}
+
+
+        <!-- =================================================
+             CUSTOMER FORM
+        ================================================== -->
+
+        <form
+            id="customerForm"
+            class="registration-form hidden"
+            action="{{ url_for('register_customer') }}"
+            method="POST"
+        >
+
+            <div class="form-section-title">
+                👤 Customer Information
+            </div>
+
+
+            <!-- FULL NAME -->
+
+            <div class="form-group">
+
+                <label>
+                    Full Name
+                </label>
+
+                <input
+                    type="text"
+                    name="full_name"
+                    placeholder="Enter your full name"
+                    required
+                >
+
+            </div>
+
+
+            <!-- EMAIL -->
+
+            <div class="form-group">
+
+                <label>
+                    Email Address
+                </label>
+
+                <input
+                    type="email"
+                    name="email"
+                    placeholder="Enter your email"
+                    required
+                >
+
+            </div>
+
+
+            <!-- PHONE -->
+
+            <div class="form-group">
+
+                <label>
+                    Phone Number
+                </label>
+
+                <input
+                    type="tel"
+                    name="phone"
+                    placeholder="Enter your phone number"
+                    required
+                >
+
+            </div>
+
+
+            <!-- CITY + PINCODE -->
+
+            <div class="form-row">
+
+                <div class="form-group">
+
+                    <label>
+                        City
+                    </label>
+
+                    <input
+                        type="text"
+                        name="city"
+                        placeholder="City"
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>
+                        Pincode
+                    </label>
+
+                    <input
+                        type="text"
+                        name="pincode"
+                        placeholder="Pincode"
+                    >
+
+                </div>
+
+            </div>
+
+
+            <!-- ADDRESS -->
+
+            <div class="form-group">
+
+                <label>
+                    Address
+                </label>
+
+                <textarea
+                    name="address"
+                    placeholder="Enter your complete address"
+                    rows="3"
+                ></textarea>
+
+            </div>
+
+
+            <!-- PASSWORD -->
+
+            <div class="form-group">
+
+                <label>
+                    Password
+                </label>
+
+                <input
+                    type="password"
+                    name="password"
+                    placeholder="Create password"
+                    required
+                >
+
+            </div>
+
+
+            <!-- CONFIRM PASSWORD -->
+
+            <div class="form-group">
+
+                <label>
+                    Confirm Password
+                </label>
+
+                <input
+                    type="password"
+                    name="confirm_password"
+                    placeholder="Confirm password"
+                    required
+                >
+
+            </div>
+
+
+            <!-- CUSTOMER BUTTON -->
+
+            <button
+                type="submit"
+                class="btn primary-btn register-btn"
+            >
+                Create Customer Account
+            </button>
+
+        </form>
+
+
+        <!-- =================================================
+             TECHNICIAN FORM
+        ================================================== -->
+
+        <form
+            id="technicianForm"
+            class="registration-form hidden"
+            action="{{ url_for('register_technician') }}"
+            method="POST"
+        >
+
+            <div class="form-section-title">
+                👨‍🔧 Technician Information
+            </div>
+
+
+            <!-- FULL NAME -->
+
+            <div class="form-group">
+
+                <label>
+                    Full Name
+                </label>
+
+                <input
+                    type="text"
+                    name="full_name"
+                    placeholder="Enter your full name"
+                    required
+                >
+
+            </div>
+
+
+            <!-- EMAIL -->
+
+            <div class="form-group">
+
+                <label>
+                    Email Address
+                </label>
+
+                <input
+                    type="email"
+                    name="email"
+                    placeholder="Enter your email"
+                    required
+                >
+
+            </div>
+
+
+            <!-- PHONE -->
+
+            <div class="form-group">
+
+                <label>
+                    Phone Number
+                </label>
+
+                <input
+                    type="tel"
+                    name="phone"
+                    placeholder="Enter your phone number"
+                    required
+                >
+
+            </div>
+
+
+            <!-- EXPERIENCE -->
+
+            <div class="form-group">
+
+                <label>
+                    Experience
+                </label>
+
+                <select
+                    name="experience"
+                    required
+                >
+
+                    <option value="">
+                        Select experience
+                    </option>
+
+                    <option value="0-1">
+                        0 - 1 Year
+                    </option>
+
+                    <option value="1-3">
+                        1 - 3 Years
+                    </option>
+
+                    <option value="3-5">
+                        3 - 5 Years
+                    </option>
+
+                    <option value="5-10">
+                        5 - 10 Years
+                    </option>
+
+                    <option value="10+">
+                        10+ Years
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <!-- SKILLS -->
+
+            <div class="form-group">
+
+                <label>
+                    Skills
+                </label>
+
+                <div class="skills-grid">
+
+                    <label class="skill-option">
+
+                        <input
+                            type="checkbox"
+                            name="skills"
+                            value="Mobile Repair"
+                        >
+
+                        📱 Mobile Repair
+
+                    </label>
+
+
+                    <label class="skill-option">
+
+                        <input
+                            type="checkbox"
+                            name="skills"
+                            value="Laptop Repair"
+                        >
+
+                        💻 Laptop Repair
+
+                    </label>
+
+
+                    <label class="skill-option">
+
+                        <input
+                            type="checkbox"
+                            name="skills"
+                            value="TV Repair"
+                        >
+
+                        📺 TV Repair
+
+                    </label>
+
+
+                    <label class="skill-option">
+
+                        <input
+                            type="checkbox"
+                            name="skills"
+                            value="Computer Repair"
+                        >
+
+                        🖥️ Computer Repair
+
+                    </label>
+
+
+                    <label class="skill-option">
+
+                        <input
+                            type="checkbox"
+                            name="skills"
+                            value="AC Repair"
+                        >
+
+                        ❄️ AC Repair
+
+                    </label>
+
+
+                    <label class="skill-option">
+
+                        <input
+                            type="checkbox"
+                            name="skills"
+                            value="Hardware"
+                        >
+
+                        🔧 Hardware
+
+                    </label>
+
+
+                    <label class="skill-option">
+
+                        <input
+                            type="checkbox"
+                            name="skills"
+                            value="Software"
+                        >
+
+                        💿 Software
+
+                    </label>
+
+
+                    <label class="skill-option">
+
+                        <input
+                            type="checkbox"
+                            name="skills"
+                            value="Other"
+                        >
+
+                        🛠️ Other
+
+                    </label>
+
+                </div>
+
+            </div>
+
+
+            <!-- SPECIALIZATION -->
+
+            <div class="form-group">
+
+                <label>
+                    Specialization
+                </label>
+
+                <input
+                    type="text"
+                    name="specialization"
+                    placeholder="Example: iPhone motherboard repair"
+                    required
+                >
+
+            </div>
+
+
+            <!-- SERVICE AREA -->
+
+            <div class="form-group">
+
+                <label>
+                    Service Area
+                </label>
+
+                <input
+                    type="text"
+                    name="service_area"
+                    placeholder="Enter your service area"
+                    required
+                >
+
+            </div>
+
+
+            <!-- AVAILABILITY -->
+
+            <div class="form-group">
+
+                <label>
+                    Availability
+                </label>
+
+                <select
+                    name="availability"
+                    required
+                >
+
+                    <option value="">
+                        Select availability
+                    </option>
+
+                    <option value="Full Time">
+                        Full Time
+                    </option>
+
+                    <option value="Part Time">
+                        Part Time
+                    </option>
+
+                    <option value="Weekends">
+                        Weekends Only
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <!-- SERVICE CHARGE -->
+
+            <div class="form-group">
+
+                <label>
+                    Starting Service Charge
+                </label>
+
+                <input
+                    type="number"
+                    name="service_charge"
+                    placeholder="Enter starting charge"
+                    min="0"
+                    required
+                >
+
+            </div>
+
+
+            <!-- PASSWORD -->
+
+            <div class="form-group">
+
+                <label>
+                    Password
+                </label>
+
+                <input
+                    type="password"
+                    name="password"
+                    placeholder="Create password"
+                    required
+                >
+
+            </div>
+
+
+            <!-- CONFIRM PASSWORD -->
+
+            <div class="form-group">
+
+                <label>
+                    Confirm Password
+                </label>
+
+                <input
+                    type="password"
+                    name="confirm_password"
+                    placeholder="Confirm password"
+                    required
+                >
+
+            </div>
+
+
+            <!-- TECHNICIAN BUTTON -->
+
+            <button
+                type="submit"
+                class="btn primary-btn register-btn"
+            >
+                Create Technician Account
+            </button>
+
+        </form>
+
+
+        <!-- LOGIN -->
+
+        <p class="login-text">
+
+            Already have an account?
+
+            <a href="{{ url_for('login') }}">
+                Login
+            </a>
+
+        </p>
+
+
+        <!-- HOME -->
+
+        <a
+            href="{{ url_for('home') }}"
+            class="back-link"
+        >
+            ← Back to Home
+        </a>
+
+    </section>
+
+</main>
+
+
+<script>
+
+function selectRegisterRole(role) {
+
+    const customerRole =
+        document.getElementById("customerRegisterRole");
+
+    const technicianRole =
+        document.getElementById("technicianRegisterRole");
+
+    const customerForm =
+        document.getElementById("customerForm");
+
+    const technicianForm =
+        document.getElementById("technicianForm");
+
+    const selectedRoleText =
+        document.getElementById("registerSelectedRole");
+
+
+    // Remove previous selection
+
+    customerRole.classList.remove("active");
+
+    technicianRole.classList.remove("active");
+
+
+    // Hide both forms
+
+    customerForm.classList.add("hidden");
+
+    technicianForm.classList.add("hidden");
+
+
+    // CUSTOMER
+
+    if (role === "customer") {
+
+        customerRole.classList.add("active");
+
+        customerForm.classList.remove("hidden");
+
+        selectedRoleText.textContent =
+            "Customer account selected";
+
+    }
+
+
+    // TECHNICIAN
+
+    if (role === "technician") {
+
+        technicianRole.classList.add("active");
+
+        technicianForm.classList.remove("hidden");
+
+        selectedRoleText.textContent =
+            "Technician account selected";
+
+    }
+
+}
+
+</script>
+
+
+</body>
+
+</html>

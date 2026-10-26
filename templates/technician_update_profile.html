@@ -1,0 +1,1733 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        Update Profile | Smart Repair System
+    </title>
+
+
+    <!-- =====================================================
+         TECHNICIAN THEME - APPLY BEFORE PAGE RENDER
+         ===================================================== -->
+
+    <script>
+        (function () {
+
+            function applyTechnicianTheme() {
+
+                const savedTheme =
+                    localStorage.getItem("technicianTheme") || "system";
+
+                const validThemes = [
+                    "light",
+                    "dark",
+                    "system"
+                ];
+
+                const theme =
+                    validThemes.includes(savedTheme)
+                        ? savedTheme
+                        : "system";
+
+                document.documentElement.setAttribute(
+                    "data-technician-theme",
+                    theme
+                );
+
+                if (document.body) {
+
+                    document.body.setAttribute(
+                        "data-technician-theme",
+                        theme
+                    );
+
+                    document.body.classList.toggle(
+                        "technician-dark-mode",
+                        theme === "dark"
+                    );
+
+                    document.body.classList.toggle(
+                        "technician-light-mode",
+                        theme === "light"
+                    );
+
+                }
+
+            }
+
+
+            applyTechnicianTheme();
+
+
+            document.addEventListener(
+                "DOMContentLoaded",
+                function () {
+
+                    applyTechnicianTheme();
+
+                    setInterval(
+                        applyTechnicianTheme,
+                        300
+                    );
+
+                }
+            );
+
+        })();
+    </script>
+
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+
+    <style>
+
+        /* =====================================================
+           TECHNICIAN UPDATE PROFILE
+           COMPLETE THEME CONTROL
+           ===================================================== */
+
+
+        /* =====================================================
+           BASE PAGE
+           ===================================================== */
+
+        html,
+        body {
+
+            margin: 0 !important;
+            padding: 0 !important;
+
+            width: 100% !important;
+            min-width: 100% !important;
+
+            min-height: 100% !important;
+        }
+
+
+        body.technician-portal-page {
+
+            min-height: 100vh !important;
+
+            background: #f6f8fc !important;
+
+            color: #1e293b !important;
+
+            transition:
+                background-color 0.25s ease,
+                color 0.25s ease;
+        }
+
+
+        /* =====================================================
+           MAIN CONTENT
+           ===================================================== */
+
+        body.technician-portal-page
+        .technician-main-content {
+
+            width: 100% !important;
+
+            min-height: 100vh !important;
+
+            background: #f6f8fc !important;
+
+            color: #1e293b !important;
+
+            padding: 0 !important;
+
+            transition:
+                background-color 0.25s ease,
+                color 0.25s ease;
+        }
+
+
+        /* =====================================================
+           PAGE HEADER - LIGHT
+           ===================================================== */
+
+        body.technician-portal-page
+        .technician-profile-header {
+
+            background: #ffffff !important;
+
+            color: #1e293b !important;
+
+            border-radius: 0 0 20px 20px !important;
+
+            padding: 30px !important;
+
+            transition:
+                background-color 0.25s ease,
+                color 0.25s ease;
+        }
+
+
+        body.technician-portal-page
+        .technician-profile-header
+        .technician-page-label {
+
+            color: #60a5fa !important;
+
+            font-weight: 800 !important;
+
+            letter-spacing: 1.5px !important;
+        }
+
+
+        body.technician-portal-page
+        .technician-profile-header h2 {
+
+            color: #111827 !important;
+
+            font-size: 32px !important;
+
+            font-weight: 800 !important;
+
+            margin: 10px 0 8px !important;
+        }
+
+
+        body.technician-portal-page
+        .technician-profile-header p {
+
+            color: #64748b !important;
+
+            margin: 0 !important;
+        }
+
+
+        /* =====================================================
+           BACK BUTTON - LIGHT
+           ===================================================== */
+
+        body.technician-portal-page
+        .technician-profile-back-btn {
+
+            background: #ffffff !important;
+
+            color: #2563eb !important;
+
+            border: 1px solid #dbe3ef !important;
+
+            border-radius: 11px !important;
+
+            text-decoration: none !important;
+
+            padding: 12px 20px !important;
+
+            font-weight: 800 !important;
+
+            box-shadow:
+                0 5px 18px rgba(
+                    15,
+                    23,
+                    42,
+                    0.06
+                ) !important;
+        }
+
+
+        /* =====================================================
+           PROFILE CARD - LIGHT
+           ===================================================== */
+
+        body.technician-portal-page
+        .technician-profile-card {
+
+            background: #ffffff !important;
+
+            color: #1e293b !important;
+
+            border: 1px solid #e5e7eb !important;
+
+            border-radius: 20px !important;
+
+            margin: 30px !important;
+
+            padding: 0 !important;
+
+            overflow: hidden !important;
+
+            box-shadow:
+                0 10px 35px rgba(
+                    15,
+                    23,
+                    42,
+                    0.07
+                ) !important;
+        }
+
+
+        /* =====================================================
+           CARD HEADER - LIGHT
+           ===================================================== */
+
+        body.technician-portal-page
+        .technician-profile-card-header {
+
+            background: #f8fafc !important;
+
+            color: #1e293b !important;
+
+            padding: 30px !important;
+
+            border-bottom: 1px solid #e2e8f0 !important;
+        }
+
+
+        body.technician-portal-page
+        .technician-profile-card-header
+        span {
+
+            color: #64748b !important;
+
+            font-size: 12px !important;
+
+            font-weight: 800 !important;
+
+            letter-spacing: 1px !important;
+        }
+
+
+        body.technician-portal-page
+        .technician-profile-card-header h3 {
+
+            color: #111827 !important;
+
+            margin: 8px 0 !important;
+
+            font-size: 22px !important;
+
+            font-weight: 800 !important;
+        }
+
+
+        body.technician-portal-page
+        .technician-profile-card-header p {
+
+            color: #64748b !important;
+
+            margin: 0 !important;
+        }
+
+
+        body.technician-portal-page
+        .technician-profile-card-icon {
+
+            background: #eef2ff !important;
+
+            color: #4f46e5 !important;
+
+            border-radius: 14px !important;
+        }
+
+
+        /* =====================================================
+           FORM SECTION - LIGHT
+           ===================================================== */
+
+        body.technician-portal-page
+        .technician-form-section {
+
+            background: #ffffff !important;
+
+            color: #1e293b !important;
+
+            padding: 30px !important;
+
+            border-bottom: 1px solid #edf0f3 !important;
+        }
+
+
+        body.technician-portal-page
+        .technician-form-section-heading {
+
+            color: #1e293b !important;
+
+            margin-bottom: 25px !important;
+        }
+
+
+        body.technician-portal-page
+        .technician-form-section-heading h3 {
+
+            color: #111827 !important;
+
+            font-size: 20px !important;
+
+            font-weight: 800 !important;
+
+            margin: 0 0 5px !important;
+        }
+
+
+        body.technician-portal-page
+        .technician-form-section-heading p {
+
+            color: #64748b !important;
+
+            margin: 0 !important;
+        }
+
+
+        body.technician-portal-page
+        .technician-form-section-icon {
+
+            background: #eef2ff !important;
+
+            color: #4f46e5 !important;
+        }
+
+
+        /* =====================================================
+           LABELS
+           ===================================================== */
+
+        body.technician-portal-page
+        .technician-form-group label {
+
+            color: #334155 !important;
+
+            font-size: 14px !important;
+
+            font-weight: 800 !important;
+
+            margin-bottom: 8px !important;
+        }
+
+
+        /* =====================================================
+           INPUTS - LIGHT
+           ===================================================== */
+
+        body.technician-portal-page
+        .technician-form-group input {
+
+            background: #ffffff !important;
+
+            color: #0f172a !important;
+
+            border: 1px solid #cbd5e1 !important;
+
+            border-radius: 10px !important;
+
+            padding: 13px 14px !important;
+
+            font-size: 14px !important;
+
+            outline: none !important;
+        }
+
+
+        body.technician-portal-page
+        .technician-form-group input::placeholder {
+
+            color: #94a3b8 !important;
+
+            opacity: 1 !important;
+        }
+
+
+        body.technician-portal-page
+        .technician-form-group input:focus {
+
+            background: #ffffff !important;
+
+            color: #0f172a !important;
+
+            border-color: #60a5fa !important;
+
+            box-shadow:
+                0 0 0 3px rgba(
+                    96,
+                    165,
+                    250,
+                    0.12
+                ) !important;
+        }
+
+
+        /* =====================================================
+           SERVICE CHARGE
+           ===================================================== */
+
+        body.technician-portal-page
+        .service-charge-input {
+
+            background: #ffffff !important;
+
+            border: 1px solid #cbd5e1 !important;
+
+            border-radius: 10px !important;
+
+            overflow: hidden !important;
+        }
+
+
+        body.technician-portal-page
+        .service-charge-input
+        .currency-symbol {
+
+            background: #f1f5f9 !important;
+
+            color: #334155 !important;
+
+            font-weight: 800 !important;
+        }
+
+
+        body.technician-portal-page
+        .service-charge-input input {
+
+            border: none !important;
+
+            background: #ffffff !important;
+
+            color: #0f172a !important;
+        }
+
+
+        /* =====================================================
+           ACTION BUTTONS - LIGHT
+           ===================================================== */
+
+        body.technician-portal-page
+        .technician-update-actions {
+
+            background: #ffffff !important;
+
+            padding: 25px 30px !important;
+
+            border-top: 1px solid #edf0f3 !important;
+        }
+
+
+        body.technician-portal-page
+        .technician-cancel-btn {
+
+            background: #ffffff !important;
+
+            color: #475569 !important;
+
+            border: 1px solid #cbd5e1 !important;
+
+            border-radius: 10px !important;
+
+            text-decoration: none !important;
+
+            font-weight: 800 !important;
+
+            padding: 12px 20px !important;
+
+            transition:
+                background-color 0.25s ease,
+                color 0.25s ease,
+                border-color 0.25s ease;
+        }
+
+
+        /* =====================================================
+           UPDATE / SAVE BUTTON - LIGHT
+           ===================================================== */
+
+        body.technician-portal-page
+        .technician-save-btn {
+
+            background: #2563eb !important;
+
+            color: #ffffff !important;
+
+            border: none !important;
+
+            border-radius: 10px !important;
+
+            font-weight: 800 !important;
+
+            padding: 12px 22px !important;
+
+            cursor: pointer !important;
+
+            transition:
+                background-color 0.25s ease,
+                color 0.25s ease,
+                box-shadow 0.25s ease,
+                transform 0.15s ease;
+        }
+
+
+        body.technician-portal-page
+        .technician-save-btn:hover {
+
+            background: #1d4ed8 !important;
+
+            color: #ffffff !important;
+
+            box-shadow:
+                0 8px 20px rgba(
+                    37,
+                    99,
+                    235,
+                    0.25
+                ) !important;
+        }
+
+
+        body.technician-portal-page
+        .technician-save-btn:active {
+
+            transform: translateY(1px) !important;
+        }
+
+
+        /* =====================================================
+           FOOTER - LIGHT
+           ===================================================== */
+
+        body.technician-portal-page
+        .technician-footer {
+
+            background: #f6f8fc !important;
+
+            color: #64748b !important;
+
+            padding: 25px 30px !important;
+
+            border-top: 1px solid #e2e8f0 !important;
+        }
+
+
+        /* =====================================================
+           DARK MODE
+           ===================================================== */
+
+        html[data-technician-theme="dark"],
+        html[data-technician-theme="dark"] body {
+
+            background: #0f172a !important;
+
+            color: #e2e8f0 !important;
+        }
+
+
+        html[data-technician-theme="dark"]
+        body.technician-portal-page {
+
+            background: #0f172a !important;
+
+            color: #e2e8f0 !important;
+        }
+
+
+        html[data-technician-theme="dark"]
+        body.technician-portal-page
+        .technician-main-content {
+
+            background: #0f172a !important;
+
+            color: #e2e8f0 !important;
+        }
+
+
+        /* =====================================================
+           DARK HEADER
+           ===================================================== */
+
+        html[data-technician-theme="dark"]
+        body.technician-portal-page
+        .technician-profile-header {
+
+            background: #0f172a !important;
+
+            color: #e2e8f0 !important;
+
+            border-bottom: 1px solid #1e293b !important;
+        }
+
+
+        html[data-technician-theme="dark"]
+        body.technician-portal-page
+        .technician-profile-header h2 {
+
+            color: #f8fafc !important;
+        }
+
+
+        html[data-technician-theme="dark"]
+        body.technician-portal-page
+        .technician-profile-header p {
+
+            color: #94a3b8 !important;
+        }
+
+
+        html[data-technician-theme="dark"]
+        body.technician-portal-page
+        .technician-page-label {
+
+            color: #60a5fa !important;
+        }
+
+
+        /* =====================================================
+           DARK BACK BUTTON
+           ===================================================== */
+
+        html[data-technician-theme="dark"]
+        body.technician-portal-page
+        .technician-profile-back-btn {
+
+            background: #1e293b !important;
+
+            color: #93c5fd !important;
+
+            border-color: #334155 !important;
+
+            box-shadow:
+                0 8px 25px rgba(
+                    0,
+                    0,
+                    0,
+                    0.25
+                ) !important;
+        }
+
+
+        /* =====================================================
+           DARK PROFILE CARD
+           ===================================================== */
+
+        html[data-technician-theme="dark"]
+        body.technician-portal-page
+        .technician-profile-card {
+
+            background: #1e293b !important;
+
+            color: #e2e8f0 !important;
+
+            border-color: #334155 !important;
+
+            box-shadow:
+                0 12px 35px rgba(
+                    0,
+                    0,
+                    0,
+                    0.30
+                ) !important;
+        }
+
+
+        /* =====================================================
+           DARK CARD HEADER
+           ===================================================== */
+
+        html[data-technician-theme="dark"]
+        body.technician-portal-page
+        .technician-profile-card-header {
+
+            background: #172033 !important;
+
+            color: #e2e8f0 !important;
+
+            border-bottom-color: #334155 !important;
+        }
+
+
+        html[data-technician-theme="dark"]
+        body.technician-portal-page
+        .technician-profile-card-header span {
+
+            color: #94a3b8 !important;
+        }
+
+
+        html[data-technician-theme="dark"]
+        body.technician-portal-page
+        .technician-profile-card-header h3 {
+
+            color: #f8fafc !important;
+        }
+
+
+        html[data-technician-theme="dark"]
+        body.technician-portal-page
+        .technician-profile-card-header p {
+
+            color: #94a3b8 !important;
+        }
+
+
+        html[data-technician-theme="dark"]
+        body.technician-portal-page
+        .technician-profile-card-icon {
+
+            background: #1e1b4b !important;
+
+            color: #a78bfa !important;
+        }
+
+
+        /* =====================================================
+           DARK FORM SECTION
+           ===================================================== */
+
+        html[data-technician-theme="dark"]
+        body.technician-portal-page
+        .technician-form-section {
+
+            background: #1e293b !important;
+
+            color: #e2e8f0 !important;
+
+            border-bottom-color: #334155 !important;
+        }
+
+
+        html[data-technician-theme="dark"]
+        body.technician-portal-page
+        .technician-form-section-heading {
+
+            color: #e2e8f0 !important;
+        }
+
+
+        html[data-technician-theme="dark"]
+        body.technician-portal-page
+        .technician-form-section-heading h3 {
+
+            color: #f8fafc !important;
+        }
+
+
+        html[data-technician-theme="dark"]
+        body.technician-portal-page
+        .technician-form-section-heading p {
+
+            color: #94a3b8 !important;
+        }
+
+
+        html[data-technician-theme="dark"]
+        body.technician-portal-page
+        .technician-form-section-icon {
+
+            background: #1e1b4b !important;
+
+            color: #a78bfa !important;
+        }
+
+
+        /* =====================================================
+           DARK LABELS
+           ===================================================== */
+
+        html[data-technician-theme="dark"]
+        body.technician-portal-page
+        .technician-form-group label {
+
+            color: #cbd5e1 !important;
+        }
+
+
+        /* =====================================================
+           DARK INPUTS
+           ===================================================== */
+
+        html[data-technician-theme="dark"]
+        body.technician-portal-page
+        .technician-form-group input {
+
+            background: #0f172a !important;
+
+            color: #f8fafc !important;
+
+            border-color: #475569 !important;
+        }
+
+
+        html[data-technician-theme="dark"]
+        body.technician-portal-page
+        .technician-form-group input::placeholder {
+
+            color: #64748b !important;
+
+            opacity: 1 !important;
+        }
+
+
+        html[data-technician-theme="dark"]
+        body.technician-portal-page
+        .technician-form-group input:focus {
+
+            background: #0f172a !important;
+
+            color: #f8fafc !important;
+
+            border-color: #60a5fa !important;
+
+            box-shadow:
+                0 0 0 3px rgba(
+                    96,
+                    165,
+                    250,
+                    0.15
+                ) !important;
+        }
+
+
+        /* =====================================================
+           DARK SERVICE CHARGE
+           ===================================================== */
+
+        html[data-technician-theme="dark"]
+        body.technician-portal-page
+        .service-charge-input {
+
+            background: #0f172a !important;
+
+            border-color: #475569 !important;
+        }
+
+
+        html[data-technician-theme="dark"]
+        body.technician-portal-page
+        .service-charge-input
+        .currency-symbol {
+
+            background: #172033 !important;
+
+            color: #cbd5e1 !important;
+        }
+
+
+        html[data-technician-theme="dark"]
+        body.technician-portal-page
+        .service-charge-input input {
+
+            background: #0f172a !important;
+
+            color: #f8fafc !important;
+        }
+
+
+        /* =====================================================
+           DARK ACTION AREA
+           ===================================================== */
+
+        html[data-technician-theme="dark"]
+        body.technician-portal-page
+        .technician-update-actions {
+
+            background: #1e293b !important;
+
+            border-top-color: #334155 !important;
+        }
+
+
+        html[data-technician-theme="dark"]
+        body.technician-portal-page
+        .technician-cancel-btn {
+
+            background: #1e293b !important;
+
+            color: #e2e8f0 !important;
+
+            border-color: #475569 !important;
+        }
+
+
+        /* =====================================================
+           DARK UPDATE / SAVE BUTTON
+           ===================================================== */
+
+        html[data-technician-theme="dark"]
+        body.technician-portal-page
+        .technician-save-btn {
+
+            background: #3b82f6 !important;
+
+            color: #ffffff !important;
+
+            border: none !important;
+
+            box-shadow:
+                0 6px 18px rgba(
+                    59,
+                    130,
+                    246,
+                    0.20
+                ) !important;
+        }
+
+
+        html[data-technician-theme="dark"]
+        body.technician-portal-page
+        .technician-save-btn:hover {
+
+            background: #60a5fa !important;
+
+            color: #0f172a !important;
+
+            box-shadow:
+                0 8px 22px rgba(
+                    96,
+                    165,
+                    250,
+                    0.25
+                ) !important;
+        }
+
+
+        html[data-technician-theme="dark"]
+        body.technician-portal-page
+        .technician-save-btn:active {
+
+            transform: translateY(1px) !important;
+        }
+
+
+        /* =====================================================
+           DARK FOOTER
+           ===================================================== */
+
+        html[data-technician-theme="dark"]
+        body.technician-portal-page
+        .technician-footer {
+
+            background: #0f172a !important;
+
+            color: #94a3b8 !important;
+
+            border-top-color: #1e293b !important;
+        }
+
+
+        /* =====================================================
+           SYSTEM DARK MODE
+           ===================================================== */
+
+        @media (prefers-color-scheme: dark) {
+
+            html[data-technician-theme="system"],
+            html[data-technician-theme="system"] body {
+
+                background: #0f172a !important;
+
+                color: #e2e8f0 !important;
+            }
+
+
+            html[data-technician-theme="system"]
+            body.technician-portal-page {
+
+                background: #0f172a !important;
+
+                color: #e2e8f0 !important;
+            }
+
+
+            html[data-technician-theme="system"]
+            body.technician-portal-page
+            .technician-main-content {
+
+                background: #0f172a !important;
+
+                color: #e2e8f0 !important;
+            }
+
+
+            html[data-technician-theme="system"]
+            body.technician-portal-page
+            .technician-profile-header {
+
+                background: #0f172a !important;
+
+                color: #e2e8f0 !important;
+
+                border-bottom-color: #1e293b !important;
+            }
+
+
+            html[data-technician-theme="system"]
+            body.technician-portal-page
+            .technician-profile-header h2 {
+
+                color: #f8fafc !important;
+            }
+
+
+            html[data-technician-theme="system"]
+            body.technician-portal-page
+            .technician-profile-header p {
+
+                color: #94a3b8 !important;
+            }
+
+
+            html[data-technician-theme="system"]
+            body.technician-portal-page
+            .technician-profile-back-btn {
+
+                background: #1e293b !important;
+
+                color: #93c5fd !important;
+
+                border-color: #334155 !important;
+            }
+
+
+            html[data-technician-theme="system"]
+            body.technician-portal-page
+            .technician-profile-card {
+
+                background: #1e293b !important;
+
+                color: #e2e8f0 !important;
+
+                border-color: #334155 !important;
+            }
+
+
+            html[data-technician-theme="system"]
+            body.technician-portal-page
+            .technician-profile-card-header {
+
+                background: #172033 !important;
+
+                color: #e2e8f0 !important;
+
+                border-bottom-color: #334155 !important;
+            }
+
+
+            html[data-technician-theme="system"]
+            body.technician-portal-page
+            .technician-profile-card-header h3 {
+
+                color: #f8fafc !important;
+            }
+
+
+            html[data-technician-theme="system"]
+            body.technician-portal-page
+            .technician-profile-card-header p {
+
+                color: #94a3b8 !important;
+            }
+
+
+            html[data-technician-theme="system"]
+            body.technician-portal-page
+            .technician-profile-card-icon {
+
+                background: #1e1b4b !important;
+
+                color: #a78bfa !important;
+            }
+
+
+            html[data-technician-theme="system"]
+            body.technician-portal-page
+            .technician-form-section {
+
+                background: #1e293b !important;
+
+                color: #e2e8f0 !important;
+
+                border-bottom-color: #334155 !important;
+            }
+
+
+            html[data-technician-theme="system"]
+            body.technician-portal-page
+            .technician-form-section-heading {
+
+                color: #e2e8f0 !important;
+            }
+
+
+            html[data-technician-theme="system"]
+            body.technician-portal-page
+            .technician-form-section-heading h3 {
+
+                color: #f8fafc !important;
+            }
+
+
+            html[data-technician-theme="system"]
+            body.technician-portal-page
+            .technician-form-section-heading p {
+
+                color: #94a3b8 !important;
+            }
+
+
+            html[data-technician-theme="system"]
+            body.technician-portal-page
+            .technician-form-section-icon {
+
+                background: #1e1b4b !important;
+
+                color: #a78bfa !important;
+            }
+
+
+            html[data-technician-theme="system"]
+            body.technician-portal-page
+            .technician-form-group label {
+
+                color: #cbd5e1 !important;
+            }
+
+
+            html[data-technician-theme="system"]
+            body.technician-portal-page
+            .technician-form-group input {
+
+                background: #0f172a !important;
+
+                color: #f8fafc !important;
+
+                border-color: #475569 !important;
+            }
+
+
+            html[data-technician-theme="system"]
+            body.technician-portal-page
+            .technician-form-group input::placeholder {
+
+                color: #64748b !important;
+
+                opacity: 1 !important;
+            }
+
+
+            html[data-technician-theme="system"]
+            body.technician-portal-page
+            .technician-form-group input:focus {
+
+                background: #0f172a !important;
+
+                color: #f8fafc !important;
+
+                border-color: #60a5fa !important;
+            }
+
+
+            html[data-technician-theme="system"]
+            body.technician-portal-page
+            .service-charge-input {
+
+                background: #0f172a !important;
+
+                border-color: #475569 !important;
+            }
+
+
+            html[data-technician-theme="system"]
+            body.technician-portal-page
+            .service-charge-input
+            .currency-symbol {
+
+                background: #172033 !important;
+
+                color: #cbd5e1 !important;
+            }
+
+
+            html[data-technician-theme="system"]
+            body.technician-portal-page
+            .service-charge-input input {
+
+                background: #0f172a !important;
+
+                color: #f8fafc !important;
+            }
+
+
+            /* =================================================
+               SYSTEM DARK - ACTION AREA
+               ================================================= */
+
+            html[data-technician-theme="system"]
+            body.technician-portal-page
+            .technician-update-actions {
+
+                background: #1e293b !important;
+
+                border-top-color: #334155 !important;
+            }
+
+
+            html[data-technician-theme="system"]
+            body.technician-portal-page
+            .technician-cancel-btn {
+
+                background: #1e293b !important;
+
+                color: #e2e8f0 !important;
+
+                border-color: #475569 !important;
+            }
+
+
+            /* =================================================
+               SYSTEM DARK - UPDATE BUTTON
+               ================================================= */
+
+            html[data-technician-theme="system"]
+            body.technician-portal-page
+            .technician-save-btn {
+
+                background: #3b82f6 !important;
+
+                color: #ffffff !important;
+
+                border: none !important;
+
+                box-shadow:
+                    0 6px 18px rgba(
+                        59,
+                        130,
+                        246,
+                        0.20
+                    ) !important;
+            }
+
+
+            html[data-technician-theme="system"]
+            body.technician-portal-page
+            .technician-save-btn:hover {
+
+                background: #60a5fa !important;
+
+                color: #0f172a !important;
+
+                box-shadow:
+                    0 8px 22px rgba(
+                        96,
+                        165,
+                        250,
+                        0.25
+                    ) !important;
+            }
+
+
+            html[data-technician-theme="system"]
+            body.technician-portal-page
+            .technician-footer {
+
+                background: #0f172a !important;
+
+                color: #94a3b8 !important;
+
+                border-top-color: #1e293b !important;
+            }
+
+        }
+
+
+        /* =====================================================
+           EXPLICIT LIGHT MODE
+           This makes sure LIGHT mode overrides any browser
+           dark-mode preference.
+           ===================================================== */
+
+        html[data-technician-theme="light"]
+        body.technician-portal-page
+        .technician-save-btn {
+
+            background: #2563eb !important;
+
+            color: #ffffff !important;
+
+            border: none !important;
+
+            box-shadow: none !important;
+        }
+
+
+        html[data-technician-theme="light"]
+        body.technician-portal-page
+        .technician-save-btn:hover {
+
+            background: #1d4ed8 !important;
+
+            color: #ffffff !important;
+        }
+
+
+        html[data-technician-theme="light"]
+        body.technician-portal-page
+        .technician-update-actions {
+
+            background: #ffffff !important;
+
+            border-top-color: #edf0f3 !important;
+        }
+
+
+        html[data-technician-theme="light"]
+        body.technician-portal-page
+        .technician-cancel-btn {
+
+            background: #ffffff !important;
+
+            color: #475569 !important;
+
+            border-color: #cbd5e1 !important;
+        }
+
+    </style>
+
+</head>
+
+
+<body class="technician-portal-page">
+
+
+    <!-- =====================================================
+         MAIN CONTENT
+         ===================================================== -->
+
+    <main class="technician-main-content">
+
+
+        <!-- =================================================
+             PAGE HEADER
+             ================================================= -->
+
+        <section class="technician-profile-header">
+
+            <a
+                href="{{ url_for('technician_profile') }}"
+                class="technician-profile-back-btn"
+            >
+                ← Back to Profile
+            </a>
+
+
+            <div class="technician-page-label">
+                TECHNICIAN PROFILE
+            </div>
+
+
+            <h2>
+                Update Profile
+            </h2>
+
+
+            <p>
+                Keep your technician information up to date.
+            </p>
+
+        </section>
+
+
+        <!-- =================================================
+             PROFILE CARD
+             ================================================= -->
+
+        <section class="technician-profile-card">
+
+
+            <!-- =================================================
+                 CARD HEADER
+                 ================================================= -->
+
+            <div class="technician-profile-card-header">
+
+                <div class="technician-profile-card-icon">
+                    ⚙️
+                </div>
+
+                <span>
+                    ACCOUNT SETTINGS
+                </span>
+
+                <h3>
+                    Technician Information
+                </h3>
+
+                <p>
+                    Update your personal and professional details.
+                </p>
+
+            </div>
+
+
+            <!-- =================================================
+                 FORM
+                 ================================================= -->
+
+            <form
+                method="POST"
+                action="{{ url_for('technician_update_profile') }}"
+            >
+
+
+                <!-- =================================================
+                     PERSONAL INFORMATION
+                     ================================================= -->
+
+                <div class="technician-form-section">
+
+                    <div class="technician-form-section-heading">
+
+                        <h3>
+                            Personal Information
+                        </h3>
+
+                        <p>
+                            Update your basic account information.
+                        </p>
+
+                    </div>
+
+
+                    <div class="technician-form-group">
+
+                        <label for="full_name">
+                            Full Name
+                        </label>
+
+                        <input
+                            type="text"
+                            id="full_name"
+                            name="full_name"
+                            value="{{ technician.full_name or '' }}"
+                            placeholder="Enter your full name"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div class="technician-form-group">
+
+                        <label for="email">
+                            Email Address
+                        </label>
+
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            value="{{ technician.email or '' }}"
+                            placeholder="Enter your email address"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div class="technician-form-group">
+
+                        <label for="phone">
+                            Phone Number
+                        </label>
+
+                        <input
+                            type="text"
+                            id="phone"
+                            name="phone"
+                            value="{{ technician.phone or '' }}"
+                            placeholder="Enter your phone number"
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <!-- =================================================
+                     PROFESSIONAL INFORMATION
+                     ================================================= -->
+
+                <div class="technician-form-section">
+
+                    <div class="technician-form-section-heading">
+
+                        <h3>
+                            Professional Information
+                        </h3>
+
+                        <p>
+                            Tell customers more about your technical expertise.
+                        </p>
+
+                    </div>
+
+
+                    <div class="technician-form-group">
+
+                        <label for="experience">
+                            Experience
+                        </label>
+
+                        <input
+                            type="text"
+                            id="experience"
+                            name="experience"
+                            value="{{ technician.experience or '' }}"
+                            placeholder="Example: 5 years"
+                        >
+
+                    </div>
+
+
+                    <div class="technician-form-group">
+
+                        <label for="skills">
+                            Skills
+                        </label>
+
+                        <input
+                            type="text"
+                            id="skills"
+                            name="skills"
+                            value="{{ technician.skills or '' }}"
+                            placeholder="Example: Mobile, Laptop, TV Repair"
+                        >
+
+                    </div>
+
+
+                    <div class="technician-form-group">
+
+                        <label for="specialization">
+                            Specialization
+                        </label>
+
+                        <input
+                            type="text"
+                            id="specialization"
+                            name="specialization"
+                            value="{{ technician.specialization or '' }}"
+                            placeholder="Example: Smartphone Repair"
+                        >
+
+                    </div>
+
+
+                    <div class="technician-form-group">
+
+                        <label for="service_area">
+                            Service Area
+                        </label>
+
+                        <input
+                            type="text"
+                            id="service_area"
+                            name="service_area"
+                            value="{{ technician.service_area or '' }}"
+                            placeholder="Example: Mumbai"
+                        >
+
+                    </div>
+
+
+                    <div class="technician-form-group">
+
+                        <label for="availability">
+                            Availability
+                        </label>
+
+                        <input
+                            type="text"
+                            id="availability"
+                            name="availability"
+                            value="{{ technician.availability or '' }}"
+                            placeholder="Example: Mon - Sat, 10 AM - 7 PM"
+                        >
+
+                    </div>
+
+
+                    <div class="technician-form-group">
+
+                        <label for="service_charge">
+                            Service Charge
+                        </label>
+
+
+                        <div class="service-charge-input">
+
+                            <span class="currency-symbol">
+                                ₹
+                            </span>
+
+                            <input
+                                type="number"
+                                id="service_charge"
+                                name="service_charge"
+                                value="{{ technician.service_charge or 0 }}"
+                                min="0"
+                                step="0.01"
+                                placeholder="Enter service charge"
+                            >
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- =================================================
+                     ACTION BUTTONS
+                     ================================================= -->
+
+                <div class="technician-update-actions">
+
+                    <a
+                        href="{{ url_for('technician_profile') }}"
+                        class="technician-cancel-btn"
+                    >
+                        Cancel
+                    </a>
+
+
+                    <button
+                        type="submit"
+                        class="technician-save-btn"
+                    >
+                        Update Profile
+                    </button>
+
+                </div>
+
+
+            </form>
+
+        </section>
+
+
+        <!-- =================================================
+             FOOTER
+             ================================================= -->
+
+        <footer class="technician-footer">
+
+            Smart Repair System © 2026
+
+        </footer>
+
+
+    </main>
+
+</body>
+
+</html>

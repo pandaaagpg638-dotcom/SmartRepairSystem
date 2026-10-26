@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Reviews Given | Smart Repair System</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+</head>
+
+
+<body class="devices-page">
+
+<div class="devices-wrapper">
+
+
+    <!-- =====================================================
+         HEADER
+         ===================================================== -->
+
+    <div class="devices-header">
+
+        <div>
+
+            <span class="page-badge">
+                CUSTOMER FEEDBACK
+            </span>
+
+            <h1>
+                Reviews Given
+            </h1>
+
+            <p>
+                View and manage all service reviews and ratings
+                you have shared.
+            </p>
+
+        </div>
+
+        <div class="device-header-icon">
+            ⭐
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         SUMMARY CARDS
+         ===================================================== -->
+
+    <div class="device-summary review-summary-grid">
+
+
+        <!-- REVIEWS GIVEN -->
+
+        <a
+            href="#review-history"
+            class="summary-card review-summary-card clickable-summary-card"
+        >
+
+            <div class="summary-icon">
+                ⭐
+            </div>
+
+            <div class="summary-content">
+
+                <span>
+                    Reviews Given
+                </span>
+
+                <strong>
+                    {{ total_reviews }}
+                </strong>
+
+                <small>
+                    Total reviews submitted
+                </small>
+
+            </div>
+
+            <div class="summary-arrow">
+                →
+            </div>
+
+        </a>
+
+
+        <!-- AVERAGE RATING -->
+
+        <a
+            href="#rating-summary"
+            class="summary-card review-summary-card clickable-summary-card"
+        >
+
+            <div class="summary-icon">
+                🌟
+            </div>
+
+            <div class="summary-content">
+
+                <span>
+                    Average Rating
+                </span>
+
+                <strong>
+                    {{ average_rating }}/5
+                </strong>
+
+                <small>
+
+                    {% if total_reviews > 0 %}
+
+                        Based on
+                        {{ total_reviews }}
+                        review{% if total_reviews != 1 %}s{% endif %}
+
+                    {% else %}
+
+                        No ratings submitted yet
+
+                    {% endif %}
+
+                </small>
+
+            </div>
+
+            <div class="summary-arrow">
+                →
+            </div>
+
+        </a>
+
+    </div>
+
+
+
+    <!-- =====================================================
+         RATING SUMMARY
+         ===================================================== -->
+
+    <div
+        id="rating-summary"
+        class="devices-section rating-summary-section"
+    >
+
+        <div class="section-heading">
+
+            <div>
+
+                <h2>
+                    Rating Summary
+                </h2>
+
+                <p>
+                    Your overall service rating performance.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        {% if total_reviews > 0 %}
+
+        <div class="rating-overview-card">
+
+            <div class="rating-main">
+
+                <span class="rating-number">
+                    {{ average_rating }}
+                </span>
+
+                <span class="rating-out-of">
+                    / 5
+                </span>
+
+            </div>
+
+
+            <div class="rating-stars">
+
+                {% for star in range(1, 6) %}
+
+                    {% if star <= average_rating|float %}
+
+                        ⭐
+
+                    {% else %}
+
+                        ☆
+
+                    {% endif %}
+
+                {% endfor %}
+
+            </div>
+
+
+            <p>
+                Based on
+                <strong>{{ total_reviews }}</strong>
+                submitted review{% if total_reviews != 1 %}s{% endif %}.
+            </p>
+
+        </div>
+
+        {% else %}
+
+        <div class="rating-empty-card">
+
+            <div class="rating-empty-icon">
+                🌟
+            </div>
+
+            <h3>
+                No Rating Available Yet
+            </h3>
+
+            <p>
+                Your average rating will appear here after
+                you submit your first service review.
+            </p>
+
+            <a
+                href="{{ url_for('service_reviews') }}"
+                class="review-action-button"
+            >
+                View Completed Repairs →
+            </a>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+
+
+    <!-- =====================================================
+         REVIEW HISTORY
+         ===================================================== -->
+
+    <div
+        id="review-history"
+        class="devices-section"
+    >
+
+        <div class="section-heading">
+
+            <div>
+
+                <h2>
+                    Your Review History
+                </h2>
+
+                <p>
+                    All service ratings and feedback submitted by you.
+                </p>
+
+            </div>
+
+            <span class="device-count">
+                {{ total_reviews }}
+                Review{% if total_reviews != 1 %}s{% endif %}
+            </span>
+
+        </div>
+
+
+        {% if reviews %}
+
+
+        <!-- =================================================
+             REVIEW CARDS
+             ================================================= -->
+
+        <div class="devices-grid">
+
+            {% for review in reviews %}
+
+            <div class="professional-device-card review-history-card">
+
+
+                <!-- CARD TOP -->
+
+                <div class="device-card-top">
+
+                    <div class="device-type-icon">
+
+                        {% if review.device_type|lower == "mobile" %}
+
+                            📱
+
+                        {% elif review.device_type|lower == "laptop" %}
+
+                            💻
+
+                        {% elif review.device_type|lower == "tablet" %}
+
+                            📲
+
+                        {% elif review.device_type|lower == "tv" %}
+
+                            📺
+
+                        {% elif review.device_type|lower == "computer" %}
+
+                            🖥️
+
+                        {% else %}
+
+                            ⚙️
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <span class="review-completed-badge">
+                        ✓ Review Submitted
+                    </span>
+
+                </div>
+
+
+
+                <!-- SERVICE NAME -->
+
+                <h3>
+                    {{ review.service_name }}
+                </h3>
+
+
+
+                <!-- DEVICE -->
+
+                <p class="device-type">
+
+                    {% if review.brand %}
+                        {{ review.brand }}
+                    {% endif %}
+
+                    {% if review.model %}
+                        {{ review.model }}
+                    {% endif %}
+
+                    {% if not review.brand and not review.model %}
+                        Electronic Device
+                    {% endif %}
+
+                </p>
+
+
+
+                <!-- DEVICE DETAILS -->
+
+                <div class="device-details">
+
+
+                    <div class="device-detail-row">
+
+                        <span>
+                            📱 Device
+                        </span>
+
+                        <strong>
+                            {{ review.device_type or "Device" }}
+                        </strong>
+
+                    </div>
+
+
+                    {% if review.serial_number %}
+
+                    <div class="device-detail-row">
+
+                        <span>
+                            🔢 Serial Number
+                        </span>
+
+                        <strong>
+                            {{ review.serial_number }}
+                        </strong>
+
+                    </div>
+
+                    {% endif %}
+
+
+                    <div class="device-detail-row">
+
+                        <span>
+                            📅 Repair Requested
+                        </span>
+
+                        <strong>
+                            {{ review.requested_at }}
+                        </strong>
+
+                    </div>
+
+
+                    <div class="device-detail-row">
+
+                        <span>
+                            🔧 Status
+                        </span>
+
+                        <strong>
+                            {{ review.status }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- RATING -->
+
+                <div class="device-problem review-rating-box">
+
+                    <span>
+                        Your Rating
+                    </span>
+
+                    <p class="review-stars">
+
+                        {% for star in range(1, 6) %}
+
+                            {% if star <= review.rating|int %}
+
+                                ⭐
+
+                            {% else %}
+
+                                ☆
+
+                            {% endif %}
+
+                        {% endfor %}
+
+                        <strong>
+                            {{ review.rating }}/5
+                        </strong>
+
+                    </p>
+
+                </div>
+
+
+
+                <!-- FEEDBACK -->
+
+                <div class="device-problem review-feedback-box">
+
+                    <span>
+                        Your Feedback
+                    </span>
+
+                    {% if review.review_text %}
+
+                    <p>
+                        {{ review.review_text }}
+                    </p>
+
+                    {% else %}
+
+                    <p class="no-feedback-text">
+                        No written feedback provided.
+                    </p>
+
+                    {% endif %}
+
+                </div>
+
+
+
+                <!-- DATE -->
+
+                <div class="review-date">
+
+                    <span>
+                        🕒 Shared on
+                    </span>
+
+                    <strong>
+                        {{ review.review_created_at }}
+                    </strong>
+
+                </div>
+
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+
+        {% else %}
+
+
+        <!-- =================================================
+             EMPTY REVIEW STATE
+             ================================================= -->
+
+        <div class="professional-empty-state review-empty-state">
+
+            <div class="empty-device-icon">
+                💬
+            </div>
+
+            <h2>
+                No Reviews Given Yet
+            </h2>
+
+            <p>
+                You have not submitted any service reviews yet.
+                Once you complete a repair and submit your rating,
+                your review will appear here.
+            </p>
+
+            <a
+                href="{{ url_for('service_reviews') }}"
+                class="add-device-button"
+            >
+                View Completed Repairs →
+            </a>
+
+        </div>
+
+
+        {% endif %}
+
+    </div>
+
+
+
+    <!-- =====================================================
+         FOOTER
+         ===================================================== -->
+
+    <div class="devices-footer">
+
+        <a
+            href="{{ url_for('service_reviews') }}"
+            class="back-dashboard-button"
+        >
+            ← Back to Service Reviews
+        </a>
+
+        <a
+            href="{{ url_for('customer_dashboard') }}"
+            class="back-dashboard-button"
+        >
+            ← Back to Dashboard
+        </a>
+
+    </div>
+
+
+</div>
+
+
+<!-- =========================================================
+     SMALL SCROLL SCRIPT
+     ========================================================= -->
+
+<script>
+
+document.querySelectorAll(
+    '.clickable-summary-card'
+).forEach(function(card) {
+
+    card.addEventListener('click', function() {
+
+        const targetId = this.getAttribute('href');
+
+        const target = document.querySelector(targetId);
+
+        if (target) {
+
+            setTimeout(function() {
+
+                target.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+
+            }, 50);
+
+        }
+
+    });
+
+});
+
+</script>
+
+
+</body>
+</html>

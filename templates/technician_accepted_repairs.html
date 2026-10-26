@@ -1,0 +1,1931 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+    <script>
+(function () {
+
+    const VALID_THEMES = [
+        "light",
+        "dark",
+        "system"
+    ];
+
+    function getSavedTheme() {
+
+        let theme =
+            localStorage.getItem("technicianTheme")
+            || "system";
+
+        if (!VALID_THEMES.includes(theme)) {
+            theme = "system";
+        }
+
+        return theme;
+    }
+
+
+    function getActualTheme(savedTheme) {
+
+        if (savedTheme === "dark") {
+            return "dark";
+        }
+
+        if (savedTheme === "light") {
+            return "light";
+        }
+
+        /* SYSTEM MODE */
+        return window.matchMedia(
+            "(prefers-color-scheme: dark)"
+        ).matches
+            ? "dark"
+            : "light";
+    }
+
+
+    function applyTechnicianTheme() {
+
+        const savedTheme = getSavedTheme();
+
+        const actualTheme =
+            getActualTheme(savedTheme);
+
+
+        /* -----------------------------------------
+           HTML THEME
+           ----------------------------------------- */
+
+        document.documentElement.setAttribute(
+            "data-technician-theme",
+            savedTheme
+        );
+
+
+        /* -----------------------------------------
+           BODY THEME
+           This is important because style.css
+           uses technician-dark-mode
+           ----------------------------------------- */
+
+        if (document.body) {
+
+            document.body.classList.remove(
+                "technician-dark-mode",
+                "technician-light-mode"
+            );
+
+            document.body.classList.add(
+                actualTheme === "dark"
+                    ? "technician-dark-mode"
+                    : "technician-light-mode"
+            );
+
+            document.body.setAttribute(
+                "data-technician-theme",
+                actualTheme
+            );
+        }
+
+
+        /* -----------------------------------------
+           BROWSER COLOR SCHEME
+           ----------------------------------------- */
+
+        document.documentElement.style.colorScheme =
+            actualTheme;
+
+
+        /* -----------------------------------------
+           FORCE PAGE BACKGROUND
+           ----------------------------------------- */
+
+        const background =
+            actualTheme === "dark"
+                ? "#0b1220"
+                : "#f6f8fc";
+
+        document.documentElement.style.setProperty(
+            "background-color",
+            background,
+            "important"
+        );
+
+        if (document.body) {
+
+            document.body.style.setProperty(
+                "background-color",
+                background,
+                "important"
+            );
+
+        }
+
+    }
+
+
+    /* Apply immediately */
+    applyTechnicianTheme();
+
+
+    /* Apply after page loads */
+    document.addEventListener(
+        "DOMContentLoaded",
+        function () {
+            applyTechnicianTheme();
+        }
+    );
+
+
+    /* -----------------------------------------
+       THEME CHANGED FROM ANOTHER TAB
+       ----------------------------------------- */
+
+    window.addEventListener(
+        "storage",
+        function (event) {
+
+            if (
+                event.key === "technicianTheme"
+            ) {
+                applyTechnicianTheme();
+            }
+
+        }
+    );
+
+
+    /* -----------------------------------------
+       SYSTEM MODE CHANGE
+       ----------------------------------------- */
+
+    const systemTheme =
+        window.matchMedia(
+            "(prefers-color-scheme: dark)"
+        );
+
+
+    if (systemTheme.addEventListener) {
+
+        systemTheme.addEventListener(
+            "change",
+            function () {
+
+                if (
+                    getSavedTheme() === "system"
+                ) {
+                    applyTechnicianTheme();
+                }
+
+            }
+        );
+
+    }
+
+})();
+</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Accepted Repairs | Technician Portal</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family:
+                Inter,
+                -apple-system,
+                BlinkMacSystemFont,
+                "Segoe UI",
+                Roboto,
+                Arial,
+                sans-serif;
+
+            background: #f5f7fb;
+            color: #0f1f3d;
+            min-height: 100vh;
+        }
+
+        /* ================================
+           MAIN PAGE
+        ================================= */
+
+        .accepted-page {
+            width: 100%;
+            min-height: 100vh;
+            padding: 35px 7%;
+        }
+
+        .accepted-container {
+            width: 100%;
+            max-width: 1180px;
+            margin: 0 auto;
+        }
+
+        /* ================================
+           BREADCRUMB
+        ================================= */
+
+        .accepted-breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: #71809b;
+            margin-bottom: 20px;
+        }
+
+        .accepted-breadcrumb a {
+            color: #526b95;
+            text-decoration: none;
+        }
+
+        .accepted-breadcrumb a:hover {
+            color: #315efb;
+        }
+
+        .accepted-breadcrumb span {
+            color: #a3aec1;
+        }
+
+        .accepted-breadcrumb strong {
+            color: #315efb;
+            font-weight: 600;
+        }
+
+        /* ================================
+           HEADER
+        ================================= */
+
+        .accepted-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .accepted-title-area {
+            flex: 1;
+        }
+
+        .accepted-title {
+            font-size: 42px;
+            line-height: 1.15;
+            font-weight: 800;
+            letter-spacing: -1px;
+            color: #0d1b38;
+            margin-bottom: 10px;
+        }
+
+        .accepted-subtitle {
+            font-size: 16px;
+            color: #60708d;
+            line-height: 1.6;
+        }
+
+        /* ================================
+           COUNT CARD
+        ================================= */
+
+        .accepted-count-card {
+            width: 125px;
+            min-width: 125px;
+            height: 105px;
+
+            background: #ffffff;
+            border: 1px solid #e2e8f2;
+            border-radius: 18px;
+
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+
+            box-shadow: 0 8px 25px rgba(20, 40, 80, 0.08);
+        }
+
+        .accepted-count-number {
+            font-size: 34px;
+            font-weight: 800;
+            color: #3563f5;
+            line-height: 1;
+            margin-bottom: 8px;
+        }
+
+        .accepted-count-label {
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            color: #63718a;
+        }
+
+        /* ================================
+           MAIN CARD
+        ================================= */
+
+        .accepted-main-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f2;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 12px 35px rgba(20, 40, 80, 0.07);
+        }
+
+        /* ================================
+           SECTION HEADER
+        ================================= */
+
+        .accepted-section-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+
+            padding: 25px 30px;
+
+            border-bottom: 1px solid #e7ebf3;
+        }
+
+        .accepted-section-icon {
+            width: 48px;
+            height: 48px;
+
+            border-radius: 14px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            background: #eef3ff;
+            font-size: 24px;
+        }
+
+        .accepted-section-title {
+            font-size: 21px;
+            font-weight: 750;
+            color: #12213f;
+            margin-bottom: 4px;
+        }
+
+        .accepted-section-text {
+            font-size: 14px;
+            color: #6b7890;
+        }
+
+        /* ================================
+           REPAIR LIST
+        ================================= */
+
+        .accepted-list {
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* ================================
+           REPAIR ITEM
+        ================================= */
+
+        .accepted-repair-card {
+            background: #ffffff;
+            border: 1px solid #dfe6f1;
+            border-radius: 16px;
+            overflow: hidden;
+            transition: all 0.2s ease;
+        }
+
+        .accepted-repair-card:hover {
+            border-color: #cbd7ef;
+            box-shadow: 0 8px 25px rgba(30, 60, 110, 0.08);
+            transform: translateY(-1px);
+        }
+
+        /* ================================
+           CARD TOP
+        ================================= */
+
+        .accepted-repair-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+
+            padding: 22px 25px;
+
+            border-bottom: 1px solid #e7ebf3;
+        }
+
+        .accepted-repair-heading {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .accepted-device-icon {
+            width: 48px;
+            height: 48px;
+
+            border-radius: 13px;
+
+            background: #f0f4ff;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            font-size: 23px;
+        }
+
+        .accepted-service-type {
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            color: #315efb;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        .accepted-service-name {
+            font-size: 19px;
+            font-weight: 750;
+            color: #142342;
+        }
+
+        /* ================================
+           STATUS
+        ================================= */
+
+        .accepted-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+
+            padding: 8px 14px;
+
+            border-radius: 999px;
+
+            background: #e5f9ed;
+            color: #168447;
+
+            font-size: 13px;
+            font-weight: 750;
+
+            white-space: nowrap;
+        }
+
+        .accepted-status-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #20a85a;
+        }
+
+        /* ================================
+           INFORMATION GRID
+        ================================= */
+
+        .accepted-info-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+        }
+
+        .accepted-info-item {
+            padding: 20px 25px;
+            border-right: 1px solid #e7ebf3;
+        }
+
+        .accepted-info-item:last-child {
+            border-right: none;
+        }
+
+        .accepted-info-label {
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            color: #6f7d96;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .accepted-info-value {
+            font-size: 15px;
+            font-weight: 650;
+            color: #182844;
+            word-break: break-word;
+        }
+
+        /* ================================
+           CARD FOOTER
+        ================================= */
+
+        .accepted-repair-footer {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+
+            padding: 16px 25px;
+
+            background: #fafbfe;
+            border-top: 1px solid #e7ebf3;
+        }
+
+        .accepted-view-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+
+            min-width: 135px;
+            height: 42px;
+
+            padding: 0 18px;
+
+            border-radius: 9px;
+
+            background: #315efb;
+            color: #ffffff;
+
+            text-decoration: none;
+
+            font-size: 13px;
+            font-weight: 750;
+
+            transition: all 0.2s ease;
+        }
+
+        .accepted-view-button:hover {
+            background: #244bd0;
+            transform: translateY(-1px);
+            box-shadow: 0 5px 15px rgba(49, 94, 251, 0.25);
+        }
+
+        .accepted-view-arrow {
+            font-size: 17px;
+        }
+
+        /* ================================
+           EMPTY STATE
+        ================================= */
+
+        .accepted-empty {
+            padding: 75px 25px;
+            text-align: center;
+        }
+
+        .accepted-empty-icon {
+            width: 70px;
+            height: 70px;
+
+            margin: 0 auto 20px;
+
+            border-radius: 18px;
+
+            background: #f0f4fb;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            font-size: 32px;
+        }
+
+        .accepted-empty-title {
+            font-size: 21px;
+            font-weight: 750;
+            color: #162541;
+            margin-bottom: 10px;
+        }
+
+        .accepted-empty-text {
+            max-width: 500px;
+            margin: 0 auto;
+
+            font-size: 14px;
+            line-height: 1.6;
+            color: #71809a;
+        }
+
+        /* ================================
+           BACK BUTTON
+        ================================= */
+
+        .accepted-back-area {
+            margin-top: 25px;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .accepted-back-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+
+            height: 44px;
+            padding: 0 20px;
+
+            border: 1px solid #d6deec;
+            border-radius: 10px;
+
+            background: #ffffff;
+            color: #234071;
+
+            text-decoration: none;
+
+            font-size: 14px;
+            font-weight: 700;
+
+            box-shadow: 0 4px 12px rgba(20, 40, 80, 0.05);
+
+            transition: all 0.2s ease;
+        }
+
+        .accepted-back-button:hover {
+            border-color: #315efb;
+            color: #315efb;
+            background: #f8faff;
+        }
+
+        /* ================================
+           FOOTER
+        ================================= */
+
+        .accepted-footer {
+            margin-top: 45px;
+            padding: 22px;
+
+            text-align: center;
+
+            border-top: 1px solid #e0e6ef;
+
+            color: #71809a;
+            font-size: 13px;
+        }
+
+        /* ================================
+           RESPONSIVE
+        ================================= */
+
+        @media (max-width: 900px) {
+
+            .accepted-page {
+                padding: 25px 4%;
+            }
+
+            .accepted-header {
+                align-items: flex-start;
+            }
+
+            .accepted-title {
+                font-size: 34px;
+            }
+
+            .accepted-info-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .accepted-info-item:nth-child(2) {
+                border-right: none;
+            }
+
+            .accepted-info-item:nth-child(1),
+            .accepted-info-item:nth-child(2) {
+                border-bottom: 1px solid #e7ebf3;
+            }
+        }
+
+        @media (max-width: 600px) {
+
+            .accepted-page {
+                padding: 20px 3%;
+            }
+
+            .accepted-header {
+                flex-direction: column;
+            }
+
+            .accepted-count-card {
+                width: 100%;
+                height: 90px;
+            }
+
+            .accepted-title {
+                font-size: 30px;
+            }
+
+            .accepted-section-header {
+                padding: 20px;
+            }
+
+            .accepted-list {
+                padding: 15px;
+            }
+
+            .accepted-repair-top {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .accepted-info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .accepted-info-item {
+                border-right: none !important;
+                border-bottom: 1px solid #e7ebf3;
+            }
+
+            .accepted-info-item:last-child {
+                border-bottom: none;
+            }
+
+            .accepted-repair-footer {
+                justify-content: stretch;
+            }
+
+            .accepted-view-button {
+                width: 100%;
+            }
+
+            .accepted-back-area {
+                justify-content: stretch;
+            }
+
+            .accepted-back-button {
+                width: 100%;
+            }
+        }
+
+        /* =========================================================
+   ACCEPTED REPAIRS
+   FINAL TECHNICIAN THEME OVERRIDE
+   ========================================================= */
+
+
+/* =========================================================
+   LIGHT MODE
+   ========================================================= */
+
+html[data-technician-theme="light"] body,
+body.technician-light-mode {
+
+    background: #f6f8fc !important;
+    color: #1e293b !important;
+}
+
+
+/* =========================================================
+   DARK MODE
+   ========================================================= */
+
+html[data-technician-theme="dark"] body,
+body.technician-dark-mode {
+
+    background: #0b1220 !important;
+    color: #e5e7eb !important;
+}
+
+
+/* =========================================================
+   DARK - MAIN PAGE
+   ========================================================= */
+
+html[data-technician-theme="dark"] .accepted-page,
+body.technician-dark-mode .accepted-page {
+
+    background: #0b1220 !important;
+    color: #e5e7eb !important;
+}
+
+
+/* =========================================================
+   DARK - TOP BAR
+   ========================================================= */
+
+html[data-technician-theme="dark"] .accepted-topbar,
+body.technician-dark-mode .accepted-topbar {
+
+    background: #111a2b !important;
+    border-color: #263449 !important;
+}
+
+
+/* =========================================================
+   DARK - MAIN SECTION
+   ========================================================= */
+
+html[data-technician-theme="dark"] .accepted-section,
+body.technician-dark-mode .accepted-section {
+
+    background: #111a2b !important;
+    border-color: #334155 !important;
+}
+
+
+/* =========================================================
+   DARK - SECTION HEADER
+   ========================================================= */
+
+html[data-technician-theme="dark"] .accepted-section-header,
+body.technician-dark-mode .accepted-section-header {
+
+    background: #111a2b !important;
+    border-color: #334155 !important;
+}
+
+
+/* =========================================================
+   DARK - SECTION BODY
+   ========================================================= */
+
+html[data-technician-theme="dark"] .accepted-section-body,
+body.technician-dark-mode .accepted-section-body {
+
+    background: #111a2b !important;
+}
+
+
+/* =========================================================
+   DARK - COUNT BOX
+   ========================================================= */
+
+html[data-technician-theme="dark"] .accepted-count,
+body.technician-dark-mode .accepted-count {
+
+    background: #172235 !important;
+    border-color: #334155 !important;
+}
+
+
+/* =========================================================
+   DARK - REPAIR CARD
+   ========================================================= */
+
+html[data-technician-theme="dark"] .accepted-repair-card,
+body.technician-dark-mode .accepted-repair-card {
+
+    background: #172235 !important;
+    border-color: #3b4b63 !important;
+}
+
+
+/* =========================================================
+   DARK - CARD HEADER
+   ========================================================= */
+
+html[data-technician-theme="dark"] .accepted-card-header,
+body.technician-dark-mode .accepted-card-header {
+
+    background: #1d2a3e !important;
+    border-color: #3b4b63 !important;
+}
+
+
+/* =========================================================
+   DARK - DETAILS
+   ========================================================= */
+
+html[data-technician-theme="dark"] .accepted-details,
+body.technician-dark-mode .accepted-details {
+
+    background: #172235 !important;
+}
+
+
+/* =========================================================
+   DARK - DETAIL BOX
+   ========================================================= */
+
+html[data-technician-theme="dark"] .accepted-detail,
+body.technician-dark-mode .accepted-detail {
+
+    background: #111a2b !important;
+    border-color: #334155 !important;
+}
+
+
+/* =========================================================
+   DARK - PROBLEM
+   ========================================================= */
+
+html[data-technician-theme="dark"] .accepted-problem,
+body.technician-dark-mode .accepted-problem {
+
+    background: #111a2b !important;
+    border-color: #334155 !important;
+}
+
+
+/* =========================================================
+   DARK - ACTION AREA
+   ========================================================= */
+
+html[data-technician-theme="dark"] .accepted-actions,
+body.technician-dark-mode .accepted-actions {
+
+    background: #1d2a3e !important;
+    border-color: #3b4b63 !important;
+}
+
+
+/* =========================================================
+   DARK - EMPTY STATE
+   IMPORTANT:
+   REQUESTS HO YA NA HO, DARK RAHEGA
+   ========================================================= */
+
+html[data-technician-theme="dark"] .accepted-empty,
+body.technician-dark-mode .accepted-empty {
+
+    background: #111a2b !important;
+    color: #e5e7eb !important;
+}
+
+
+/* =========================================================
+   DARK - EMPTY ICON
+   ========================================================= */
+
+html[data-technician-theme="dark"] .accepted-empty-icon,
+body.technician-dark-mode .accepted-empty-icon {
+
+    background: #172235 !important;
+    border-color: #334155 !important;
+}
+
+
+/* =========================================================
+   DARK - HEADINGS
+   ========================================================= */
+
+html[data-technician-theme="dark"] .accepted-heading h1,
+html[data-technician-theme="dark"] .accepted-section-header h2,
+html[data-technician-theme="dark"] .accepted-device h3,
+html[data-technician-theme="dark"] .accepted-empty h3,
+body.technician-dark-mode .accepted-heading h1,
+body.technician-dark-mode .accepted-section-header h2,
+body.technician-dark-mode .accepted-device h3,
+body.technician-dark-mode .accepted-empty h3 {
+
+    color: #f8fafc !important;
+}
+
+
+/* =========================================================
+   DARK - NORMAL TEXT
+   ========================================================= */
+
+html[data-technician-theme="dark"] .accepted-heading p,
+html[data-technician-theme="dark"] .accepted-section-header p,
+html[data-technician-theme="dark"] .accepted-muted,
+html[data-technician-theme="dark"] .accepted-detail-label,
+html[data-technician-theme="dark"] .accepted-problem-label,
+html[data-technician-theme="dark"] .accepted-empty p,
+html[data-technician-theme="dark"] .accepted-request-id,
+body.technician-dark-mode .accepted-heading p,
+body.technician-dark-mode .accepted-section-header p,
+body.technician-dark-mode .accepted-detail-label,
+body.technician-dark-mode .accepted-problem-label,
+body.technician-dark-mode .accepted-empty p,
+body.technician-dark-mode .accepted-request-id {
+
+    color: #94a3b8 !important;
+}
+
+
+/* =========================================================
+   DARK - DETAIL VALUES
+   ========================================================= */
+
+html[data-technician-theme="dark"] .accepted-detail-value,
+html[data-technician-theme="dark"] .accepted-problem-text,
+html[data-technician-theme="dark"] .accepted-ready,
+body.technician-dark-mode .accepted-detail-value,
+body.technician-dark-mode .accepted-problem-text,
+body.technician-dark-mode .accepted-ready {
+
+    color: #e5e7eb !important;
+}
+
+
+/* =========================================================
+   DARK - BACK BUTTON
+   ========================================================= */
+
+html[data-technician-theme="dark"] .accepted-back-btn,
+html[data-technician-theme="dark"] .accepted-page-back .accepted-back-btn,
+body.technician-dark-mode .accepted-back-btn,
+body.technician-dark-mode .accepted-page-back .accepted-back-btn {
+
+    background: #111a2b !important;
+    border-color: #475569 !important;
+    color: #cbd5e1 !important;
+}
+
+
+/* =========================================================
+   DARK - BACK BUTTON HOVER
+   ========================================================= */
+
+html[data-technician-theme="dark"] .accepted-back-btn:hover,
+body.technician-dark-mode .accepted-back-btn:hover {
+
+    background: #1d2a3e !important;
+    border-color: #64748b !important;
+    color: #f8fafc !important;
+}
+
+
+/* =========================================================
+   DARK - FOOTER
+   ========================================================= */
+
+html[data-technician-theme="dark"] .accepted-footer,
+body.technician-dark-mode .accepted-footer {
+
+    background: #0b1220 !important;
+    border-color: #1e293b !important;
+    color: #94a3b8 !important;
+}
+
+
+/* =========================================================
+   SYSTEM MODE
+   System = browser/Windows theme
+   ========================================================= */
+
+@media (prefers-color-scheme: dark) {
+
+    html[data-technician-theme="system"] body,
+    html[data-technician-theme="system"] .accepted-page,
+    html[data-technician-theme="system"] .accepted-section,
+    html[data-technician-theme="system"] .accepted-section-body,
+    html[data-technician-theme="system"] .accepted-empty {
+
+        background: #0b1220 !important;
+        color: #e5e7eb !important;
+    }
+
+
+    html[data-technician-theme="system"] .accepted-topbar,
+    html[data-technician-theme="system"] .accepted-section-header {
+
+        background: #111a2b !important;
+        border-color: #334155 !important;
+    }
+
+
+    html[data-technician-theme="system"] .accepted-count {
+
+        background: #172235 !important;
+        border-color: #334155 !important;
+    }
+
+
+    html[data-technician-theme="system"] .accepted-repair-card {
+
+        background: #172235 !important;
+        border-color: #3b4b63 !important;
+    }
+
+
+    html[data-technician-theme="system"] .accepted-card-header {
+
+        background: #1d2a3e !important;
+        border-color: #3b4b63 !important;
+    }
+
+
+    html[data-technician-theme="system"] .accepted-details {
+
+        background: #172235 !important;
+    }
+
+
+    html[data-technician-theme="system"] .accepted-detail,
+    html[data-technician-theme="system"] .accepted-problem {
+
+        background: #111a2b !important;
+        border-color: #334155 !important;
+    }
+
+
+    html[data-technician-theme="system"] .accepted-actions {
+
+        background: #1d2a3e !important;
+        border-color: #3b4b63 !important;
+    }
+
+
+    html[data-technician-theme="system"] .accepted-heading h1,
+    html[data-technician-theme="system"] .accepted-section-header h2,
+    html[data-technician-theme="system"] .accepted-device h3,
+    html[data-technician-theme="system"] .accepted-empty h3 {
+
+        color: #f8fafc !important;
+    }
+
+
+    html[data-technician-theme="system"] .accepted-heading p,
+    html[data-technician-theme="system"] .accepted-section-header p,
+    html[data-technician-theme="system"] .accepted-detail-label,
+    html[data-technician-theme="system"] .accepted-problem-label,
+    html[data-technician-theme="system"] .accepted-empty p,
+    html[data-technician-theme="system"] .accepted-request-id {
+
+        color: #94a3b8 !important;
+    }
+
+
+    html[data-technician-theme="system"] .accepted-detail-value,
+    html[data-technician-theme="system"] .accepted-problem-text {
+
+        color: #e5e7eb !important;
+    }
+
+}
+
+
+/* =========================================================
+   SYSTEM LIGHT
+   ========================================================= */
+
+@media (prefers-color-scheme: light) {
+
+    html[data-technician-theme="system"] body,
+    html[data-technician-theme="system"] .accepted-page {
+
+        background: #f6f8fc !important;
+        color: #1e293b !important;
+    }
+
+}
+/* =========================================================
+   ACCEPTED REPAIRS
+   FINAL THEME FIX
+   ACTUAL HTML CLASS NAMES
+   ========================================================= */
+
+
+/* =========================================================
+   LIGHT MODE
+   ========================================================= */
+
+html[data-technician-theme="light"] body,
+body.technician-light-mode {
+    background: #f6f8fc !important;
+    color: #1e293b !important;
+}
+
+html[data-technician-theme="light"] .accepted-page,
+body.technician-light-mode .accepted-page {
+    background: #f6f8fc !important;
+    color: #1e293b !important;
+}
+
+
+/* MAIN CARD */
+
+html[data-technician-theme="light"] .accepted-main-card,
+body.technician-light-mode .accepted-main-card {
+    background: #ffffff !important;
+    border-color: #e2e8f2 !important;
+}
+
+
+/* SECTION HEADER */
+
+html[data-technician-theme="light"] .accepted-section-header,
+body.technician-light-mode .accepted-section-header {
+    background: #ffffff !important;
+    border-color: #e7ebf3 !important;
+}
+
+
+/* SECTION TEXT */
+
+html[data-technician-theme="light"] .accepted-section-title,
+body.technician-light-mode .accepted-section-title {
+    color: #12213f !important;
+}
+
+html[data-technician-theme="light"] .accepted-section-text,
+body.technician-light-mode .accepted-section-text {
+    color: #6b7890 !important;
+}
+
+
+/* COUNT */
+
+html[data-technician-theme="light"] .accepted-count-card,
+body.technician-light-mode .accepted-count-card {
+    background: #ffffff !important;
+    border-color: #e2e8f2 !important;
+}
+
+
+/* REPAIR CARD */
+
+html[data-technician-theme="light"] .accepted-repair-card,
+body.technician-light-mode .accepted-repair-card {
+    background: #ffffff !important;
+    border-color: #dfe6f1 !important;
+}
+
+
+/* REPAIR TOP */
+
+html[data-technician-theme="light"] .accepted-repair-top,
+body.technician-light-mode .accepted-repair-top {
+    background: #ffffff !important;
+    border-color: #e7ebf3 !important;
+}
+
+
+/* DEVICE */
+
+html[data-technician-theme="light"] .accepted-device-icon,
+body.technician-light-mode .accepted-device-icon {
+    background: #f0f4ff !important;
+}
+
+html[data-technician-theme="light"] .accepted-service-type,
+body.technician-light-mode .accepted-service-type {
+    color: #315efb !important;
+}
+
+html[data-technician-theme="light"] .accepted-service-name,
+body.technician-light-mode .accepted-service-name {
+    color: #142342 !important;
+}
+
+
+/* INFORMATION */
+
+html[data-technician-theme="light"] .accepted-info-item,
+body.technician-light-mode .accepted-info-item {
+    background: #ffffff !important;
+    border-color: #e7ebf3 !important;
+}
+
+html[data-technician-theme="light"] .accepted-info-label,
+body.technician-light-mode .accepted-info-label {
+    color: #6f7d96 !important;
+}
+
+html[data-technician-theme="light"] .accepted-info-value,
+body.technician-light-mode .accepted-info-value {
+    color: #182844 !important;
+}
+
+
+/* FOOTER */
+
+html[data-technician-theme="light"] .accepted-repair-footer,
+body.technician-light-mode .accepted-repair-footer {
+    background: #fafbfe !important;
+    border-color: #e7ebf3 !important;
+}
+
+
+/* EMPTY STATE */
+
+html[data-technician-theme="light"] .accepted-empty,
+body.technician-light-mode .accepted-empty {
+    background: #ffffff !important;
+    color: #1e293b !important;
+}
+
+html[data-technician-theme="light"] .accepted-empty-icon,
+body.technician-light-mode .accepted-empty-icon {
+    background: #f0f4fb !important;
+}
+
+html[data-technician-theme="light"] .accepted-empty-title,
+body.technician-light-mode .accepted-empty-title {
+    color: #162541 !important;
+}
+
+html[data-technician-theme="light"] .accepted-empty-text,
+body.technician-light-mode .accepted-empty-text {
+    color: #71809a !important;
+}
+
+
+/* BACK BUTTON */
+
+html[data-technician-theme="light"] .accepted-back-button,
+body.technician-light-mode .accepted-back-button {
+    background: #ffffff !important;
+    border-color: #d6deec !important;
+    color: #234071 !important;
+}
+
+
+/* FOOTER */
+
+html[data-technician-theme="light"] .accepted-footer,
+body.technician-light-mode .accepted-footer {
+    background: #f6f8fc !important;
+    border-color: #e0e6ef !important;
+    color: #71809a !important;
+}
+
+
+
+/* =========================================================
+   DARK MODE
+   ========================================================= */
+
+html[data-technician-theme="dark"] body,
+body.technician-dark-mode {
+    background: #0b1220 !important;
+    color: #e5e7eb !important;
+}
+
+html[data-technician-theme="dark"] .accepted-page,
+body.technician-dark-mode .accepted-page {
+    background: #0b1220 !important;
+    color: #e5e7eb !important;
+}
+
+
+/* BREADCRUMB */
+
+html[data-technician-theme="dark"] .accepted-breadcrumb,
+body.technician-dark-mode .accepted-breadcrumb {
+    color: #94a3b8 !important;
+}
+
+html[data-technician-theme="dark"] .accepted-breadcrumb a,
+body.technician-dark-mode .accepted-breadcrumb a {
+    color: #60a5fa !important;
+}
+
+html[data-technician-theme="dark"] .accepted-breadcrumb span,
+body.technician-dark-mode .accepted-breadcrumb span {
+    color: #64748b !important;
+}
+
+html[data-technician-theme="dark"] .accepted-breadcrumb strong,
+body.technician-dark-mode .accepted-breadcrumb strong {
+    color: #60a5fa !important;
+}
+
+
+/* PAGE TITLE */
+
+html[data-technician-theme="dark"] .accepted-title,
+body.technician-dark-mode .accepted-title {
+    color: #f8fafc !important;
+}
+
+html[data-technician-theme="dark"] .accepted-subtitle,
+body.technician-dark-mode .accepted-subtitle {
+    color: #94a3b8 !important;
+}
+
+
+/* COUNT CARD */
+
+html[data-technician-theme="dark"] .accepted-count-card,
+body.technician-dark-mode .accepted-count-card {
+    background: #172235 !important;
+    border-color: #334155 !important;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.30) !important;
+}
+
+html[data-technician-theme="dark"] .accepted-count-number,
+body.technician-dark-mode .accepted-count-number {
+    color: #60a5fa !important;
+}
+
+html[data-technician-theme="dark"] .accepted-count-label,
+body.technician-dark-mode .accepted-count-label {
+    color: #94a3b8 !important;
+}
+
+
+/* MAIN CARD */
+
+html[data-technician-theme="dark"] .accepted-main-card,
+body.technician-dark-mode .accepted-main-card {
+    background: #111a2b !important;
+    border-color: #334155 !important;
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.30) !important;
+}
+
+
+/* SECTION HEADER */
+
+html[data-technician-theme="dark"] .accepted-section-header,
+body.technician-dark-mode .accepted-section-header {
+    background: #111a2b !important;
+    border-color: #334155 !important;
+}
+
+html[data-technician-theme="dark"] .accepted-section-icon,
+body.technician-dark-mode .accepted-section-icon {
+    background: #172554 !important;
+}
+
+html[data-technician-theme="dark"] .accepted-section-title,
+body.technician-dark-mode .accepted-section-title {
+    color: #f8fafc !important;
+}
+
+html[data-technician-theme="dark"] .accepted-section-text,
+body.technician-dark-mode .accepted-section-text {
+    color: #94a3b8 !important;
+}
+
+
+/* REPAIR LIST */
+
+html[data-technician-theme="dark"] .accepted-list,
+body.technician-dark-mode .accepted-list {
+    background: #111a2b !important;
+}
+
+
+/* REPAIR CARD */
+
+html[data-technician-theme="dark"] .accepted-repair-card,
+body.technician-dark-mode .accepted-repair-card {
+    background: #172235 !important;
+    border-color: #3b4b63 !important;
+    box-shadow: none !important;
+}
+
+
+/* REPAIR TOP */
+
+html[data-technician-theme="dark"] .accepted-repair-top,
+body.technician-dark-mode .accepted-repair-top {
+    background: #1d2a3e !important;
+    border-color: #3b4b63 !important;
+}
+
+
+/* DEVICE ICON */
+
+html[data-technician-theme="dark"] .accepted-device-icon,
+body.technician-dark-mode .accepted-device-icon {
+    background: #172554 !important;
+}
+
+
+/* SERVICE TYPE */
+
+html[data-technician-theme="dark"] .accepted-service-type,
+body.technician-dark-mode .accepted-service-type {
+    color: #60a5fa !important;
+}
+
+
+/* SERVICE NAME */
+
+html[data-technician-theme="dark"] .accepted-service-name,
+body.technician-dark-mode .accepted-service-name {
+    color: #f8fafc !important;
+}
+
+
+/* STATUS */
+
+html[data-technician-theme="dark"] .accepted-status,
+body.technician-dark-mode .accepted-status {
+    background: #052e1b !important;
+    color: #4ade80 !important;
+}
+
+html[data-technician-theme="dark"] .accepted-status-dot,
+body.technician-dark-mode .accepted-status-dot {
+    background: #4ade80 !important;
+}
+
+
+/* INFORMATION GRID */
+
+html[data-technician-theme="dark"] .accepted-info-grid,
+body.technician-dark-mode .accepted-info-grid {
+    background: #172235 !important;
+}
+
+
+/* INFORMATION ITEMS */
+
+html[data-technician-theme="dark"] .accepted-info-item,
+body.technician-dark-mode .accepted-info-item {
+    background: #172235 !important;
+    border-color: #334155 !important;
+}
+
+
+/* INFORMATION LABEL */
+
+html[data-technician-theme="dark"] .accepted-info-label,
+body.technician-dark-mode .accepted-info-label {
+    color: #94a3b8 !important;
+}
+
+
+/* INFORMATION VALUE */
+
+html[data-technician-theme="dark"] .accepted-info-value,
+body.technician-dark-mode .accepted-info-value {
+    color: #e5e7eb !important;
+}
+
+
+/* REPAIR FOOTER */
+
+html[data-technician-theme="dark"] .accepted-repair-footer,
+body.technician-dark-mode .accepted-repair-footer {
+    background: #1d2a3e !important;
+    border-color: #3b4b63 !important;
+}
+
+
+/* VIEW DETAILS BUTTON */
+
+html[data-technician-theme="dark"] .accepted-view-button,
+body.technician-dark-mode .accepted-view-button {
+    background: #2563eb !important;
+    color: #ffffff !important;
+}
+
+
+/* EMPTY STATE */
+
+html[data-technician-theme="dark"] .accepted-empty,
+body.technician-dark-mode .accepted-empty {
+    background: #111a2b !important;
+    color: #e5e7eb !important;
+}
+
+
+/* EMPTY ICON */
+
+html[data-technician-theme="dark"] .accepted-empty-icon,
+body.technician-dark-mode .accepted-empty-icon {
+    background: #172235 !important;
+    border-color: #334155 !important;
+}
+
+
+/* EMPTY TITLE */
+
+html[data-technician-theme="dark"] .accepted-empty-title,
+body.technician-dark-mode .accepted-empty-title {
+    color: #f8fafc !important;
+}
+
+
+/* EMPTY TEXT */
+
+html[data-technician-theme="dark"] .accepted-empty-text,
+body.technician-dark-mode .accepted-empty-text {
+    color: #94a3b8 !important;
+}
+
+
+/* BACK BUTTON */
+
+html[data-technician-theme="dark"] .accepted-back-button,
+body.technician-dark-mode .accepted-back-button {
+    background: #111a2b !important;
+    border-color: #475569 !important;
+    color: #cbd5e1 !important;
+}
+
+
+/* BACK BUTTON HOVER */
+
+html[data-technician-theme="dark"] .accepted-back-button:hover,
+body.technician-dark-mode .accepted-back-button:hover {
+    background: #1d2a3e !important;
+    border-color: #64748b !important;
+    color: #f8fafc !important;
+}
+
+
+/* FOOTER */
+
+html[data-technician-theme="dark"] .accepted-footer,
+body.technician-dark-mode .accepted-footer {
+    background: #0b1220 !important;
+    border-color: #1e293b !important;
+    color: #94a3b8 !important;
+}
+
+
+
+/* =========================================================
+   EXTRA DARK SAFETY
+   REQUEST HO YA NA HO
+   ========================================================= */
+
+html[data-technician-theme="dark"] .accepted-page *,
+body.technician-dark-mode .accepted-page * {
+    color-scheme: dark;
+}
+
+
+/* =========================================================
+   SYSTEM MODE
+   IMPORTANT:
+   JavaScript already converts SYSTEM into
+   technician-dark-mode OR technician-light-mode.
+   Therefore above rules automatically handle SYSTEM.
+   ========================================================= */
+    </style>
+</head>
+
+<body class="technician-accepted-page">
+
+
+<div class="accepted-page">
+
+    <div class="accepted-container">
+
+        <!-- ================================
+             BREADCRUMB
+        ================================= -->
+
+        <div class="accepted-breadcrumb">
+            <a href="{{ url_for('technician_dashboard') }}">
+                Technician Portal
+            </a>
+
+            <span>›</span>
+
+            <strong>Accepted Repairs</strong>
+        </div>
+
+
+        <!-- ================================
+             PAGE HEADER
+        ================================= -->
+
+        <div class="accepted-header">
+
+            <div class="accepted-title-area">
+
+                <h1 class="accepted-title">
+                    Accepted Repairs
+                </h1>
+
+                <p class="accepted-subtitle">
+                    Manage the repair requests you have accepted.
+                </p>
+
+            </div>
+
+
+            <div class="accepted-count-card">
+
+                <div class="accepted-count-number">
+                    {{ accepted_count|default(accepted_repairs|length) }}
+                </div>
+
+                <div class="accepted-count-label">
+                    ACCEPTED
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ================================
+             MAIN CARD
+        ================================= -->
+
+        <div class="accepted-main-card">
+
+            <!-- SECTION HEADER -->
+
+            <div class="accepted-section-header">
+
+                <div class="accepted-section-icon">
+                    🔧
+                </div>
+
+                <div>
+
+                    <div class="accepted-section-title">
+                        Repairs Ready to Start
+                    </div>
+
+                    <div class="accepted-section-text">
+                        Review the customer and device information before starting the repair.
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- ================================
+                 REPAIR LIST
+            ================================= -->
+
+            {% if accepted_repairs %}
+
+                <div class="accepted-list">
+
+                    {% for repair in accepted_repairs %}
+
+                        <div class="accepted-repair-card">
+
+                            <!-- TOP -->
+
+                            <div class="accepted-repair-top">
+
+                                <div class="accepted-repair-heading">
+
+                                    <div class="accepted-device-icon">
+                                        🔧
+                                    </div>
+
+                                    <div>
+
+                                        <div class="accepted-service-type">
+                                            {{ repair.service_type|default('REPAIR') }}
+                                        </div>
+
+                                        <div class="accepted-service-name">
+                                            {{ repair.service_name|default('Repair Service') }}
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+
+                                <div class="accepted-status">
+
+                                    <span class="accepted-status-dot"></span>
+
+                                    Accepted
+
+                                </div>
+
+                            </div>
+
+
+                            <!-- INFORMATION -->
+
+                            <div class="accepted-info-grid">
+
+                                <div class="accepted-info-item">
+
+                                    <div class="accepted-info-label">
+                                        Customer
+                                    </div>
+
+                                    <div class="accepted-info-value">
+                                        {{ repair.customer_name|default('Customer') }}
+                                    </div>
+
+                                </div>
+
+
+                                <div class="accepted-info-item">
+
+                                    <div class="accepted-info-label">
+                                        Service
+                                    </div>
+
+                                    <div class="accepted-info-value">
+                                        {{ repair.service_name|default('Repair Service') }}
+                                    </div>
+
+                                </div>
+
+
+                                <div class="accepted-info-item">
+
+                                    <div class="accepted-info-label">
+                                        Preferred Date
+                                    </div>
+
+                                    <div class="accepted-info-value">
+                                        {{ repair.preferred_date|default('Not specified') }}
+                                    </div>
+
+                                </div>
+
+
+                                <div class="accepted-info-item">
+
+                                    <div class="accepted-info-label">
+                                        Preferred Time
+                                    </div>
+
+                                    <div class="accepted-info-value">
+                                        {{ repair.preferred_time|default('Not specified') }}
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+
+                            <!-- FOOTER / VIEW DETAILS -->
+
+                            <div class="accepted-repair-footer">
+
+                                <a
+                                    href="{{ url_for('technician_repair_request_details', request_id=repair.id) }}"
+                                    class="accepted-view-button"
+                                >
+
+                                    <span>
+                                        View Details
+                                    </span>
+
+                                    <span class="accepted-view-arrow">
+                                        →
+                                    </span>
+
+                                </a>
+
+                            </div>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <!-- ================================
+                     EMPTY STATE
+                ================================= -->
+
+                <div class="accepted-empty">
+
+                    <div class="accepted-empty-icon">
+                        🔧
+                    </div>
+
+                    <div class="accepted-empty-title">
+                        No Accepted Repairs
+                    </div>
+
+                    <div class="accepted-empty-text">
+                        You currently have no accepted repair requests.
+                        New requests will appear here after you accept them.
+                    </div>
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- ================================
+             BACK BUTTON
+        ================================= -->
+
+        <div class="accepted-back-area">
+
+            <a
+                href="{{ url_for('technician_dashboard') }}"
+                class="accepted-back-button"
+            >
+                <span>←</span>
+                <span>Back to Dashboard</span>
+            </a>
+
+        </div>
+
+
+        <!-- ================================
+             FOOTER
+        ================================= -->
+
+        <div class="accepted-footer">
+            Smart Repair System • Technician Portal
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

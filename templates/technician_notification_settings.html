@@ -1,0 +1,1940 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <meta name="color-scheme" content="light dark">
+
+    <title>
+        Request #{{ repair.id }} | Technician Portal
+    </title>
+
+
+    <!-- =====================================================
+         TECHNICIAN THEME ENGINE
+         SAME THEME METHOD AS YOUR EXAMPLE
+         ===================================================== -->
+
+    <script>
+
+        (function () {
+
+            const THEME_KEYS = [
+                "technicianTheme",
+                "theme",
+                "smartRepairTheme",
+                "siteTheme"
+            ];
+
+
+            function getSavedTheme() {
+
+                for (const key of THEME_KEYS) {
+
+                    const value = localStorage.getItem(key);
+
+                    if (
+                        value === "light" ||
+                        value === "dark" ||
+                        value === "system"
+                    ) {
+                        return value;
+                    }
+
+                }
+
+                return "system";
+            }
+
+
+            function getActualTheme(theme) {
+
+                if (theme === "system") {
+
+                    return window.matchMedia(
+                        "(prefers-color-scheme: dark)"
+                    ).matches
+                        ? "dark"
+                        : "light";
+
+                }
+
+                return theme;
+            }
+
+
+            function applyTheme() {
+
+                const savedTheme = getSavedTheme();
+
+                const actualTheme = getActualTheme(savedTheme);
+
+
+                /* HTML THEME */
+
+                document.documentElement.setAttribute(
+                    "data-technician-theme",
+                    actualTheme
+                );
+
+
+                document.documentElement.setAttribute(
+                    "data-technician-saved-theme",
+                    savedTheme
+                );
+
+
+                /* BODY THEME */
+
+                if (document.body) {
+
+                    document.body.setAttribute(
+                        "data-technician-theme",
+                        actualTheme
+                    );
+
+                    document.body.classList.remove(
+                        "technician-dark-mode",
+                        "technician-light-mode"
+                    );
+
+                    document.body.classList.add(
+                        actualTheme === "dark"
+                            ? "technician-dark-mode"
+                            : "technician-light-mode"
+                    );
+
+                }
+
+
+                /* BROWSER THEME */
+
+                document.documentElement.style.colorScheme =
+                    actualTheme;
+
+            }
+
+
+            /* APPLY IMMEDIATELY */
+
+            applyTheme();
+
+
+            /* APPLY AFTER DOM LOAD */
+
+            document.addEventListener(
+                "DOMContentLoaded",
+                function () {
+                    applyTheme();
+                }
+            );
+
+
+            /* LISTEN FOR OTHER TAB / PAGE */
+
+            window.addEventListener(
+                "storage",
+                function (event) {
+
+                    if (THEME_KEYS.includes(event.key)) {
+                        applyTheme();
+                    }
+
+                }
+            );
+
+
+            /* CUSTOM THEME EVENT */
+
+            window.addEventListener(
+                "technician-theme-changed",
+                function () {
+                    applyTheme();
+                }
+            );
+
+
+            /* SYSTEM THEME CHANGE */
+
+            const systemTheme =
+                window.matchMedia(
+                    "(prefers-color-scheme: dark)"
+                );
+
+
+            if (systemTheme.addEventListener) {
+
+                systemTheme.addEventListener(
+                    "change",
+                    function () {
+
+                        if (getSavedTheme() === "system") {
+                            applyTheme();
+                        }
+
+                    }
+                );
+
+            }
+
+
+            /* KEEP THEME SYNCHRONIZED */
+
+            setInterval(
+                function () {
+                    applyTheme();
+                },
+                500
+            );
+
+        })();
+
+    </script>
+
+
+    <!-- =====================================================
+         MAIN WEBSITE CSS
+         ===================================================== -->
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+
+    <!-- =====================================================
+         REQUEST DETAILS THEME
+         ===================================================== -->
+
+    <style>
+
+        /* =====================================================
+           THEME VARIABLES
+           ===================================================== */
+
+        html[data-technician-theme="light"] {
+
+            --page-bg: #f6f8fc;
+
+            --card-bg: #ffffff;
+
+            --inner-bg: #f8fafc;
+
+            --border-color: #e2e8f0;
+
+            --heading-color: #1e293b;
+
+            --text-color: #475569;
+
+            --muted-color: #64748b;
+
+            --primary-color: #4f46e5;
+
+            --primary-soft: #eef2ff;
+
+            --shadow:
+                0 10px 30px rgba(15, 23, 42, 0.08);
+
+        }
+
+
+        html[data-technician-theme="dark"] {
+
+            --page-bg: #0f172a;
+
+            --card-bg: #1e293b;
+
+            --inner-bg: #172033;
+
+            --border-color: #334155;
+
+            --heading-color: #f8fafc;
+
+            --text-color: #cbd5e1;
+
+            --muted-color: #94a3b8;
+
+            --primary-color: #818cf8;
+
+            --primary-soft: #172554;
+
+            --shadow:
+                0 10px 30px rgba(0, 0, 0, 0.30);
+
+        }
+
+
+        /* =====================================================
+           GLOBAL PAGE
+           ===================================================== */
+
+        html,
+        body {
+
+            margin: 0 !important;
+
+            padding: 0 !important;
+
+            width: 100% !important;
+
+            min-height: 100% !important;
+
+            background: var(--page-bg) !important;
+
+            color: var(--text-color) !important;
+
+            transition:
+                background-color 0.25s ease,
+                color 0.25s ease;
+
+        }
+
+
+        body.technician-request-details-page {
+
+            min-height: 100vh !important;
+
+            background: var(--page-bg) !important;
+
+            color: var(--text-color) !important;
+
+        }
+
+
+        .technician-request-details-page {
+
+            min-height: 100vh !important;
+
+            width: 100% !important;
+
+            background: var(--page-bg) !important;
+
+            color: var(--text-color) !important;
+
+            transition:
+                background-color 0.25s ease,
+                color 0.25s ease;
+
+        }
+
+
+        .technician-request-details-container {
+
+            color: var(--text-color) !important;
+
+        }
+
+
+        /* =====================================================
+           TOP BRAND
+           ===================================================== */
+
+        .technician-details-brand h1 {
+
+            color: var(--heading-color) !important;
+
+        }
+
+
+        .technician-details-brand p {
+
+            color: var(--muted-color) !important;
+
+        }
+
+
+        /* =====================================================
+           USER ACCOUNT
+           ===================================================== */
+
+        .technician-details-user {
+
+            background: var(--card-bg) !important;
+
+            border-color: var(--border-color) !important;
+
+            color: var(--text-color) !important;
+
+            box-shadow: var(--shadow) !important;
+
+        }
+
+
+        .technician-details-user strong {
+
+            color: var(--heading-color) !important;
+
+        }
+
+
+        .technician-details-user span {
+
+            color: var(--muted-color) !important;
+
+        }
+
+
+        /* =====================================================
+           BREADCRUMB
+           ===================================================== */
+
+        .technician-details-breadcrumb {
+
+            color: var(--muted-color) !important;
+
+        }
+
+
+        .technician-details-breadcrumb a {
+
+            color: var(--primary-color) !important;
+
+        }
+
+
+        .technician-details-breadcrumb strong {
+
+            color: var(--heading-color) !important;
+
+        }
+
+
+        /* =====================================================
+           REQUEST HEADER
+           ===================================================== */
+
+        .technician-request-details-header {
+
+            background: var(--card-bg) !important;
+
+            border-color: var(--border-color) !important;
+
+            color: var(--text-color) !important;
+
+            box-shadow: var(--shadow) !important;
+
+        }
+
+
+        .technician-request-details-eyebrow {
+
+            color: var(--primary-color) !important;
+
+        }
+
+
+        .technician-request-details-header h2 {
+
+            color: var(--heading-color) !important;
+
+        }
+
+
+        .technician-request-details-header p {
+
+            color: var(--muted-color) !important;
+
+        }
+
+
+        .technician-request-details-icon {
+
+            background: var(--primary-soft) !important;
+
+            border-color: var(--border-color) !important;
+
+        }
+
+
+        /* =====================================================
+           STATUS
+           ===================================================== */
+
+        .technician-request-details-status {
+
+            background: #fff7ed !important;
+
+            border-color: #fed7aa !important;
+
+            color: #c2410c !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-request-details-status {
+
+            background: #422006 !important;
+
+            border-color: #9a3412 !important;
+
+            color: #fdba74 !important;
+
+        }
+
+
+        /* =====================================================
+           CUSTOMER / DEVICE CARDS
+           ===================================================== */
+
+        .technician-details-card {
+
+            background: var(--card-bg) !important;
+
+            border-color: var(--border-color) !important;
+
+            color: var(--text-color) !important;
+
+            box-shadow: var(--shadow) !important;
+
+        }
+
+
+        .technician-details-card-header {
+
+            border-color: var(--border-color) !important;
+
+        }
+
+
+        .technician-details-card-header span {
+
+            color: var(--primary-color) !important;
+
+        }
+
+
+        .technician-details-card-header h3 {
+
+            color: var(--heading-color) !important;
+
+        }
+
+
+        .technician-details-card-icon {
+
+            background: var(--primary-soft) !important;
+
+            border-color: var(--border-color) !important;
+
+        }
+
+
+        /* =====================================================
+           DEVICE ICON
+           ===================================================== */
+
+        .technician-details-card-icon.device {
+
+            background: #f5f3ff !important;
+
+            border-color: #ddd6fe !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-details-card-icon.device {
+
+            background: #2e1065 !important;
+
+            border-color: #6b21a8 !important;
+
+        }
+
+
+        /* =====================================================
+           REPAIR ICON
+           ===================================================== */
+
+        .technician-details-card-icon.repair {
+
+            background: #fff7ed !important;
+
+            border-color: #fed7aa !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-details-card-icon.repair {
+
+            background: #3f1d0b !important;
+
+            border-color: #9a3412 !important;
+
+        }
+
+
+        /* =====================================================
+           LOCATION ICON
+           ===================================================== */
+
+        .technician-details-card-icon.location {
+
+            background: #f0fdf4 !important;
+
+            border-color: #bbf7d0 !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-details-card-icon.location {
+
+            background: #052e16 !important;
+
+            border-color: #166534 !important;
+
+        }
+
+
+        /* =====================================================
+           CUSTOMER / DEVICE ROWS
+           ===================================================== */
+
+        .technician-details-row {
+
+            border-color: var(--border-color) !important;
+
+        }
+
+
+        .technician-details-row span {
+
+            color: var(--muted-color) !important;
+
+        }
+
+
+        .technician-details-row strong {
+
+            color: var(--heading-color) !important;
+
+        }
+
+
+        /* =====================================================
+           REPAIR INFORMATION
+           ===================================================== */
+
+        .technician-repair-information-card {
+
+            background: var(--card-bg) !important;
+
+            border-color: var(--border-color) !important;
+
+            color: var(--text-color) !important;
+
+            box-shadow: var(--shadow) !important;
+
+        }
+
+
+        .technician-repair-detail-box {
+
+            background: var(--inner-bg) !important;
+
+            border-color: var(--border-color) !important;
+
+            color: var(--text-color) !important;
+
+        }
+
+
+        .technician-repair-detail-box span {
+
+            color: var(--muted-color) !important;
+
+        }
+
+
+        .technician-repair-detail-box strong {
+
+            color: var(--heading-color) !important;
+
+        }
+
+
+        .repair-status-text {
+
+            color: var(--primary-color) !important;
+
+        }
+
+
+        /* =====================================================
+           CUSTOMER PROBLEM
+           ===================================================== */
+
+        .technician-problem-card {
+
+            background: var(--card-bg) !important;
+
+            border-color: var(--border-color) !important;
+
+            color: var(--text-color) !important;
+
+            box-shadow: var(--shadow) !important;
+
+        }
+
+
+        .technician-problem-header {
+
+            border-color: var(--border-color) !important;
+
+        }
+
+
+        .technician-problem-header span {
+
+            color: #dc2626 !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-problem-header span {
+
+            color: #fca5a5 !important;
+
+        }
+
+
+        .technician-problem-header h3 {
+
+            color: var(--heading-color) !important;
+
+        }
+
+
+        .technician-problem-icon {
+
+            background: #fef2f2 !important;
+
+            border-color: #fecaca !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-problem-icon {
+
+            background: #3f1722 !important;
+
+            border-color: #881337 !important;
+
+        }
+
+
+        .technician-problem-content {
+
+            background: var(--inner-bg) !important;
+
+            border-color: var(--border-color) !important;
+
+            color: var(--text-color) !important;
+
+        }
+
+
+        /* =====================================================
+           SERVICE LOCATION
+           ===================================================== */
+
+        .technician-location-card {
+
+            background: var(--card-bg) !important;
+
+            border-color: var(--border-color) !important;
+
+            color: var(--text-color) !important;
+
+            box-shadow: var(--shadow) !important;
+
+        }
+
+
+        .technician-location-content {
+
+            background: var(--inner-bg) !important;
+
+            border-color: var(--border-color) !important;
+
+            color: var(--text-color) !important;
+
+        }
+
+
+        .technician-location-content strong {
+
+            color: var(--heading-color) !important;
+
+        }
+
+
+        .technician-location-content p {
+
+            color: var(--text-color) !important;
+
+        }
+
+
+        .technician-location-icon {
+
+            background: #f0fdf4 !important;
+
+            color: #15803d !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-location-icon {
+
+            background: #052e16 !important;
+
+            color: #86efac !important;
+
+        }
+
+
+        /* =====================================================
+           REQUEST META
+           ===================================================== */
+
+        .technician-request-meta {
+
+            background: var(--card-bg) !important;
+
+            border-color: var(--border-color) !important;
+
+            color: var(--text-color) !important;
+
+            box-shadow: var(--shadow) !important;
+
+        }
+
+
+        .technician-meta-item {
+
+            background: var(--card-bg) !important;
+
+            border-color: var(--border-color) !important;
+
+            color: var(--text-color) !important;
+
+        }
+
+
+        .technician-meta-item span {
+
+            color: var(--muted-color) !important;
+
+        }
+
+
+        .technician-meta-item strong {
+
+            color: var(--heading-color) !important;
+
+        }
+
+
+        /* =====================================================
+           ACTION AREA
+           ===================================================== */
+
+        .technician-details-actions {
+
+            background: var(--card-bg) !important;
+
+            border-color: var(--border-color) !important;
+
+            color: var(--text-color) !important;
+
+            box-shadow: var(--shadow) !important;
+
+        }
+
+
+        .technician-details-action-info strong {
+
+            color: var(--heading-color) !important;
+
+        }
+
+
+        .technician-details-action-info span {
+
+            color: var(--muted-color) !important;
+
+        }
+
+
+        /* =====================================================
+           BACK BUTTON
+           ===================================================== */
+
+        .technician-back-requests-button {
+
+            background: var(--inner-bg) !important;
+
+            border-color: var(--border-color) !important;
+
+            color: var(--heading-color) !important;
+
+        }
+
+
+        .technician-back-requests-button:hover {
+
+            background: #e2e8f0 !important;
+
+            border-color: #cbd5e1 !important;
+
+            color: #0f172a !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-back-requests-button:hover {
+
+            background: #334155 !important;
+
+            border-color: #64748b !important;
+
+            color: #ffffff !important;
+
+        }
+
+
+        /* =====================================================
+           ACCEPT BUTTON
+           ===================================================== */
+
+        .technician-accept-request-button {
+
+            background: #16a34a !important;
+
+            border-color: #15803d !important;
+
+            color: #ffffff !important;
+
+        }
+
+
+        .technician-accept-request-button:hover {
+
+            background: #15803d !important;
+
+            border-color: #166534 !important;
+
+            color: #ffffff !important;
+
+        }
+
+
+        /* =====================================================
+           DECLINE BUTTON
+           ===================================================== */
+
+        .technician-cancel-request-button {
+
+            background: #dc2626 !important;
+
+            border-color: #b91c1c !important;
+
+            color: #ffffff !important;
+
+        }
+
+
+        .technician-cancel-request-button:hover {
+
+            background: #b91c1c !important;
+
+            border-color: #991b1b !important;
+
+            color: #ffffff !important;
+
+        }
+
+
+        /* =====================================================
+           COMPLETED
+           ===================================================== */
+
+        .technician-request-completed-message {
+
+            background: #f0fdf4 !important;
+
+            border-color: #bbf7d0 !important;
+
+            color: #15803d !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-request-completed-message {
+
+            background: #052e16 !important;
+
+            border-color: #166534 !important;
+
+            color: #86efac !important;
+
+        }
+
+
+        /* =====================================================
+           CANCELLED
+           ===================================================== */
+
+        .technician-request-cancelled-message {
+
+            background: #fef2f2 !important;
+
+            border-color: #fecaca !important;
+
+            color: #dc2626 !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-request-cancelled-message {
+
+            background: #3f1722 !important;
+
+            border-color: #881337 !important;
+
+            color: #fda4af !important;
+
+        }
+
+
+        /* =====================================================
+           COMMON TEXT
+           ===================================================== */
+
+        .technician-request-details-container h1,
+        .technician-request-details-container h2,
+        .technician-request-details-container h3 {
+
+            color: var(--heading-color) !important;
+
+        }
+
+
+        .technician-request-details-container p {
+
+            color: var(--text-color) !important;
+
+        }
+
+
+        /* =====================================================
+           LINKS
+           ===================================================== */
+
+        .technician-request-details-container a {
+
+            color: var(--primary-color);
+
+        }
+
+
+        /* =====================================================
+           BUTTONS
+           ===================================================== */
+
+        .technician-request-details-container button {
+
+            color: inherit;
+
+        }
+
+
+        /* =====================================================
+           DARK MODE HARD OVERRIDES
+           ===================================================== */
+
+        html[data-technician-theme="dark"] {
+
+            background: #0f172a !important;
+
+        }
+
+
+        html[data-technician-theme="dark"] body {
+
+            background: #0f172a !important;
+
+            color: #cbd5e1 !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-request-details-page {
+
+            background: #0f172a !important;
+
+            color: #cbd5e1 !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-details-card,
+        html[data-technician-theme="dark"]
+        .technician-request-details-header,
+        html[data-technician-theme="dark"]
+        .technician-problem-card,
+        html[data-technician-theme="dark"]
+        .technician-location-card,
+        html[data-technician-theme="dark"]
+        .technician-request-meta,
+        html[data-technician-theme="dark"]
+        .technician-details-actions,
+        html[data-technician-theme="dark"]
+        .technician-repair-information-card {
+
+            background: #1e293b !important;
+
+            border-color: #334155 !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-meta-item {
+
+            background: #1e293b !important;
+
+            border-color: #334155 !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-repair-detail-box,
+        html[data-technician-theme="dark"]
+        .technician-problem-content,
+        html[data-technician-theme="dark"]
+        .technician-location-content {
+
+            background: #172033 !important;
+
+            border-color: #334155 !important;
+
+        }
+
+
+        /* =====================================================
+           MOBILE
+           ===================================================== */
+
+        @media (max-width: 700px) {
+
+            html[data-technician-theme="dark"]
+            .technician-request-details-page {
+
+                background: #0f172a !important;
+
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body class="technician-request-details-page">
+
+
+<main class="technician-request-details-container">
+
+
+    <!-- =====================================================
+         TOP NAVIGATION
+         ===================================================== -->
+
+    <header class="technician-details-topbar">
+
+
+        <!-- BRAND -->
+
+        <div class="technician-details-brand">
+
+            <div class="technician-details-brand-icon">
+                🔧
+            </div>
+
+            <div>
+
+                <h1>
+                    Smart Repair System
+                </h1>
+
+                <p>
+                    Technician Portal
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <!-- ACCOUNT -->
+
+        <div class="technician-details-user">
+
+            <div class="technician-details-avatar">
+
+                {{ full_name[0]|upper if full_name else 'T' }}
+
+            </div>
+
+            <div>
+
+                <strong>
+                    {{ full_name or 'Technician' }}
+                </strong>
+
+                <span>
+                    Technician
+                </span>
+
+            </div>
+
+        </div>
+
+    </header>
+
+
+    <!-- =====================================================
+         BREADCRUMB
+         ===================================================== -->
+
+    <div class="technician-details-breadcrumb">
+
+        <a
+            href="{{ url_for('technician_dashboard') }}"
+        >
+            Dashboard
+        </a>
+
+        <span>
+            /
+        </span>
+
+        <a
+            href="{{ url_for('technician_repair_requests') }}"
+        >
+            Repair Requests
+        </a>
+
+        <span>
+            /
+        </span>
+
+        <strong>
+            Request #{{ repair.id }}
+        </strong>
+
+    </div>
+
+
+    <!-- =====================================================
+         REQUEST HEADER
+         ===================================================== -->
+
+    <section class="technician-request-details-header">
+
+        <div class="technician-request-details-header-left">
+
+            <div class="technician-request-details-icon">
+                📋
+            </div>
+
+            <div>
+
+                <span class="technician-request-details-eyebrow">
+                    REPAIR REQUEST
+                </span>
+
+                <h2>
+                    Request #{{ repair.id }}
+                </h2>
+
+                <p>
+                    Review the complete customer request
+                    before taking any action.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div
+            class="
+                technician-request-details-status
+                status-{{ repair.status|lower|replace(' ', '-') }}
+            "
+        >
+
+            {{ repair.status }}
+
+        </div>
+
+    </section>
+
+
+    <!-- =====================================================
+         CUSTOMER + DEVICE
+         ===================================================== -->
+
+    <section class="technician-details-grid">
+
+
+        <!-- CUSTOMER -->
+
+        <article class="technician-details-card">
+
+            <div class="technician-details-card-header">
+
+                <div class="technician-details-card-icon">
+                    👤
+                </div>
+
+                <div>
+
+                    <span>
+                        CUSTOMER INFORMATION
+                    </span>
+
+                    <h3>
+                        Customer Details
+                    </h3>
+
+                </div>
+
+            </div>
+
+
+            <div class="technician-details-row">
+
+                <span>
+                    Full Name
+                </span>
+
+                <strong>
+                    {{ repair.customer_name or 'Not provided' }}
+                </strong>
+
+            </div>
+
+
+            <div class="technician-details-row">
+
+                <span>
+                    Email Address
+                </span>
+
+                <strong>
+                    {{ repair.customer_email or 'Not provided' }}
+                </strong>
+
+            </div>
+
+
+            <div class="technician-details-row">
+
+                <span>
+                    Phone Number
+                </span>
+
+                <strong>
+                    {{ repair.customer_phone or 'Not provided' }}
+                </strong>
+
+            </div>
+
+        </article>
+
+
+        <!-- DEVICE -->
+
+        <article class="technician-details-card">
+
+            <div class="technician-details-card-header">
+
+                <div class="technician-details-card-icon device">
+                    📱
+                </div>
+
+                <div>
+
+                    <span>
+                        DEVICE INFORMATION
+                    </span>
+
+                    <h3>
+                        Device Details
+                    </h3>
+
+                </div>
+
+            </div>
+
+
+            <div class="technician-details-row">
+
+                <span>
+                    Device Type
+                </span>
+
+                <strong>
+                    {{ repair.device_type or 'Not provided' }}
+                </strong>
+
+            </div>
+
+
+            <div class="technician-details-row">
+
+                <span>
+                    Brand
+                </span>
+
+                <strong>
+                    {{ repair.brand or 'Not provided' }}
+                </strong>
+
+            </div>
+
+
+            <div class="technician-details-row">
+
+                <span>
+                    Model
+                </span>
+
+                <strong>
+                    {{ repair.model or 'Not provided' }}
+                </strong>
+
+            </div>
+
+
+            <div class="technician-details-row">
+
+                <span>
+                    Serial Number
+                </span>
+
+                <strong>
+                    {{ repair.serial_number or 'Not provided' }}
+                </strong>
+
+            </div>
+
+        </article>
+
+    </section>
+
+
+    <!-- =====================================================
+         REPAIR INFORMATION
+         ===================================================== -->
+
+    <section class="technician-details-card technician-repair-information-card">
+
+        <div class="technician-details-card-header">
+
+            <div class="technician-details-card-icon repair">
+                🛠️
+            </div>
+
+            <div>
+
+                <span>
+                    REPAIR INFORMATION
+                </span>
+
+                <h3>
+                    Service Details
+                </h3>
+
+            </div>
+
+        </div>
+
+
+        <div class="technician-repair-details-grid">
+
+
+            <div class="technician-repair-detail-box">
+
+                <span>
+                    SERVICE
+                </span>
+
+                <strong>
+                    {{ repair.service_name or 'Repair Service' }}
+                </strong>
+
+            </div>
+
+
+            <div class="technician-repair-detail-box">
+
+                <span>
+                    PREFERRED DATE
+                </span>
+
+                <strong>
+
+                    {% if repair.preferred_date %}
+
+                        {{ repair.preferred_date }}
+
+                    {% else %}
+
+                        Not provided
+
+                    {% endif %}
+
+                </strong>
+
+            </div>
+
+
+            <div class="technician-repair-detail-box">
+
+                <span>
+                    PREFERRED TIME
+                </span>
+
+                <strong>
+
+                    {% if repair.preferred_time %}
+
+                        {{ repair.preferred_time }}
+
+                    {% else %}
+
+                        Not provided
+
+                    {% endif %}
+
+                </strong>
+
+            </div>
+
+
+            <div class="technician-repair-detail-box">
+
+                <span>
+                    REQUEST STATUS
+                </span>
+
+                <strong class="repair-status-text">
+                    {{ repair.status }}
+                </strong>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =====================================================
+         CUSTOMER PROBLEM
+         ===================================================== -->
+
+    <section class="technician-problem-card">
+
+        <div class="technician-problem-header">
+
+            <div class="technician-problem-icon">
+                ⚠️
+            </div>
+
+            <div>
+
+                <span>
+                    CUSTOMER PROBLEM
+                </span>
+
+                <h3>
+                    Problem Description
+                </h3>
+
+            </div>
+
+        </div>
+
+
+        <div class="technician-problem-content">
+
+            {% if repair.problem_description %}
+
+                {{ repair.problem_description }}
+
+            {% else %}
+
+                No problem description was provided
+                by the customer.
+
+            {% endif %}
+
+        </div>
+
+    </section>
+
+
+    <!-- =====================================================
+         SERVICE LOCATION
+         ===================================================== -->
+
+    <section class="technician-location-card">
+
+        <div class="technician-details-card-header">
+
+            <div class="technician-details-card-icon location">
+                📍
+            </div>
+
+            <div>
+
+                <span>
+                    SERVICE LOCATION
+                </span>
+
+                <h3>
+                    Customer Address
+                </h3>
+
+            </div>
+
+        </div>
+
+
+        <div class="technician-location-content">
+
+            <div class="technician-location-icon">
+                📍
+            </div>
+
+            <div>
+
+                <strong>
+                    Service Address
+                </strong>
+
+                <p>
+
+                    {{ repair.service_address or 'Address not provided' }}
+
+                    {% if repair.city %}
+                        , {{ repair.city }}
+                    {% endif %}
+
+                    {% if repair.pincode %}
+                        - {{ repair.pincode }}
+                    {% endif %}
+
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =====================================================
+         REQUEST META
+         ===================================================== -->
+
+    <section class="technician-request-meta">
+
+
+        <div class="technician-meta-item">
+
+            <span>
+                REQUEST ID
+            </span>
+
+            <strong>
+                #{{ repair.id }}
+            </strong>
+
+        </div>
+
+
+        <div class="technician-meta-item">
+
+            <span>
+                CUSTOMER
+            </span>
+
+            <strong>
+                {{ repair.customer_name or 'Customer' }}
+            </strong>
+
+        </div>
+
+
+        <div class="technician-meta-item">
+
+            <span>
+                REQUESTED ON
+            </span>
+
+            <strong>
+
+                {% if repair.requested_at %}
+
+                    {{ repair.requested_at.strftime('%d %b %Y, %I:%M %p') }}
+
+                {% else %}
+
+                    Not available
+
+                {% endif %}
+
+            </strong>
+
+        </div>
+
+
+    </section>
+
+
+    <!-- =====================================================
+         ACTION AREA
+         ===================================================== -->
+
+    <section class="technician-details-actions">
+
+
+        <div class="technician-details-action-info">
+
+            <strong>
+                Repair Request #{{ repair.id }}
+            </strong>
+
+            <span>
+                Review the request carefully before taking any action.
+            </span>
+
+        </div>
+
+
+        <div class="technician-details-action-buttons">
+
+
+            <!-- BACK -->
+
+            <a
+                href="{{ url_for('technician_repair_requests') }}"
+                class="technician-back-requests-button"
+            >
+
+                <span class="back-requests-icon">
+                    ←
+                </span>
+
+                <span>
+                    Back to Repair Requests
+                </span>
+
+            </a>
+
+
+            <!-- PENDING -->
+
+            {% if repair.status == 'Pending' %}
+
+
+                <!-- DECLINE -->
+
+                <form
+                    action="{{ url_for('decline_repair_request', request_id=repair.id) }}"
+                    method="POST"
+                    class="technician-request-action-form"
+                >
+
+                    <button
+                        type="submit"
+                        class="technician-cancel-request-button"
+                    >
+
+                        <span>
+                            ✕
+                        </span>
+
+                        <span>
+                            Decline Request
+                        </span>
+
+                    </button>
+
+                </form>
+
+
+                <!-- ACCEPT -->
+
+                <form
+                    action="{{ url_for('accept_repair_request', request_id=repair.id) }}"
+                    method="POST"
+                    class="technician-request-action-form"
+                >
+
+                    <button
+                        type="submit"
+                        class="technician-accept-request-button"
+                    >
+
+                        <span>
+                            ✓
+                        </span>
+
+                        <span>
+                            Accept Request
+                        </span>
+
+                    </button>
+
+                </form>
+
+
+            {% endif %}
+
+
+            <!-- ACCEPTED -->
+
+            {% if repair.status == 'Accepted' %}
+
+                <form
+                    action="{{ url_for('start_repair_request', request_id=repair.id) }}"
+                    method="POST"
+                    class="technician-request-action-form"
+                >
+
+                    <button
+                        type="submit"
+                        class="technician-accept-request-button"
+                    >
+
+                        <span>
+                            🔧
+                        </span>
+
+                        <span>
+                            Start Repair
+                        </span>
+
+                    </button>
+
+                </form>
+
+            {% endif %}
+
+
+            <!-- IN PROGRESS -->
+
+            {% if repair.status == 'In Progress' %}
+
+                <form
+                    action="{{ url_for('complete_repair_request', request_id=repair.id) }}"
+                    method="POST"
+                    class="technician-request-action-form"
+                >
+
+                    <button
+                        type="submit"
+                        class="technician-accept-request-button"
+                    >
+
+                        <span>
+                            ✓
+                        </span>
+
+                        <span>
+                            Complete Repair
+                        </span>
+
+                    </button>
+
+                </form>
+
+            {% endif %}
+
+
+            <!-- COMPLETED -->
+
+            {% if repair.status == 'Completed' %}
+
+                <div class="technician-request-completed-message">
+
+                    <span>
+                        ✓
+                    </span>
+
+                    <span>
+                        Repair Completed
+                    </span>
+
+                </div>
+
+            {% endif %}
+
+
+            <!-- CANCELLED -->
+
+            {% if repair.status == 'Cancelled' %}
+
+                <div class="technician-request-cancelled-message">
+
+                    <span>
+                        ✕
+                    </span>
+
+                    <span>
+                        Request Declined
+                    </span>
+
+                </div>
+
+            {% endif %}
+
+
+        </div>
+
+    </section>
+
+
+</main>
+
+
+</body>
+
+</html>

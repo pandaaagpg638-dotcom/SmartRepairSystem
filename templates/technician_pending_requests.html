@@ -1,0 +1,1792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Pending Repair Requests - RepairX AI</title>
+
+    <!-- =====================================================
+         TECHNICIAN THEME
+         APPLY BEFORE PAGE IS DISPLAYED
+         ===================================================== -->
+
+    <script>
+        (function () {
+
+            const validThemes = [
+                "light",
+                "dark",
+                "system"
+            ];
+
+            let savedTheme =
+                localStorage.getItem("technicianTheme");
+
+            if (!validThemes.includes(savedTheme)) {
+                savedTheme = "system";
+            }
+
+            document.documentElement.setAttribute(
+                "data-technician-theme",
+                savedTheme
+            );
+
+        })();
+    </script>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+    <style>
+
+        /* =====================================================
+           RESET
+           ===================================================== */
+
+        html {
+            margin: 0 !important;
+            padding: 0 !important;
+            width: 100% !important;
+            min-width: 100% !important;
+            min-height: 100% !important;
+
+            background: #0f172a !important;
+        }
+
+        body {
+            margin: 0 !important;
+            padding: 0 !important;
+
+            width: 100% !important;
+            min-width: 100% !important;
+            min-height: 100vh !important;
+
+            background: #0f172a !important;
+            color: #e2e8f0 !important;
+
+            transition:
+                background-color 0.25s ease,
+                color 0.25s ease;
+        }
+
+
+        /* =====================================================
+           THEME VARIABLES
+           ===================================================== */
+
+        :root {
+
+            --pending-bg: #0f172a;
+            --pending-text: #e2e8f0;
+
+            --pending-heading: #f8fafc;
+            --pending-muted: #94a3b8;
+
+            --pending-card: #1e293b;
+            --pending-card-border: #334155;
+
+            --pending-inner-bg: #172033;
+            --pending-inner-border: #334155;
+
+            --pending-icon-bg: #172033;
+
+            --pending-count-bg: #1e293b;
+            --pending-count-border: #334155;
+
+            --pending-divider: #334155;
+
+            --pending-shadow:
+                0 12px 35px rgba(
+                    0,
+                    0,
+                    0,
+                    0.28
+                );
+
+            --pending-page-bg: #0f172a;
+        }
+
+
+        /* =====================================================
+           DARK MODE
+           ===================================================== */
+
+        html[data-technician-theme="dark"] {
+
+            --pending-bg: #0f172a;
+            --pending-page-bg: #0f172a;
+
+            --pending-text: #e2e8f0;
+
+            --pending-heading: #f8fafc;
+            --pending-muted: #94a3b8;
+
+            --pending-card: #1e293b;
+            --pending-card-border: #334155;
+
+            --pending-inner-bg: #172033;
+            --pending-inner-border: #334155;
+
+            --pending-icon-bg: #172033;
+
+            --pending-count-bg: #1e293b;
+            --pending-count-border: #334155;
+
+            --pending-divider: #334155;
+
+            --pending-shadow:
+                0 12px 35px rgba(
+                    0,
+                    0,
+                    0,
+                    0.28
+                );
+        }
+
+
+        /* =====================================================
+           LIGHT MODE
+           ===================================================== */
+
+        html[data-technician-theme="light"] {
+
+            --pending-bg: #f6f8fc;
+            --pending-page-bg: #f6f8fc;
+
+            --pending-text: #1e293b;
+
+            --pending-heading: #111827;
+            --pending-muted: #64748b;
+
+            --pending-card: #ffffff;
+            --pending-card-border: #e5e7eb;
+
+            --pending-inner-bg: #f8fafc;
+            --pending-inner-border: #e2e8f0;
+
+            --pending-icon-bg: #f1f5f9;
+
+            --pending-count-bg: #ffffff;
+            --pending-count-border: #e5e7eb;
+
+            --pending-divider: #edf0f3;
+
+            --pending-shadow:
+                0 8px 28px rgba(
+                    15,
+                    23,
+                    42,
+                    0.07
+                );
+        }
+
+
+        /* =====================================================
+           SYSTEM MODE
+           ===================================================== */
+
+        @media (prefers-color-scheme: dark) {
+
+            html[data-technician-theme="system"] {
+
+                --pending-bg: #0f172a;
+                --pending-page-bg: #0f172a;
+
+                --pending-text: #e2e8f0;
+
+                --pending-heading: #f8fafc;
+                --pending-muted: #94a3b8;
+
+                --pending-card: #1e293b;
+                --pending-card-border: #334155;
+
+                --pending-inner-bg: #172033;
+                --pending-inner-border: #334155;
+
+                --pending-icon-bg: #172033;
+
+                --pending-count-bg: #1e293b;
+                --pending-count-border: #334155;
+
+                --pending-divider: #334155;
+
+                --pending-shadow:
+                    0 12px 35px rgba(
+                        0,
+                        0,
+                        0,
+                        0.28
+                    );
+            }
+        }
+
+
+        @media (prefers-color-scheme: light) {
+
+            html[data-technician-theme="system"] {
+
+                --pending-bg: #f6f8fc;
+                --pending-page-bg: #f6f8fc;
+
+                --pending-text: #1e293b;
+
+                --pending-heading: #111827;
+                --pending-muted: #64748b;
+
+                --pending-card: #ffffff;
+                --pending-card-border: #e5e7eb;
+
+                --pending-inner-bg: #f8fafc;
+                --pending-inner-border: #e2e8f0;
+
+                --pending-icon-bg: #f1f5f9;
+
+                --pending-count-bg: #ffffff;
+                --pending-count-border: #e5e7eb;
+
+                --pending-divider: #edf0f3;
+
+                --pending-shadow:
+                    0 8px 28px rgba(
+                        15,
+                        23,
+                        42,
+                        0.07
+                    );
+            }
+        }
+
+
+        /* =====================================================
+           IMPORTANT:
+           FORCE THE ENTIRE OUTER PAGE
+           ===================================================== */
+
+        html,
+        body,
+        body.technician-pending-body,
+        .technician-pending-body {
+
+            background-color:
+                var(--pending-page-bg) !important;
+
+            color:
+                var(--pending-text) !important;
+        }
+
+
+        /* =====================================================
+           COMMON PARENT WRAPPERS
+           THIS REMOVES THE WHITE PATCH BEHIND THE HEADER
+           ===================================================== */
+
+        body.technician-pending-body
+        > * {
+
+            background-color:
+                var(--pending-page-bg) !important;
+        }
+
+
+        html[data-technician-theme="dark"]
+        body.technician-pending-body
+        > * {
+
+            background-color:
+                #0f172a !important;
+        }
+
+
+        html[data-technician-theme="light"]
+        body.technician-pending-body
+        > * {
+
+            background-color:
+                #f6f8fc !important;
+        }
+
+
+        @media (prefers-color-scheme: dark) {
+
+            html[data-technician-theme="system"]
+            body.technician-pending-body
+            > * {
+
+                background-color:
+                    #0f172a !important;
+            }
+        }
+
+
+        @media (prefers-color-scheme: light) {
+
+            html[data-technician-theme="system"]
+            body.technician-pending-body
+            > * {
+
+                background-color:
+                    #f6f8fc !important;
+            }
+        }
+
+
+        /* =====================================================
+           MAIN PAGE
+           ===================================================== */
+
+        .technician-pending-page {
+
+            width: 100% !important;
+
+            min-width: 100% !important;
+
+            min-height: 100vh !important;
+
+            margin: 0 !important;
+
+            padding:
+                45px 35px 55px !important;
+
+            box-sizing: border-box !important;
+
+            background-color:
+                var(--pending-page-bg) !important;
+
+            color:
+                var(--pending-text) !important;
+
+            transition:
+                background-color 0.25s ease,
+                color 0.25s ease;
+        }
+
+
+        /* =====================================================
+           PAGE CONTAINER
+           ===================================================== */
+
+        .pending-page {
+
+            width: 100% !important;
+
+            max-width: 1150px;
+
+            margin: 0 auto;
+
+            padding: 0 !important;
+
+            background-color:
+                transparent !important;
+
+            color:
+                var(--pending-text) !important;
+        }
+
+
+        /* =====================================================
+           HEADER
+           ===================================================== */
+
+        .pending-header {
+
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+
+            gap: 30px;
+
+            margin-bottom: 28px;
+        }
+
+
+        .pending-header-left {
+
+            flex: 1;
+
+            min-width: 0;
+        }
+
+
+        .pending-label {
+
+            display: inline-block;
+
+            margin-bottom: 8px;
+
+            color: #60a5fa !important;
+
+            font-size: 12px;
+
+            font-weight: 800;
+
+            letter-spacing: 1.5px;
+
+            text-transform: uppercase;
+        }
+
+
+        .pending-header h1 {
+
+            margin: 0 0 8px;
+
+            color:
+                var(--pending-heading) !important;
+
+            font-size: 32px;
+
+            line-height: 1.2;
+
+            font-weight: 800;
+        }
+
+
+        .pending-header p {
+
+            margin: 0;
+
+            color:
+                var(--pending-muted) !important;
+
+            font-size: 15px;
+
+            line-height: 1.6;
+        }
+
+
+        /* =====================================================
+           COUNT BOX
+           ===================================================== */
+
+        .pending-count-box {
+
+            min-width: 125px;
+
+            padding: 18px 22px;
+
+            border-radius: 16px;
+
+            text-align: center;
+
+            background:
+                var(--pending-count-bg) !important;
+
+            border:
+                1px solid
+                var(--pending-count-border) !important;
+
+            box-shadow:
+                var(--pending-shadow);
+
+            transition:
+                background-color 0.25s ease,
+                border-color 0.25s ease;
+        }
+
+
+        .pending-count-box strong {
+
+            display: block;
+
+            margin-bottom: 6px;
+
+            color:
+                var(--pending-heading) !important;
+
+            font-size: 30px;
+
+            line-height: 1;
+
+            font-weight: 800;
+        }
+
+
+        .pending-count-box span {
+
+            color:
+                var(--pending-muted) !important;
+
+            font-size: 13px;
+
+            font-weight: 700;
+        }
+
+
+        /* =====================================================
+           INFORMATION BOX
+           ===================================================== */
+
+        .pending-info {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 16px;
+
+            padding: 18px 20px;
+
+            margin-bottom: 25px;
+
+            border-radius: 15px;
+
+            background:
+                var(--pending-inner-bg) !important;
+
+            border:
+                1px solid
+                var(--pending-inner-border) !important;
+
+            color:
+                var(--pending-text) !important;
+        }
+
+
+        .pending-info-icon {
+
+            width: 45px;
+
+            height: 45px;
+
+            flex: 0 0 45px;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            border-radius: 12px;
+
+            background:
+                #29201a !important;
+
+            font-size: 22px;
+        }
+
+
+        .pending-info h3 {
+
+            margin: 0 0 4px;
+
+            color:
+                var(--pending-heading) !important;
+
+            font-size: 16px;
+
+            font-weight: 800;
+        }
+
+
+        .pending-info p {
+
+            margin: 0;
+
+            color:
+                var(--pending-muted) !important;
+
+            font-size: 14px;
+
+            line-height: 1.5;
+        }
+
+
+        /* =====================================================
+           LIST
+           ===================================================== */
+
+        .pending-list {
+
+            display: flex;
+
+            flex-direction: column;
+
+            gap: 20px;
+
+            background:
+                transparent !important;
+        }
+
+
+        /* =====================================================
+           REQUEST CARD
+           ===================================================== */
+
+        .pending-card {
+
+            width: 100%;
+
+            background:
+                var(--pending-card) !important;
+
+            border:
+                1px solid
+                var(--pending-card-border) !important;
+
+            border-radius: 18px;
+
+            padding: 24px;
+
+            box-shadow:
+                var(--pending-shadow);
+
+            color:
+                var(--pending-text) !important;
+
+            transition:
+                background-color 0.25s ease,
+                border-color 0.25s ease,
+                box-shadow 0.25s ease;
+        }
+
+
+        .pending-card-top {
+
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: flex-start;
+
+            gap: 20px;
+
+            margin-bottom: 22px;
+        }
+
+
+        /* =====================================================
+           DEVICE
+           ===================================================== */
+
+        .device-section {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 14px;
+
+            min-width: 0;
+        }
+
+
+        .device-icon {
+
+            width: 52px;
+
+            height: 52px;
+
+            flex: 0 0 52px;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            border-radius: 14px;
+
+            background:
+                var(--pending-icon-bg) !important;
+
+            font-size: 25px;
+        }
+
+
+        .device-section h2 {
+
+            margin: 0 0 6px;
+
+            color:
+                var(--pending-heading) !important;
+
+            font-size: 21px;
+
+            font-weight: 800;
+        }
+
+
+        .pending-status {
+
+            display: inline-block;
+
+            padding: 5px 11px;
+
+            border-radius: 20px;
+
+            background:
+                #fff7ed !important;
+
+            color:
+                #c2410c !important;
+
+            font-size: 12px;
+
+            font-weight: 800;
+        }
+
+
+        /* =====================================================
+   REQUEST NUMBER - ALWAYS CLEAR AND VISIBLE
+   ===================================================== */
+
+.request-number {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    min-width: 116px !important;
+    min-height: 36px !important;
+
+    padding: 8px 14px !important;
+
+    border-radius: 11px !important;
+
+    background: #e2e8f0 !important;
+    border: 1px solid #cbd5e1 !important;
+
+    color: #0f172a !important;
+
+    font-size: 13px !important;
+    font-weight: 800 !important;
+
+    line-height: 1 !important;
+
+    white-space: nowrap !important;
+
+    text-align: center !important;
+
+    opacity: 1 !important;
+
+    visibility: visible !important;
+
+    text-shadow: none !important;
+}
+
+
+/* =====================================================
+   DARK MODE - REQUEST NUMBER
+   ===================================================== */
+
+html[data-technician-theme="dark"] .request-number {
+    background: #334155 !important;
+    border-color: #64748b !important;
+
+    color: #f8fafc !important;
+
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+
+
+/* =====================================================
+   SYSTEM DARK MODE - REQUEST NUMBER
+   ===================================================== */
+
+@media (prefers-color-scheme: dark) {
+
+    html[data-technician-theme="system"] .request-number {
+        background: #334155 !important;
+        border-color: #64748b !important;
+
+        color: #f8fafc !important;
+
+        opacity: 1 !important;
+        visibility: visible !important;
+    }
+}
+
+
+/* =====================================================
+   EXPLICIT LIGHT MODE - REQUEST NUMBER
+   ===================================================== */
+
+html[data-technician-theme="light"] .request-number {
+    background: #e2e8f0 !important;
+    border-color: #cbd5e1 !important;
+
+    color: #0f172a !important;
+}
+
+
+/* =====================================================
+   MOBILE
+   ===================================================== */
+
+@media (max-width: 500px) {
+
+    .request-number {
+        align-self: flex-start !important;
+
+        min-width: 116px !important;
+
+        font-size: 13px !important;
+    }
+}
+
+        /* =====================================================
+           DETAILS
+           ===================================================== */
+
+        .request-details {
+
+            display: grid;
+
+            grid-template-columns:
+                repeat(3, minmax(0, 1fr));
+
+            gap: 14px;
+
+            margin-bottom: 22px;
+
+            background:
+                transparent !important;
+        }
+
+
+        .detail-box {
+
+            min-width: 0;
+
+            padding: 16px;
+
+            border-radius: 13px;
+
+            background:
+                var(--pending-inner-bg) !important;
+
+            border:
+                1px solid
+                var(--pending-inner-border) !important;
+
+            color:
+                var(--pending-text) !important;
+        }
+
+
+        .detail-box span {
+
+            display: block;
+
+            margin-bottom: 7px;
+
+            color:
+                var(--pending-muted) !important;
+
+            font-size: 11px;
+
+            font-weight: 800;
+
+            text-transform: uppercase;
+
+            letter-spacing: 0.8px;
+        }
+
+
+        .detail-box strong {
+
+            display: block;
+
+            color:
+                var(--pending-text) !important;
+
+            font-size: 14px;
+
+            line-height: 1.5;
+
+            word-break: break-word;
+        }
+
+
+        /* =====================================================
+           CARD BOTTOM
+           ===================================================== */
+
+        .pending-card-bottom {
+
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+
+            gap: 20px;
+
+            padding-top: 18px;
+
+            border-top:
+                1px solid
+                var(--pending-divider) !important;
+
+            background:
+                transparent !important;
+        }
+
+
+        .pending-card-bottom p {
+
+            margin: 0;
+
+            color:
+                var(--pending-muted) !important;
+
+            font-size: 13px;
+
+            line-height: 1.5;
+        }
+
+
+        /* =====================================================
+           ACCEPT BUTTON
+           ===================================================== */
+
+        .accept-request-btn {
+
+            border: none;
+
+            border-radius: 11px;
+
+            padding: 12px 20px;
+
+            background:
+                #16a34a !important;
+
+            color:
+                #ffffff !important;
+
+            font-size: 14px;
+
+            font-weight: 800;
+
+            cursor: pointer;
+
+            white-space: nowrap;
+
+            transition:
+                background-color 0.2s ease,
+                transform 0.2s ease,
+                box-shadow 0.2s ease;
+
+            box-shadow:
+                0 6px 15px
+                rgba(
+                    22,
+                    163,
+                    74,
+                    0.18
+                );
+        }
+
+
+        .accept-request-btn:hover {
+
+            background:
+                #15803d !important;
+
+            transform:
+                translateY(-1px);
+        }
+
+
+        .accept-request-btn:active {
+
+            transform:
+                translateY(0);
+        }
+
+
+        /* =====================================================
+           EMPTY STATE
+           ===================================================== */
+
+        .pending-empty {
+
+            padding: 65px 25px;
+
+            text-align: center;
+
+            background:
+                var(--pending-card) !important;
+
+            border:
+                1px solid
+                var(--pending-card-border) !important;
+
+            border-radius: 18px;
+
+            box-shadow:
+                var(--pending-shadow);
+
+            color:
+                var(--pending-text) !important;
+        }
+
+
+        .pending-empty .empty-icon {
+
+            width: 60px;
+
+            height: 60px;
+
+            margin: 0 auto 18px;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            border-radius: 50%;
+
+            background:
+                var(--pending-icon-bg) !important;
+
+            color:
+                #16a34a !important;
+
+            font-size: 25px;
+        }
+
+
+        .pending-empty h2 {
+
+            margin: 0 0 8px;
+
+            color:
+                var(--pending-heading) !important;
+
+            font-size: 22px;
+
+            font-weight: 800;
+        }
+
+
+        .pending-empty p {
+
+            margin: 0;
+
+            color:
+                var(--pending-muted) !important;
+
+            font-size: 14px;
+        }
+
+
+        /* =====================================================
+           BACK DASHBOARD
+           ===================================================== */
+
+        .back-dashboard {
+
+            display: flex;
+
+            justify-content: flex-end;
+
+            margin-top: 30px;
+
+            background:
+                transparent !important;
+        }
+
+
+        .back-dashboard-btn {
+
+            display: inline-flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            gap: 8px;
+
+            padding: 11px 18px;
+
+            border-radius: 10px;
+
+            text-decoration: none;
+
+            background:
+                var(--pending-card) !important;
+
+            border:
+                1px solid
+                var(--pending-card-border) !important;
+
+            color:
+                var(--pending-text) !important;
+
+            font-size: 14px;
+
+            font-weight: 800;
+
+            transition:
+                background-color 0.2s ease,
+                color 0.2s ease,
+                border-color 0.2s ease,
+                transform 0.2s ease;
+        }
+
+
+        .back-dashboard-btn:hover {
+
+            background:
+                var(--pending-inner-bg) !important;
+
+            transform:
+                translateY(-1px);
+        }
+
+
+        /* =====================================================
+           MOBILE
+           ===================================================== */
+
+        @media (max-width: 750px) {
+
+            .technician-pending-page {
+
+                padding:
+                    30px 18px 40px !important;
+            }
+
+
+            .pending-header {
+
+                flex-direction: column;
+
+                align-items: flex-start;
+            }
+
+
+            .pending-count-box {
+
+                width: 100%;
+            }
+
+
+            .request-details {
+
+                grid-template-columns: 1fr;
+            }
+
+
+            .pending-card-bottom {
+
+                flex-direction: column;
+
+                align-items: stretch;
+            }
+
+
+            .accept-request-btn {
+
+                width: 100%;
+            }
+
+
+            .back-dashboard {
+
+                justify-content: stretch;
+            }
+
+
+            .back-dashboard-btn {
+
+                width: 100%;
+            }
+        }
+
+
+        @media (max-width: 500px) {
+
+            .technician-pending-page {
+
+                padding:
+                    25px 14px 35px !important;
+            }
+
+
+            .pending-card {
+
+                padding: 18px;
+
+                border-radius: 15px;
+            }
+
+
+            .pending-header h1 {
+
+                font-size: 27px;
+            }
+
+
+            .pending-header p {
+
+                font-size: 14px;
+            }
+
+
+            .pending-card-top {
+
+                flex-direction: column;
+
+                gap: 14px;
+            }
+
+
+            .request-number {
+
+                align-self: flex-start;
+            }
+        }
+
+    </style>
+</head>
+
+
+<body class="technician-pending-body">
+
+    <div class="technician-pending-page">
+
+        <div class="pending-page">
+
+            <!-- =================================================
+                 HEADER
+                 ================================================= -->
+
+            <div class="pending-header">
+
+                <div class="pending-header-left">
+
+                    <span class="pending-label">
+                        TECHNICIAN PORTAL
+                    </span>
+
+                    <h1>
+                        Pending Repair Requests
+                    </h1>
+
+                    <p>
+                        Review repair requests that are waiting
+                        for your acceptance.
+                    </p>
+
+                </div>
+
+
+                <div class="pending-count-box">
+
+                    <strong>
+                        {{ pending_requests|length }}
+                    </strong>
+
+                    <span>
+                        Pending
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <!-- =================================================
+                 INFORMATION
+                 ================================================= -->
+
+            <div class="pending-info">
+
+                <div class="pending-info-icon">
+                    ⏳
+                </div>
+
+                <div>
+
+                    <h3>
+                        Requests Awaiting Your Action
+                    </h3>
+
+                    <p>
+                        Accept a request when you are ready
+                        to handle the repair.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <!-- =================================================
+                 REQUEST LIST
+                 ================================================= -->
+
+            <div class="pending-list">
+
+                {% if pending_requests %}
+
+                    {% for request in pending_requests %}
+
+                    <div class="pending-card">
+
+                        <!-- CARD HEADER -->
+
+                        <div class="pending-card-top">
+
+                            <div class="device-section">
+
+                                <div class="device-icon">
+                                    💻
+                                </div>
+
+                                <div>
+
+                                    <h2>
+                                        {{
+                                            request.device_type
+                                            or
+                                            'Electronic Device'
+                                        }}
+                                    </h2>
+
+                                    <span class="pending-status">
+                                        ● Pending
+                                    </span>
+
+                                </div>
+
+                            </div>
+
+
+                            <div class="request-number">
+                                Request #{{ request.id }}
+                            </div>
+
+                        </div>
+
+
+                        <!-- DETAILS -->
+
+                        <div class="request-details">
+
+                            <div class="detail-box">
+
+                                <span>
+                                    Customer
+                                </span>
+
+                                <strong>
+                                    {{
+                                        request.customer_name
+                                        or
+                                        'Customer'
+                                    }}
+                                </strong>
+
+                            </div>
+
+
+                            <div class="detail-box">
+
+                                <span>
+                                    Problem
+                                </span>
+
+                                <strong>
+                                    {{
+                                        request.problem_description
+                                        or
+                                        'No description provided'
+                                    }}
+                                </strong>
+
+                            </div>
+
+
+                            <div class="detail-box">
+
+                                <span>
+                                    Current Status
+                                </span>
+
+                                <strong>
+                                    {{
+                                        request.status
+                                        or
+                                        'Pending'
+                                    }}
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- BOTTOM -->
+
+                        <div class="pending-card-bottom">
+
+                            <p>
+                                ⏱ This request is waiting
+                                for your acceptance.
+                            </p>
+
+
+                            <form
+                                method="POST"
+                                action="{{
+                                    url_for(
+                                        'accept_repair_request',
+                                        request_id=request.id
+                                    )
+                                }}"
+                            >
+
+                                <button
+                                    type="submit"
+                                    class="accept-request-btn"
+                                >
+                                    ✓ Accept Request
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </div>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <!-- =================================================
+                         EMPTY STATE
+                         ================================================= -->
+
+                    <div class="pending-empty">
+
+                        <div class="empty-icon">
+                            ✓
+                        </div>
+
+                        <h2>
+                            No Pending Repair Requests
+                        </h2>
+
+                        <p>
+                            You don't have any repair requests
+                            waiting for acceptance.
+                        </p>
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+
+            <!-- =================================================
+                 BACK DASHBOARD
+                 ================================================= -->
+
+            <div class="back-dashboard">
+
+                <a
+                    href="{{ url_for('technician_dashboard') }}"
+                    class="back-dashboard-btn"
+                >
+                    ← Back to Dashboard
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         PERMANENT THEME ENFORCER
+         ===================================================== -->
+
+    <script>
+
+        (function () {
+
+            const validThemes = [
+                "light",
+                "dark",
+                "system"
+            ];
+
+
+            function getTheme() {
+
+                let theme =
+                    localStorage.getItem(
+                        "technicianTheme"
+                    );
+
+                if (!validThemes.includes(theme)) {
+                    theme = "system";
+                }
+
+                return theme;
+            }
+
+
+            function getActualTheme(theme) {
+
+                if (theme === "dark") {
+                    return "dark";
+                }
+
+                if (theme === "light") {
+                    return "light";
+                }
+
+                return window.matchMedia(
+                    "(prefers-color-scheme: dark)"
+                ).matches
+                    ? "dark"
+                    : "light";
+            }
+
+
+            function applyTheme() {
+
+                const selectedTheme = getTheme();
+
+                const actualTheme =
+                    getActualTheme(selectedTheme);
+
+
+                /* ---------------------------------------------
+                   HTML
+                   --------------------------------------------- */
+
+                document.documentElement
+                    .setAttribute(
+                        "data-technician-theme",
+                        selectedTheme
+                    );
+
+
+                document.documentElement.style
+                    .setProperty(
+                        "background-color",
+                        actualTheme === "dark"
+                            ? "#0f172a"
+                            : "#f6f8fc",
+                        "important"
+                    );
+
+
+                document.documentElement.style
+                    .setProperty(
+                        "color",
+                        actualTheme === "dark"
+                            ? "#e2e8f0"
+                            : "#1e293b",
+                        "important"
+                    );
+
+
+                /* ---------------------------------------------
+                   BODY
+                   --------------------------------------------- */
+
+                document.body.style
+                    .setProperty(
+                        "background-color",
+                        actualTheme === "dark"
+                            ? "#0f172a"
+                            : "#f6f8fc",
+                        "important"
+                    );
+
+
+                document.body.style
+                    .setProperty(
+                        "color",
+                        actualTheme === "dark"
+                            ? "#e2e8f0"
+                            : "#1e293b",
+                        "important"
+                    );
+
+
+                /* ---------------------------------------------
+                   MAIN PAGE
+                   --------------------------------------------- */
+
+                const page =
+                    document.querySelector(
+                        ".technician-pending-page"
+                    );
+
+                if (page) {
+
+                    page.style.setProperty(
+                        "background-color",
+                        actualTheme === "dark"
+                            ? "#0f172a"
+                            : "#f6f8fc",
+                        "important"
+                    );
+
+                    page.style.setProperty(
+                        "color",
+                        actualTheme === "dark"
+                            ? "#e2e8f0"
+                            : "#1e293b",
+                        "important"
+                    );
+                }
+
+
+                /* ---------------------------------------------
+                   OUTER BODY CHILDREN
+                   --------------------------------------------- */
+
+                document.body
+                    .querySelectorAll(":scope > *")
+                    .forEach(function (element) {
+
+                        if (
+                            element !== page
+                        ) {
+
+                            element.style.setProperty(
+                                "background-color",
+                                actualTheme === "dark"
+                                    ? "#0f172a"
+                                    : "#f6f8fc",
+                                "important"
+                            );
+                        }
+
+                    });
+
+
+                /* ---------------------------------------------
+                   COMMON OUTER WRAPPERS
+                   --------------------------------------------- */
+
+                const wrappers = [
+                    "main",
+                    ".main-content",
+                    ".content",
+                    ".content-wrapper",
+                    ".page-content",
+                    ".page-wrapper",
+                    ".dashboard-content",
+                    ".technician-content",
+                    ".technician-main",
+                    ".content-area"
+                ];
+
+
+                wrappers.forEach(function (selector) {
+
+                    document
+                        .querySelectorAll(selector)
+                        .forEach(function (element) {
+
+                            element.style.setProperty(
+                                "background-color",
+                                actualTheme === "dark"
+                                    ? "#0f172a"
+                                    : "#f6f8fc",
+                                "important"
+                            );
+
+                            element.style.setProperty(
+                                "color",
+                                actualTheme === "dark"
+                                    ? "#e2e8f0"
+                                    : "#1e293b",
+                                "important"
+                            );
+
+                        });
+
+                });
+
+            }
+
+
+            /* ---------------------------------------------
+               APPLY IMMEDIATELY
+               --------------------------------------------- */
+
+            applyTheme();
+
+
+            /* ---------------------------------------------
+               IF DASHBOARD CHANGES THEME
+               --------------------------------------------- */
+
+            window.addEventListener(
+                "storage",
+                function (event) {
+
+                    if (
+                        event.key ===
+                        "technicianTheme"
+                    ) {
+                        applyTheme();
+                    }
+
+                }
+            );
+
+
+            /* ---------------------------------------------
+               SYSTEM THEME CHANGE
+               --------------------------------------------- */
+
+            const mediaQuery =
+                window.matchMedia(
+                    "(prefers-color-scheme: dark)"
+                );
+
+
+            if (mediaQuery.addEventListener) {
+
+                mediaQuery.addEventListener(
+                    "change",
+                    function () {
+
+                        if (
+                            getTheme() === "system"
+                        ) {
+                            applyTheme();
+                        }
+
+                    }
+                );
+
+            }
+
+
+            /* ---------------------------------------------
+               KEEP THEME ACTIVE
+               --------------------------------------------- */
+
+            setInterval(
+                applyTheme,
+                500
+            );
+
+        })();
+
+    </script>
+
+</body>
+</html>

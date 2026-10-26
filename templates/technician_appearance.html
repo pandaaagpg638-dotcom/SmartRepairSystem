@@ -1,0 +1,1527 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        Appearance | Smart Repair Technician Portal
+    </title>
+
+    <script>
+(function () {
+
+    const saveAppearanceBtn =
+        document.getElementById("saveAppearanceBtn");
+
+    const lightMode =
+        document.getElementById("lightMode");
+
+    const darkMode =
+        document.getElementById("darkMode");
+
+    const systemMode =
+        document.getElementById("systemMode");
+
+
+    /* =====================================================
+       UNIQUE KEY FOR CURRENT TECHNICIAN
+       ===================================================== */
+
+    const TECHNICIAN_USER_ID =
+        "{{ session.get('user_id', 'guest') }}";
+
+    const TECHNICIAN_THEME_KEY =
+        "technicianTheme_" + TECHNICIAN_USER_ID;
+
+
+    const VALID_THEMES = [
+        "light",
+        "dark",
+        "system"
+    ];
+
+
+    /* =====================================================
+       GET SAVED THEME
+       ===================================================== */
+
+    function getSavedTheme() {
+
+        const saved =
+            localStorage.getItem(
+                TECHNICIAN_THEME_KEY
+            );
+
+        if (
+            VALID_THEMES.includes(saved)
+        ) {
+
+            return saved;
+
+        }
+
+        return "system";
+
+    }
+
+
+    /* =====================================================
+       CALCULATE ACTUAL THEME
+       ===================================================== */
+
+    function getActualTheme(theme) {
+
+        if (theme === "dark") {
+
+            return "dark";
+
+        }
+
+        if (theme === "light") {
+
+            return "light";
+
+        }
+
+        return window.matchMedia(
+            "(prefers-color-scheme: dark)"
+        ).matches
+            ? "dark"
+            : "light";
+
+    }
+
+
+    /* =====================================================
+       APPLY TECHNICIAN THEME
+       ===================================================== */
+
+    function applyTechnicianTheme(theme) {
+
+        if (
+            !VALID_THEMES.includes(theme)
+        ) {
+
+            theme = "system";
+
+        }
+
+
+        const actualTheme =
+            getActualTheme(theme);
+
+
+        /* IMPORTANT:
+           Save using technician-specific key */
+
+        localStorage.setItem(
+            TECHNICIAN_THEME_KEY,
+            theme
+        );
+
+
+        document.documentElement.setAttribute(
+            "data-technician-theme",
+            actualTheme
+        );
+
+
+        document.documentElement.setAttribute(
+            "data-technician-saved-theme",
+            theme
+        );
+
+
+        document.documentElement.setAttribute(
+            "data-theme",
+            theme
+        );
+
+
+        if (document.body) {
+
+            document.body.setAttribute(
+                "data-technician-theme",
+                actualTheme
+            );
+
+
+            document.body.classList.remove(
+                "technician-dark-mode",
+                "technician-light-mode"
+            );
+
+
+            document.body.classList.add(
+                actualTheme === "dark"
+                    ? "technician-dark-mode"
+                    : "technician-light-mode"
+            );
+
+        }
+
+
+        document.documentElement.style.colorScheme =
+            actualTheme;
+
+    }
+
+
+    /* =====================================================
+       LOAD CURRENT TECHNICIAN THEME
+       ===================================================== */
+
+    function loadTechnicianTheme() {
+
+        const theme =
+            getSavedTheme();
+
+
+        if (darkMode) {
+
+            darkMode.checked =
+                theme === "dark";
+
+        }
+
+
+        if (lightMode) {
+
+            lightMode.checked =
+                theme === "light";
+
+        }
+
+
+        if (systemMode) {
+
+            systemMode.checked =
+                theme === "system";
+
+        }
+
+
+        applyTechnicianTheme(theme);
+
+    }
+
+
+    /* =====================================================
+       SAVE BUTTON
+       ===================================================== */
+
+    if (saveAppearanceBtn) {
+
+        saveAppearanceBtn.addEventListener(
+            "click",
+            async function () {
+
+                let selectedTheme = null;
+
+
+                if (
+                    lightMode &&
+                    lightMode.checked
+                ) {
+
+                    selectedTheme = "light";
+
+                }
+                else if (
+                    darkMode &&
+                    darkMode.checked
+                ) {
+
+                    selectedTheme = "dark";
+
+                }
+                else if (
+                    systemMode &&
+                    systemMode.checked
+                ) {
+
+                    selectedTheme = "system";
+
+                }
+
+
+                if (!selectedTheme) {
+
+                    alert(
+                        "Please select an appearance mode."
+                    );
+
+                    return;
+
+                }
+
+
+                /* Apply immediately */
+
+                applyTechnicianTheme(
+                    selectedTheme
+                );
+
+
+                /* Save to Flask/MySQL */
+
+                try {
+
+                    const response =
+                        await fetch(
+                            "{{ url_for('technician_appearance') }}",
+                            {
+                                method: "POST",
+
+                                headers: {
+                                    "Content-Type":
+                                        "application/x-www-form-urlencoded; charset=UTF-8"
+                                },
+
+                                body:
+                                    "theme=" +
+                                    encodeURIComponent(
+                                        selectedTheme
+                                    )
+                            }
+                        );
+
+
+                    if (!response.ok) {
+
+                        throw new Error(
+                            "Unable to save appearance."
+                        );
+
+                    }
+
+
+                    alert(
+                        selectedTheme === "dark"
+                            ? "Dark Mode saved successfully."
+                            : selectedTheme === "light"
+                                ? "Light Mode saved successfully."
+                                : "System Mode saved successfully."
+                    );
+
+
+                }
+                catch (error) {
+
+                    console.error(
+                        "TECHNICIAN APPEARANCE ERROR:",
+                        error
+                    );
+
+
+                    alert(
+                        "Theme applied, but server save failed."
+                    );
+
+                }
+
+            }
+        );
+
+    }
+
+
+    /* =====================================================
+       INITIAL LOAD
+       ===================================================== */
+
+    loadTechnicianTheme();
+
+
+    /* =====================================================
+       SYSTEM MODE
+       ===================================================== */
+
+    const systemTheme =
+        window.matchMedia(
+            "(prefers-color-scheme: dark)"
+        );
+
+
+    if (
+        systemTheme.addEventListener
+    ) {
+
+        systemTheme.addEventListener(
+            "change",
+            function () {
+
+                if (
+                    getSavedTheme() ===
+                    "system"
+                ) {
+
+                    applyTechnicianTheme(
+                        "system"
+                    );
+
+                }
+
+            }
+        );
+
+    }
+
+})();
+</script>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+    <style>
+
+        /* =====================================================
+           TECHNICIAN APPEARANCE PAGE
+           ===================================================== */
+
+        .technician-appearance-page {
+
+            min-height: 100vh;
+
+            padding: 45px 30px 60px;
+
+            box-sizing: border-box;
+
+            background: #f6f8fc;
+
+            color: #1e293b;
+
+            transition:
+                background 0.25s ease,
+                color 0.25s ease;
+
+        }
+
+
+        .technician-appearance-container {
+
+            width: min(900px, 100%);
+
+            margin: 0 auto;
+
+        }
+
+
+        /* =====================================================
+           HEADER
+           ===================================================== */
+
+        .technician-appearance-header {
+
+            margin-bottom: 30px;
+
+        }
+
+
+        .technician-appearance-label {
+
+            display: inline-block;
+
+            margin-bottom: 9px;
+
+            color: #2563eb;
+
+            font-size: 11px;
+
+            font-weight: 800;
+
+            letter-spacing: 1px;
+
+            text-transform: uppercase;
+
+        }
+
+
+        .technician-appearance-header h1 {
+
+            margin: 0;
+
+            color: #111827;
+
+            font-size: 34px;
+
+            font-weight: 800;
+
+            letter-spacing: -0.7px;
+
+        }
+
+
+        .technician-appearance-header p {
+
+            margin: 10px 0 0;
+
+            color: #64748b;
+
+            font-size: 14px;
+
+            line-height: 1.6;
+
+        }
+
+
+        /* =====================================================
+           CARD
+           ===================================================== */
+
+        .technician-appearance-card {
+
+            background: #ffffff;
+
+            border: 1px solid #e2e8f0;
+
+            border-radius: 22px;
+
+            overflow: hidden;
+
+            box-shadow:
+                0 15px 40px rgba(
+                    15,
+                    23,
+                    42,
+                    0.07
+                );
+
+        }
+
+
+        /* =====================================================
+           OPTION
+           ===================================================== */
+
+        .appearance-option {
+
+            width: 100%;
+
+            min-height: 115px;
+
+            padding: 24px 28px;
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 20px;
+
+            box-sizing: border-box;
+
+            background: #ffffff;
+
+            border: 0;
+
+            border-bottom: 1px solid #edf2f7;
+
+            cursor: pointer;
+
+            text-align: left;
+
+            color: inherit;
+
+            transition:
+                background 0.2s ease,
+                transform 0.2s ease;
+
+        }
+
+
+        .appearance-option:last-of-type {
+
+            border-bottom: 0;
+
+        }
+
+
+        .appearance-option:hover {
+
+            background: #f8fafc;
+
+        }
+
+
+        /* =====================================================
+           ICON
+           ===================================================== */
+
+        .appearance-option-icon {
+
+            width: 58px;
+
+            height: 58px;
+
+            flex: 0 0 58px;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            border-radius: 16px;
+
+            background: #eff6ff;
+
+            border: 1px solid #dbeafe;
+
+            font-size: 25px;
+
+        }
+
+
+        /* =====================================================
+           TEXT
+           ===================================================== */
+
+        .appearance-option-content {
+
+            flex: 1;
+
+            min-width: 0;
+
+        }
+
+
+        .appearance-option-content strong {
+
+            display: block;
+
+            margin-bottom: 5px;
+
+            color: #111827;
+
+            font-size: 16px;
+
+            font-weight: 800;
+
+        }
+
+
+        .appearance-option-content span {
+
+            display: block;
+
+            color: #64748b;
+
+            font-size: 13px;
+
+            line-height: 1.5;
+
+        }
+
+
+        /* =====================================================
+           RADIO
+           ===================================================== */
+
+        .appearance-radio {
+
+            width: 22px;
+
+            height: 22px;
+
+            flex: 0 0 22px;
+
+            accent-color: #2563eb;
+
+            cursor: pointer;
+
+        }
+
+
+        /* =====================================================
+           SAVE BUTTON
+           ===================================================== */
+
+        .appearance-save-wrapper {
+
+            width: 100%;
+
+            display: flex;
+
+            justify-content: flex-end;
+
+            padding: 18px 24px 22px;
+
+            box-sizing: border-box;
+
+            background: #ffffff;
+
+        }
+
+
+        .appearance-save-btn {
+
+            min-height: 44px;
+
+            padding: 0 24px;
+
+            border: 0;
+
+            border-radius: 10px;
+
+            background: #2563eb;
+
+            color: #ffffff;
+
+            font-size: 14px;
+
+            font-weight: 800;
+
+            cursor: pointer;
+
+            box-shadow:
+                0 6px 16px rgba(
+                    37,
+                    99,
+                    235,
+                    0.20
+                );
+
+            transition:
+                background 0.2s ease,
+                transform 0.2s ease;
+
+        }
+
+
+        .appearance-save-btn:hover {
+
+            background: #1d4ed8;
+
+            transform: translateY(-1px);
+
+        }
+
+
+        .appearance-save-btn:active {
+
+            transform: translateY(0);
+
+        }
+
+
+        /* =====================================================
+           BACK BUTTON
+           ===================================================== */
+
+        .technician-appearance-back {
+
+            width: fit-content;
+
+            min-height: 45px;
+
+            margin-top: 25px;
+
+            margin-left: auto;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            padding: 0 20px;
+
+            box-sizing: border-box;
+
+            border-radius: 11px;
+
+            background: #ffffff;
+
+            border: 1px solid #dbe3ec;
+
+            color: #475569;
+
+            text-decoration: none;
+
+            font-size: 13px;
+
+            font-weight: 800;
+
+            box-shadow:
+                0 5px 15px rgba(
+                    15,
+                    23,
+                    42,
+                    0.05
+                );
+
+            transition:
+                background 0.2s ease,
+                transform 0.2s ease;
+
+        }
+
+
+        .technician-appearance-back:hover {
+
+            background: #f1f5f9;
+
+            transform: translateY(-1px);
+
+        }
+
+
+        /* =====================================================
+           DARK MODE
+           ===================================================== */
+
+        html[data-theme="dark"] body {
+
+            background: #0f172a !important;
+
+        }
+
+
+        html[data-theme="dark"]
+        .technician-appearance-page {
+
+            background: #0f172a !important;
+
+            color: #e2e8f0 !important;
+
+        }
+
+
+        html[data-theme="dark"]
+        .technician-appearance-header h1 {
+
+            color: #f8fafc !important;
+
+        }
+
+
+        html[data-theme="dark"]
+        .technician-appearance-header p {
+
+            color: #94a3b8 !important;
+
+        }
+
+
+        html[data-theme="dark"]
+        .technician-appearance-label {
+
+            color: #60a5fa !important;
+
+        }
+
+
+        html[data-theme="dark"]
+        .technician-appearance-card {
+
+            background: #1e293b !important;
+
+            border-color: #334155 !important;
+
+            box-shadow:
+                0 15px 40px rgba(
+                    0,
+                    0,
+                    0,
+                    0.25
+                );
+
+        }
+
+
+        html[data-theme="dark"]
+        .appearance-option {
+
+            background: #1e293b !important;
+
+            color: #e2e8f0 !important;
+
+            border-bottom-color: #334155 !important;
+
+        }
+
+
+        html[data-theme="dark"]
+        .appearance-option:hover {
+
+            background: #273449 !important;
+
+        }
+
+
+        html[data-theme="dark"]
+        .appearance-option-icon {
+
+            background: #172554 !important;
+
+            border-color: #1e40af !important;
+
+        }
+
+
+        html[data-theme="dark"]
+        .appearance-option-content strong {
+
+            color: #f8fafc !important;
+
+        }
+
+
+        html[data-theme="dark"]
+        .appearance-option-content span {
+
+            color: #94a3b8 !important;
+
+        }
+
+
+        html[data-theme="dark"]
+        .appearance-save-wrapper {
+
+            background: #1e293b !important;
+
+        }
+
+
+        html[data-theme="dark"]
+        .technician-appearance-back {
+
+            background: #1e293b !important;
+
+            border-color: #334155 !important;
+
+            color: #e2e8f0 !important;
+
+        }
+
+
+        html[data-theme="dark"]
+        .technician-appearance-back:hover {
+
+            background: #273449 !important;
+
+        }
+
+
+        /* =====================================================
+           SYSTEM MODE
+           ===================================================== */
+
+        @media (prefers-color-scheme: dark) {
+
+            html[data-theme="system"] body {
+
+                background: #0f172a !important;
+
+            }
+
+
+            html[data-theme="system"]
+            .technician-appearance-page {
+
+                background: #0f172a !important;
+
+                color: #e2e8f0 !important;
+
+            }
+
+
+            html[data-theme="system"]
+            .technician-appearance-card {
+
+                background: #1e293b !important;
+
+                border-color: #334155 !important;
+
+            }
+
+
+            html[data-theme="system"]
+            .appearance-option {
+
+                background: #1e293b !important;
+
+                color: #e2e8f0 !important;
+
+                border-bottom-color: #334155 !important;
+
+            }
+
+
+            html[data-theme="system"]
+            .appearance-option-content strong {
+
+                color: #f8fafc !important;
+
+            }
+
+
+            html[data-theme="system"]
+            .appearance-option-content span {
+
+                color: #94a3b8 !important;
+
+            }
+
+
+            html[data-theme="system"]
+            .appearance-save-wrapper {
+
+                background: #1e293b !important;
+
+            }
+
+
+            html[data-theme="system"]
+            .technician-appearance-back {
+
+                background: #1e293b !important;
+
+                border-color: #334155 !important;
+
+                color: #e2e8f0 !important;
+
+            }
+
+        }
+
+
+        /* =====================================================
+           MOBILE
+           ===================================================== */
+
+        @media (max-width: 600px) {
+
+            .technician-appearance-page {
+
+                padding: 30px 15px 45px;
+
+            }
+
+
+            .technician-appearance-header h1 {
+
+                font-size: 28px;
+
+            }
+
+
+            .appearance-option {
+
+                min-height: 105px;
+
+                padding: 20px 18px;
+
+                gap: 15px;
+
+            }
+
+
+            .appearance-option-icon {
+
+                width: 50px;
+
+                height: 50px;
+
+                flex-basis: 50px;
+
+                border-radius: 14px;
+
+                font-size: 22px;
+
+            }
+
+
+            .appearance-option-content strong {
+
+                font-size: 15px;
+
+            }
+
+
+            .appearance-option-content span {
+
+                font-size: 12px;
+
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+<div class="technician-appearance-page">
+
+    <main class="technician-appearance-container">
+
+
+        <!-- HEADER -->
+
+        <header class="technician-appearance-header">
+
+            <span class="technician-appearance-label">
+                TECHNICIAN PORTAL
+            </span>
+
+            <h1>
+                🎨 Appearance
+            </h1>
+
+            <p>
+                Choose how your technician portal should look.
+            </p>
+
+        </header>
+
+
+        <!-- APPEARANCE OPTIONS -->
+
+        <section class="technician-appearance-card">
+
+
+            <!-- LIGHT -->
+
+            <label class="appearance-option">
+
+                <div class="appearance-option-icon">
+                    ☀️
+                </div>
+
+                <div class="appearance-option-content">
+
+                    <strong>
+                        Light Mode
+                    </strong>
+
+                    <span>
+                        Use the light appearance throughout
+                        the technician portal.
+                    </span>
+
+                </div>
+
+                <input
+                    type="radio"
+                    name="theme"
+                    value="light"
+                    class="appearance-radio"
+                    id="lightMode"
+                >
+
+            </label>
+
+
+            <!-- DARK -->
+
+            <label class="appearance-option">
+
+                <div class="appearance-option-icon">
+                    🌙
+                </div>
+
+                <div class="appearance-option-content">
+
+                    <strong>
+                        Dark Mode
+                    </strong>
+
+                    <span>
+                        Use a dark appearance throughout
+                        the technician portal.
+                    </span>
+
+                </div>
+
+                <input
+                    type="radio"
+                    name="theme"
+                    value="dark"
+                    class="appearance-radio"
+                    id="darkMode"
+                >
+
+            </label>
+
+
+            <!-- SYSTEM -->
+
+            <label class="appearance-option">
+
+                <div class="appearance-option-icon">
+                    🖥️
+                </div>
+
+                <div class="appearance-option-content">
+
+                    <strong>
+                        System Mode
+                    </strong>
+
+                    <span>
+                        Automatically follow your device
+                        or browser appearance preference.
+                    </span>
+
+                </div>
+
+                <input
+                    type="radio"
+                    name="theme"
+                    value="system"
+                    class="appearance-radio"
+                    id="systemMode"
+                >
+
+            </label>
+
+
+            <!-- SAVE -->
+
+            <div class="appearance-save-wrapper">
+
+                <button
+                    type="button"
+                    class="appearance-save-btn"
+                    id="saveAppearanceBtn"
+                >
+                    💾 Save Appearance
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- BACK -->
+
+        <a
+            href="{{ url_for('technician_settings') }}"
+            class="technician-appearance-back"
+        >
+            ← Back to Settings
+        </a>
+
+
+    </main>
+
+</div>
+
+
+<script>
+
+    const saveAppearanceBtn =
+        document.getElementById("saveAppearanceBtn");
+
+    const lightMode =
+        document.getElementById("lightMode");
+
+    const darkMode =
+        document.getElementById("darkMode");
+
+    const systemMode =
+        document.getElementById("systemMode");
+
+
+    function applyTheme(theme) {
+
+    if (
+        theme !== "light" &&
+        theme !== "dark" &&
+        theme !== "system"
+    ) {
+        theme = "system";
+    }
+
+
+    /* Save selected preference */
+    localStorage.setItem(
+        "technicianTheme",
+        theme
+    );
+
+
+    /* Keep Appearance page CSS working */
+    document.documentElement.setAttribute(
+        "data-theme",
+        theme
+    );
+
+
+    /* Calculate actual theme */
+    const actualTheme =
+        theme === "system"
+            ? (
+                window.matchMedia(
+                    "(prefers-color-scheme: dark)"
+                ).matches
+                    ? "dark"
+                    : "light"
+            )
+            : theme;
+
+
+    /* Global Technician theme */
+    document.documentElement.setAttribute(
+        "data-technician-theme",
+        actualTheme
+    );
+
+
+    /* Keep saved preference separately */
+    document.documentElement.setAttribute(
+        "data-technician-saved-theme",
+        theme
+    );
+
+
+    /* Browser UI */
+    document.documentElement.style.colorScheme =
+        actualTheme;
+
+
+    /* Body theme */
+    if (document.body) {
+
+        document.body.setAttribute(
+            "data-technician-theme",
+            actualTheme
+        );
+
+
+        document.body.classList.remove(
+            "technician-dark-mode",
+            "technician-light-mode"
+        );
+
+
+        document.body.classList.add(
+            actualTheme === "dark"
+                ? "technician-dark-mode"
+                : "technician-light-mode"
+        );
+
+    }
+
+}
+
+    /* =====================================================
+       LOAD SAVED THEME
+       ===================================================== */
+
+    function loadSavedTheme() {
+
+        const savedTheme =
+            "{{ technician_theme|default('system') }}";
+
+        let theme = savedTheme;
+
+        if (
+            theme !== "light" &&
+            theme !== "dark" &&
+            theme !== "system"
+        ) {
+
+            theme = "system";
+
+        }
+
+
+        if (theme === "dark") {
+
+            darkMode.checked = true;
+
+        }
+        else if (theme === "light") {
+
+            lightMode.checked = true;
+
+        }
+        else {
+
+            systemMode.checked = true;
+
+        }
+
+
+        applyTheme(theme);
+
+    }
+
+
+    /* =====================================================
+       SAVE THEME TO FLASK + MYSQL
+       ===================================================== */
+
+    saveAppearanceBtn.addEventListener(
+        "click",
+        async function () {
+
+            let selectedTheme = null;
+
+
+            if (lightMode.checked) {
+
+                selectedTheme = "light";
+
+            }
+            else if (darkMode.checked) {
+
+                selectedTheme = "dark";
+
+            }
+            else if (systemMode.checked) {
+
+                selectedTheme = "system";
+
+            }
+
+
+            if (!selectedTheme) {
+
+                alert(
+                    "Please select an appearance mode."
+                );
+
+                return;
+
+            }
+
+
+            /* Apply immediately */
+
+            applyTheme(selectedTheme);
+
+
+            /* Save permanently in database */
+
+            try {
+
+                const response =
+                    await fetch(
+                        "{{ url_for('technician_appearance') }}",
+                        {
+                            method: "POST",
+
+                            headers: {
+                                "Content-Type":
+                                    "application/x-www-form-urlencoded; charset=UTF-8"
+                            },
+
+                            body:
+                                "theme=" +
+                                encodeURIComponent(
+                                    selectedTheme
+                                )
+                        }
+                    );
+
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        "Unable to save appearance."
+                    );
+
+                }
+
+
+                alert(
+                    selectedTheme === "dark"
+                        ? "Dark Mode saved successfully."
+                        : selectedTheme === "light"
+                            ? "Light Mode saved successfully."
+                            : "System Mode saved successfully."
+                );
+
+
+                /* Reload so every server-rendered
+                   technician page uses DB theme */
+
+                window.location.reload();
+
+            }
+            catch (error) {
+
+                console.error(error);
+
+                alert(
+                    "Unable to save appearance. Please try again."
+                );
+
+            }
+
+        }
+    );
+
+
+    /* =====================================================
+       RADIO PREVIEW
+       ===================================================== */
+
+    lightMode.addEventListener(
+        "change",
+        function () {
+
+            if (lightMode.checked) {
+
+                applyTheme("light");
+
+            }
+
+        }
+    );
+
+
+    darkMode.addEventListener(
+        "change",
+        function () {
+
+            if (darkMode.checked) {
+
+                applyTheme("dark");
+
+            }
+
+        }
+    );
+
+
+    systemMode.addEventListener(
+        "change",
+        function () {
+
+            if (systemMode.checked) {
+
+                applyTheme("system");
+
+            }
+
+        }
+    );
+
+
+    /* =====================================================
+       START
+       ===================================================== */
+
+    loadSavedTheme();
+
+</script>
+
+
+</body>
+
+</html>

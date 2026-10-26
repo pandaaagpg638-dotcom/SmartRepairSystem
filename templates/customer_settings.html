@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        Settings | Smart Repair System
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+</head>
+
+
+<body
+    class="devices-page"
+    data-theme="{{ current_theme }}"
+>
+
+
+<div class="devices-wrapper">
+
+
+    <!-- =====================================================
+         HEADER
+         ===================================================== -->
+
+    <div class="devices-header">
+
+        <div>
+
+            <span class="page-badge">
+                ACCOUNT SETTINGS
+            </span>
+
+            <h1>
+                Settings
+            </h1>
+
+            <p>
+                Manage your account, security and preferences.
+            </p>
+
+        </div>
+
+
+        <div class="device-header-icon">
+            ⚙️
+        </div>
+
+    </div>
+
+
+
+    <!-- =====================================================
+         SETTINGS SECTION
+         ===================================================== -->
+
+    <div class="devices-section">
+
+
+        <div class="section-heading">
+
+            <div>
+
+                <h2>
+                    Account Settings
+                </h2>
+
+                <p>
+                    Manage your Smart Repair System account.
+                </p>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- ACCOUNT INFORMATION -->
+
+<a
+    href="{{ url_for('customer_profile') }}"
+    class="settings-option-card"
+>
+
+    <div class="settings-option-icon">
+        👤
+    </div>
+
+    <div class="settings-option-content">
+
+        <h3>
+            Account Information
+        </h3>
+
+        <p>
+            View and manage your personal account information.
+        </p>
+
+    </div>
+
+    <div class="settings-option-arrow">
+        →
+    </div>
+
+</a>
+
+
+<!-- PASSWORD & SECURITY -->
+
+<a
+    href="{{ url_for('change_password') }}"
+    class="settings-option-card"
+>
+
+    <div class="settings-option-icon">
+        🔐
+    </div>
+
+    <div class="settings-option-content">
+
+        <h3>
+            Password & Security
+        </h3>
+
+        <p>
+            Change your password and keep your account secure.
+        </p>
+
+    </div>
+
+    <div class="settings-option-arrow">
+        →
+    </div>
+
+</a>
+
+
+<!-- NOTIFICATION PREFERENCES -->
+
+<a
+    href="{{ url_for('notification_preferences') }}"
+    class="settings-option-card"
+>
+
+    <div class="settings-option-icon">
+        🔔
+    </div>
+
+    <div class="settings-option-content">
+
+        <h3>
+            Notification Preferences
+        </h3>
+
+        <p>
+            Manage how you receive repair and account updates.
+        </p>
+
+    </div>
+
+    <div class="settings-option-arrow">
+        →
+    </div>
+
+</a>
+
+
+<!-- APPEARANCE -->
+
+<a
+    href="{{ url_for('appearance_settings') }}"
+    class="settings-option-card"
+>
+
+    <div class="settings-option-icon">
+        🎨
+    </div>
+
+    <div class="settings-option-content">
+
+        <h3>
+            Appearance
+        </h3>
+
+        <p>
+            Choose the appearance of your Smart Repair System.
+        </p>
+
+    </div>
+
+    <div class="settings-option-arrow">
+        →
+    </div>
+
+</a>
+
+        
+
+
+
+        <!-- =================================================
+             ACCOUNT ACTIONS
+             ================================================= -->
+
+        <div class="settings-option-card">
+
+            <div class="settings-option-icon">
+                🚪
+            </div>
+
+
+            <div class="settings-option-content">
+
+                <h3>
+                    Account Actions
+                </h3>
+
+                <p>
+                    Sign out securely from your customer account.
+                </p>
+
+            </div>
+
+
+            <div class="settings-option-action">
+
+                <a
+                    href="{{ url_for('logout') }}"
+                    class="settings-logout-button"
+                >
+                    Logout
+                </a>
+
+            </div>
+
+        </div>
+
+
+    </div>
+
+
+
+    <!-- =====================================================
+         FOOTER
+         ===================================================== -->
+
+    <div class="devices-footer">
+
+        <a
+            href="{{ url_for('customer_dashboard') }}"
+            class="back-dashboard-button"
+        >
+
+            ← Back to Dashboard
+
+        </a>
+
+    </div>
+
+
+</div>
+
+
+</body>
+
+</html>

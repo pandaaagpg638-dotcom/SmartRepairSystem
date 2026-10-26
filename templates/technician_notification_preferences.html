@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <!-- TECHNICIAN THEME - APPLY BEFORE PAGE RENDERS -->
+<script>
+(function () {
+    const savedTheme =
+        localStorage.getItem("technicianTheme") || "system";
+
+    if (
+        savedTheme === "dark" ||
+        savedTheme === "light" ||
+        savedTheme === "system"
+    ) {
+        document.documentElement.setAttribute(
+            "data-theme",
+            savedTheme
+        );
+    }
+})();
+</script>
+
+    <title>
+        Notification Preferences | Smart Repair
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+    <style>
+
+        /* =====================================================
+           TECHNICIAN NOTIFICATION PREFERENCES
+           ===================================================== */
+
+        .technician-notification-preferences-page {
+
+            min-height: 100vh;
+
+            background: #f6f8fc;
+
+            color: #1e293b;
+
+            padding: 40px 30px 60px;
+
+        }
+
+
+        /* =====================================================
+           CONTAINER
+           ===================================================== */
+
+        .technician-notification-preferences-container {
+
+            width: min(900px, 100%);
+
+            margin: 0 auto;
+
+        }
+
+
+        /* =====================================================
+           HEADER
+           ===================================================== */
+
+        .technician-notification-preferences-header {
+
+            margin-bottom: 28px;
+
+        }
+
+
+        .technician-notification-preferences-label {
+
+            display: inline-block;
+
+            margin-bottom: 8px;
+
+            color: #2563eb;
+
+            font-size: 11px;
+
+            font-weight: 800;
+
+            letter-spacing: 1px;
+
+            text-transform: uppercase;
+
+        }
+
+
+        .technician-notification-preferences-header h1 {
+
+            margin: 0;
+
+            color: #111827;
+
+            font-size: 34px;
+
+            font-weight: 800;
+
+            letter-spacing: -0.7px;
+
+        }
+
+
+        .technician-notification-preferences-header p {
+
+            margin: 9px 0 0;
+
+            color: #64748b;
+
+            font-size: 14px;
+
+            line-height: 1.6;
+
+        }
+
+
+        /* =====================================================
+           CARD
+           ===================================================== */
+
+        .technician-notification-preferences-card {
+
+            background: #ffffff;
+
+            border: 1px solid #e2e8f0;
+
+            border-radius: 20px;
+
+            overflow: hidden;
+
+            box-shadow:
+                0 10px 30px rgba(15, 23, 42, 0.06);
+
+        }
+
+
+        /* =====================================================
+           CARD HEADER
+           ===================================================== */
+
+        .technician-notification-preferences-card-header {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 15px;
+
+            padding: 24px 26px;
+
+            border-bottom: 1px solid #edf2f7;
+
+        }
+
+
+        .technician-notification-preferences-card-icon {
+
+            width: 48px;
+
+            height: 48px;
+
+            border-radius: 14px;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            background: #eff6ff;
+
+            font-size: 22px;
+
+        }
+
+
+        .technician-notification-preferences-card-header h2 {
+
+            margin: 0;
+
+            color: #111827;
+
+            font-size: 19px;
+
+            font-weight: 800;
+
+        }
+
+
+        .technician-notification-preferences-card-header p {
+
+            margin: 4px 0 0;
+
+            color: #64748b;
+
+            font-size: 13px;
+
+        }
+
+
+        /* =====================================================
+           SETTINGS LIST
+           ===================================================== */
+
+        .technician-notification-preferences-list {
+
+            padding: 8px 26px 10px;
+
+        }
+
+
+        .technician-notification-preference {
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: space-between;
+
+            gap: 20px;
+
+            padding: 22px 0;
+
+            border-bottom: 1px solid #edf2f7;
+
+        }
+
+
+        .technician-notification-preference:last-child {
+
+            border-bottom: 0;
+
+        }
+
+
+        /* =====================================================
+           LEFT SIDE
+           ===================================================== */
+
+        .technician-notification-preference-info {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 15px;
+
+            flex: 1;
+
+            min-width: 0;
+
+        }
+
+
+        .technician-notification-preference-icon {
+
+            width: 46px;
+
+            height: 46px;
+
+            flex: 0 0 46px;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            border-radius: 13px;
+
+            background: #f8fafc;
+
+            border: 1px solid #e2e8f0;
+
+            font-size: 20px;
+
+        }
+
+
+        .technician-notification-preference-text {
+
+            min-width: 0;
+
+        }
+
+
+        .technician-notification-preference-text strong {
+
+            display: block;
+
+            margin-bottom: 5px;
+
+            color: #111827;
+
+            font-size: 15px;
+
+            font-weight: 800;
+
+        }
+
+
+        .technician-notification-preference-text span {
+
+            display: block;
+
+            color: #64748b;
+
+            font-size: 13px;
+
+            line-height: 1.5;
+
+        }
+
+
+        /* =====================================================
+           TOGGLE
+           ===================================================== */
+
+        .notification-toggle {
+
+            position: relative;
+
+            width: 52px;
+
+            height: 30px;
+
+            flex: 0 0 52px;
+
+        }
+
+
+        .notification-toggle input {
+
+            opacity: 0;
+
+            width: 0;
+
+            height: 0;
+
+        }
+
+
+        .notification-toggle-slider {
+
+            position: absolute;
+
+            inset: 0;
+
+            cursor: pointer;
+
+            background: #cbd5e1;
+
+            border-radius: 999px;
+
+            transition: 0.2s ease;
+
+        }
+
+
+        .notification-toggle-slider::before {
+
+            content: "";
+
+            position: absolute;
+
+            width: 22px;
+
+            height: 22px;
+
+            left: 4px;
+
+            top: 4px;
+
+            background: #ffffff;
+
+            border-radius: 50%;
+
+            box-shadow: 0 2px 5px rgba(15, 23, 42, 0.18);
+
+            transition: 0.2s ease;
+
+        }
+
+
+        .notification-toggle input:checked
+        + .notification-toggle-slider {
+
+            background: #2563eb;
+
+        }
+
+
+        .notification-toggle input:checked
+        + .notification-toggle-slider::before {
+
+            transform: translateX(22px);
+
+        }
+
+
+        /* =====================================================
+           SAVE AREA
+           ===================================================== */
+
+        .technician-notification-preferences-save {
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: flex-end;
+
+            padding: 22px 26px;
+
+            background: #f8fafc;
+
+            border-top: 1px solid #e2e8f0;
+
+        }
+
+
+        .technician-notification-save-btn {
+
+            min-height: 44px;
+
+            padding: 0 22px;
+
+            border: 0;
+
+            border-radius: 10px;
+
+            background: linear-gradient(
+                135deg,
+                #2563eb,
+                #4f46e5
+            );
+
+            color: #ffffff;
+
+            font-size: 13px;
+
+            font-weight: 800;
+
+            cursor: pointer;
+
+            box-shadow:
+                0 6px 15px rgba(37, 99, 235, 0.20);
+
+            transition: 0.2s ease;
+
+        }
+
+
+        .technician-notification-save-btn:hover {
+
+            transform: translateY(-1px);
+
+            box-shadow:
+                0 9px 20px rgba(37, 99, 235, 0.28);
+
+        }
+
+
+        /* =====================================================
+           BACK BUTTON
+           ===================================================== */
+
+        .technician-notification-preferences-footer {
+
+            margin-top: 22px;
+
+            display: flex;
+
+            justify-content: flex-end;
+
+        }
+
+
+        .technician-notification-preferences-back {
+
+            min-height: 43px;
+
+            padding: 0 20px;
+
+            display: inline-flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            gap: 8px;
+
+            border-radius: 10px;
+
+            background: #ffffff;
+
+            border: 1px solid #dbe3ec;
+
+            color: #475569;
+
+            font-size: 13px;
+
+            font-weight: 800;
+
+            text-decoration: none;
+
+            box-shadow:
+                0 4px 12px rgba(15, 23, 42, 0.05);
+
+            transition: 0.2s ease;
+
+        }
+
+
+        .technician-notification-preferences-back:hover {
+
+            background: #f1f5f9;
+
+            border-color: #cbd5e1;
+
+            transform: translateY(-1px);
+
+        }
+
+
+        /* =====================================================
+           MOBILE
+           ===================================================== */
+
+        @media (max-width: 600px) {
+
+            .technician-notification-preferences-page {
+
+                padding: 25px 15px 40px;
+
+            }
+
+
+            .technician-notification-preferences-header h1 {
+
+                font-size: 28px;
+
+            }
+
+
+            .technician-notification-preferences-card-header {
+
+                padding: 20px;
+
+            }
+
+
+            .technician-notification-preferences-list {
+
+                padding: 5px 20px;
+
+            }
+
+
+            .technician-notification-preference {
+
+                gap: 14px;
+
+            }
+
+
+            .technician-notification-preference-text strong {
+
+                font-size: 14px;
+
+            }
+
+
+            .technician-notification-preference-text span {
+
+                font-size: 12px;
+
+            }
+
+
+            .technician-notification-preferences-save {
+
+                padding: 18px 20px;
+
+            }
+
+
+            .technician-notification-save-btn {
+
+                width: 100%;
+
+            }
+
+        }
+
+        /* =========================================================
+   TECHNICIAN NOTIFICATION PREFERENCES - THEME FIX
+   ========================================================= */
+
+/* ---------- LIGHT MODE ---------- */
+
+html[data-theme="light"] body,
+body.technician-light-mode {
+    background: #f6f8fc !important;
+    color: #1e293b !important;
+}
+
+html[data-theme="light"] .technician-notification-preferences-page {
+    background: #f6f8fc !important;
+    color: #1e293b !important;
+}
+
+html[data-theme="light"] .technician-notification-preferences-card {
+    background: #ffffff !important;
+    border-color: #e2e8f0 !important;
+}
+
+html[data-theme="light"] .technician-notification-preferences-card-header {
+    border-bottom-color: #edf2f7 !important;
+}
+
+html[data-theme="light"] .technician-notification-preferences-card-header h2 {
+    color: #111827 !important;
+}
+
+html[data-theme="light"] .technician-notification-preferences-card-header p {
+    color: #64748b !important;
+}
+
+html[data-theme="light"] .technician-notification-preference {
+    border-bottom-color: #edf2f7 !important;
+}
+
+html[data-theme="light"] .technician-notification-preference-text strong {
+    color: #111827 !important;
+}
+
+html[data-theme="light"] .technician-notification-preference-text span {
+    color: #64748b !important;
+}
+
+html[data-theme="light"] .technician-notification-preference-icon {
+    background: #f8fafc !important;
+    border-color: #e2e8f0 !important;
+}
+
+html[data-theme="light"] .technician-notification-preferences-save {
+    background: #f8fafc !important;
+    border-top-color: #e2e8f0 !important;
+}
+
+html[data-theme="light"] .technician-notification-preferences-back {
+    background: #ffffff !important;
+    border-color: #dbe3ec !important;
+    color: #475569 !important;
+}
+
+
+/* ---------- DARK MODE ---------- */
+
+html[data-theme="dark"] body,
+body.technician-dark-mode {
+    background: #0f172a !important;
+    color: #e2e8f0 !important;
+}
+
+html[data-theme="dark"] .technician-notification-preferences-page {
+    background: #0f172a !important;
+    color: #e2e8f0 !important;
+}
+
+html[data-theme="dark"] .technician-notification-preferences-header h1 {
+    color: #f8fafc !important;
+}
+
+html[data-theme="dark"] .technician-notification-preferences-header p {
+    color: #94a3b8 !important;
+}
+
+html[data-theme="dark"] .technician-notification-preferences-label {
+    color: #60a5fa !important;
+}
+
+html[data-theme="dark"] .technician-notification-preferences-card {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25) !important;
+}
+
+html[data-theme="dark"] .technician-notification-preferences-card-header {
+    border-bottom-color: #334155 !important;
+}
+
+html[data-theme="dark"] .technician-notification-preferences-card-icon {
+    background: #172554 !important;
+}
+
+html[data-theme="dark"] .technician-notification-preferences-card-header h2 {
+    color: #f8fafc !important;
+}
+
+html[data-theme="dark"] .technician-notification-preferences-card-header p {
+    color: #94a3b8 !important;
+}
+
+html[data-theme="dark"] .technician-notification-preference {
+    border-bottom-color: #334155 !important;
+}
+
+html[data-theme="dark"] .technician-notification-preference-text strong {
+    color: #f8fafc !important;
+}
+
+html[data-theme="dark"] .technician-notification-preference-text span {
+    color: #94a3b8 !important;
+}
+
+html[data-theme="dark"] .technician-notification-preference-icon {
+    background: #172033 !important;
+    border-color: #334155 !important;
+}
+
+html[data-theme="dark"] .notification-toggle-slider {
+    background: #475569 !important;
+}
+
+html[data-theme="dark"] .notification-toggle-slider::before {
+    background: #f8fafc !important;
+}
+
+html[data-theme="dark"]
+.notification-toggle input:checked
++ .notification-toggle-slider {
+    background: #2563eb !important;
+}
+
+html[data-theme="dark"] .technician-notification-preferences-save {
+    background: #172033 !important;
+    border-top-color: #334155 !important;
+}
+
+html[data-theme="dark"] .technician-notification-preferences-back {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    color: #e2e8f0 !important;
+}
+
+html[data-theme="dark"] .technician-notification-preferences-back:hover {
+    background: #273449 !important;
+}
+
+
+/* =========================================================
+   SYSTEM MODE
+   ========================================================= */
+
+@media (prefers-color-scheme: dark) {
+
+    html[data-theme="system"] body {
+        background: #0f172a !important;
+        color: #e2e8f0 !important;
+    }
+
+    html[data-theme="system"]
+    .technician-notification-preferences-page {
+        background: #0f172a !important;
+        color: #e2e8f0 !important;
+    }
+
+    html[data-theme="system"]
+    .technician-notification-preferences-header h1 {
+        color: #f8fafc !important;
+    }
+
+    html[data-theme="system"]
+    .technician-notification-preferences-header p {
+        color: #94a3b8 !important;
+    }
+
+    html[data-theme="system"]
+    .technician-notification-preferences-label {
+        color: #60a5fa !important;
+    }
+
+    html[data-theme="system"]
+    .technician-notification-preferences-card {
+        background: #1e293b !important;
+        border-color: #334155 !important;
+    }
+
+    html[data-theme="system"]
+    .technician-notification-preferences-card-header {
+        border-bottom-color: #334155 !important;
+    }
+
+    html[data-theme="system"]
+    .technician-notification-preferences-card-header h2 {
+        color: #f8fafc !important;
+    }
+
+    html[data-theme="system"]
+    .technician-notification-preferences-card-header p {
+        color: #94a3b8 !important;
+    }
+
+    html[data-theme="system"]
+    .technician-notification-preference {
+        border-bottom-color: #334155 !important;
+    }
+
+    html[data-theme="system"]
+    .technician-notification-preference-text strong {
+        color: #f8fafc !important;
+    }
+
+    html[data-theme="system"]
+    .technician-notification-preference-text span {
+        color: #94a3b8 !important;
+    }
+
+    html[data-theme="system"]
+    .technician-notification-preference-icon {
+        background: #172033 !important;
+        border-color: #334155 !important;
+    }
+
+    html[data-theme="system"]
+    .technician-notification-preferences-save {
+        background: #172033 !important;
+        border-top-color: #334155 !important;
+    }
+
+    html[data-theme="system"]
+    .technician-notification-preferences-back {
+        background: #1e293b !important;
+        border-color: #334155 !important;
+        color: #e2e8f0 !important;
+    }
+}
+
+
+/* =========================================================
+   SYSTEM MODE - LIGHT
+   ========================================================= */
+
+@media (prefers-color-scheme: light) {
+
+    html[data-theme="system"] body {
+        background: #f6f8fc !important;
+        color: #1e293b !important;
+    }
+
+    html[data-theme="system"]
+    .technician-notification-preferences-page {
+        background: #f6f8fc !important;
+        color: #1e293b !important;
+    }
+
+    html[data-theme="system"]
+    .technician-notification-preferences-card {
+        background: #ffffff !important;
+        border-color: #e2e8f0 !important;
+    }
+
+    html[data-theme="system"]
+    .technician-notification-preferences-card-header h2 {
+        color: #111827 !important;
+    }
+
+    html[data-theme="system"]
+    .technician-notification-preferences-card-header p {
+        color: #64748b !important;
+    }
+
+    html[data-theme="system"]
+    .technician-notification-preference {
+        border-bottom-color: #edf2f7 !important;
+    }
+
+    html[data-theme="system"]
+    .technician-notification-preference-text strong {
+        color: #111827 !important;
+    }
+
+    html[data-theme="system"]
+    .technician-notification-preference-text span {
+        color: #64748b !important;
+    }
+
+    html[data-theme="system"]
+    .technician-notification-preference-icon {
+        background: #f8fafc !important;
+        border-color: #e2e8f0 !important;
+    }
+
+    html[data-theme="system"]
+    .technician-notification-preferences-save {
+        background: #f8fafc !important;
+        border-top-color: #e2e8f0 !important;
+    }
+
+    html[data-theme="system"]
+    .technician-notification-preferences-back {
+        background: #ffffff !important;
+        border-color: #dbe3ec !important;
+        color: #475569 !important;
+    }
+}
+
+    </style>
+
+</head>
+
+
+<body>
+
+<div class="technician-notification-preferences-page">
+
+    <main class="technician-notification-preferences-container">
+
+
+        <!-- =================================================
+             HEADER
+             ================================================= -->
+
+        <header class="technician-notification-preferences-header">
+
+            <span class="technician-notification-preferences-label">
+                TECHNICIAN PORTAL
+            </span>
+
+            <h1>
+                🔔 Notification Preferences
+            </h1>
+
+            <p>
+                Choose which notifications you want to receive
+                on your technician account.
+            </p>
+
+        </header>
+
+
+        <!-- =================================================
+             SETTINGS CARD
+             ================================================= -->
+
+        <section class="technician-notification-preferences-card">
+
+
+            <!-- CARD HEADER -->
+
+            <div class="technician-notification-preferences-card-header">
+
+                <div class="technician-notification-preferences-card-icon">
+                    🔔
+                </div>
+
+                <div>
+
+                    <h2>
+                        Notification Settings
+                    </h2>
+
+                    <p>
+                        Manage your notification preferences.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <!-- SETTINGS FORM -->
+
+            <form
+                method="POST"
+                action="{{ url_for('technician_notification_preferences') }}"
+            >
+
+                <div class="technician-notification-preferences-list">
+
+
+                    <!-- =================================================
+                         REPAIR REQUEST NOTIFICATIONS
+                         ================================================= -->
+
+                    <div class="technician-notification-preference">
+
+                        <div class="technician-notification-preference-info">
+
+                            <div class="technician-notification-preference-icon">
+                                🔧
+                            </div>
+
+                            <div class="technician-notification-preference-text">
+
+                                <strong>
+                                    Repair Request Notifications
+                                </strong>
+
+                                <span>
+                                    Receive notifications when new repair
+                                    requests are assigned to you.
+                                </span>
+
+                            </div>
+
+                        </div>
+
+
+                        <label class="notification-toggle">
+
+                            <input
+                                type="checkbox"
+                                name="repair_request_notifications"
+                                {% if preferences.repair_request_notifications %}
+                                    checked
+                                {% endif %}
+                            >
+
+                            <span class="notification-toggle-slider"></span>
+
+                        </label>
+
+                    </div>
+
+
+                    <!-- =================================================
+                         DASHBOARD NOTIFICATIONS
+                         ================================================= -->
+
+                    <div class="technician-notification-preference">
+
+                        <div class="technician-notification-preference-info">
+
+                            <div class="technician-notification-preference-icon">
+                                📊
+                            </div>
+
+                            <div class="technician-notification-preference-text">
+
+                                <strong>
+                                    Dashboard Notifications
+                                </strong>
+
+                                <span>
+                                    Receive important activity updates
+                                    related to your technician dashboard.
+                                </span>
+
+                            </div>
+
+                        </div>
+
+
+                        <label class="notification-toggle">
+
+                            <input
+                                type="checkbox"
+                                name="dashboard_notifications"
+                                {% if preferences.dashboard_notifications %}
+                                    checked
+                                {% endif %}
+                            >
+
+                            <span class="notification-toggle-slider"></span>
+
+                        </label>
+
+                    </div>
+
+
+                    <!-- =================================================
+                         IMPORTANT UPDATES
+                         ================================================= -->
+
+                    <div class="technician-notification-preference">
+
+                        <div class="technician-notification-preference-info">
+
+                            <div class="technician-notification-preference-icon">
+                                🔔
+                            </div>
+
+                            <div class="technician-notification-preference-text">
+
+                                <strong>
+                                    Important Updates
+                                </strong>
+
+                                <span>
+                                    Receive important account and system
+                                    updates from Smart Repair.
+                                </span>
+
+                            </div>
+
+                        </div>
+
+
+                        <label class="notification-toggle">
+
+                            <input
+                                type="checkbox"
+                                name="important_updates"
+                                {% if preferences.important_updates %}
+                                    checked
+                                {% endif %}
+                            >
+
+                            <span class="notification-toggle-slider"></span>
+
+                        </label>
+
+                    </div>
+
+
+                </div>
+
+
+                <!-- =================================================
+                     SAVE BUTTON
+                     ================================================= -->
+
+                <div class="technician-notification-preferences-save">
+
+                    <button
+                        type="submit"
+                        class="technician-notification-save-btn"
+                    >
+                        💾 Save Preferences
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+
+        <!-- =================================================
+             BACK TO SETTINGS
+             ================================================= -->
+
+        <div class="technician-notification-preferences-footer">
+
+            <a
+                href="{{ url_for('technician_settings') }}"
+                class="technician-notification-preferences-back"
+            >
+                ← Back to Settings
+            </a>
+
+        </div>
+
+
+    </main>
+
+</div>
+
+</body>
+
+</html>

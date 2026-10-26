@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        Repair Services | Smart Repair System
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+<style>
+/* =========================================================
+   CUSTOMER - REPAIR SERVICES
+   FINAL COMPACT PROFESSIONAL DESIGN
+   ========================================================= */
+
+#servicesGrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 485px));
+    justify-content: space-between;
+    gap: 14px;
+    align-items: start;
+}
+
+
+/* =========================================================
+   SERVICE CARD
+   ========================================================= */
+
+.repair-service-card {
+    width: 100%;
+    max-width: 450px;
+
+    min-height: 0 !important;
+    height: auto !important;
+
+    display: flex;
+    flex-direction: column;
+
+    align-self: start;
+    box-sizing: border-box;
+
+    gap: 0 !important;
+}
+
+/* =========================================================
+   CARD TOP
+   ========================================================= */
+
+.repair-service-card .device-card-top {
+    margin-bottom: 3px !important;
+}
+
+
+/* =========================================================
+   SERVICE TITLE
+   ========================================================= */
+
+.repair-service-card h3 {
+    margin-top: 0 !important;
+    margin-bottom: 3px !important;
+    line-height: 1.2;
+}
+
+
+/* =========================================================
+   CATEGORY / DESCRIPTION
+   ========================================================= */
+
+.repair-service-card .device-type {
+    margin-top: 0 !important;
+    margin-bottom: 2px !important;
+    line-height: 1.25;
+}
+
+
+/* =========================================================
+   TECHNICIAN CONTACT
+   ========================================================= */
+
+.repair-service-card .technician-contact-box {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+
+    padding: 8px 12px !important;
+
+    background: #f8f9fc;
+    border: 1px solid #e1e6ef;
+    border-radius: 10px;
+
+    box-sizing: border-box;
+}
+
+
+/* Contact heading */
+
+.repair-service-card .technician-contact-title {
+    font-size: 12px;
+    font-weight: 700;
+
+    letter-spacing: 0.35px;
+
+    margin-bottom: 4px !important;
+}
+
+
+/* Contact rows */
+
+.repair-service-card .technician-contact-row {
+    display: flex;
+    align-items: center;
+
+    gap: 7px;
+
+    min-height: 29px !important;
+}
+
+.repair-service-card
+.technician-contact-row
++ .technician-contact-row {
+    margin-top: 0 !important;
+}
+
+
+/* Contact icon */
+
+.repair-service-card .technician-contact-icon {
+    width: 27px !important;
+    height: 27px !important;
+    min-width: 27px !important;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 7px;
+}
+
+
+/* Contact label */
+
+.repair-service-card .technician-contact-label {
+    width: 45px;
+    min-width: 45px;
+
+    font-size: 13px;
+}
+
+
+/* Contact value */
+
+.repair-service-card .technician-contact-value {
+    margin-left: auto;
+
+    font-size: 13px;
+    font-weight: 600;
+
+    text-align: right;
+
+    overflow-wrap: anywhere;
+}
+
+
+/* =========================================================
+   SERVICE DETAILS
+   ========================================================= */
+
+.repair-service-card .device-details {
+    margin-top: 6px !important;
+    padding-top: 0 !important;
+
+    flex: 0 0 auto;
+}
+
+
+.repair-service-card .device-detail-row {
+    min-height: 30px !important;
+}
+
+
+/* =========================================================
+   REQUEST REPAIR BUTTON
+   ========================================================= */
+
+.repair-service-card .device-actions {
+    margin-top: 7px !important;
+    padding-top: 0 !important;
+}
+
+
+.repair-service-card .repair-device-button {
+    width: 100%;
+    min-height: 43px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    box-sizing: border-box;
+}
+
+
+/* =========================================================
+   PREVENT UNNECESSARY STRETCHING
+   ========================================================= */
+
+.repair-service-card,
+.repair-service-card > * {
+    flex-shrink: 0;
+}
+
+
+/* =========================================================
+   DESKTOP
+   ========================================================= */
+
+@media (min-width: 901px) {
+
+    #servicesGrid {
+        grid-template-columns: repeat(2, minmax(0, 485px));
+        justify-content: space-between;
+        gap: 14px;
+    }
+
+}
+
+
+/* =========================================================
+   TABLET
+   ========================================================= */
+
+@media (max-width: 1100px) and (min-width: 901px) {
+
+    #servicesGrid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+    }
+
+    .repair-service-card {
+        max-width: none;
+    }
+
+}
+
+
+/* =========================================================
+   MOBILE
+   ========================================================= */
+
+@media (max-width: 900px) {
+
+    #servicesGrid {
+        grid-template-columns: 1fr !important;
+        gap: 14px;
+    }
+
+    .repair-service-card {
+        width: 100%;
+        max-width: none;
+    }
+
+}
+
+
+/* =========================================================
+   SMALL MOBILE
+   ========================================================= */
+
+@media (max-width: 600px) {
+
+    .repair-service-card .technician-contact-row {
+        gap: 6px;
+    }
+
+    .repair-service-card .technician-contact-label {
+        width: 44px;
+        min-width: 44px;
+    }
+
+    .repair-service-card .technician-contact-value {
+        font-size: 12.5px;
+    }
+
+}
+</style>
+
+</head>
+
+
+<body class="devices-page">
+
+
+<div class="devices-wrapper">
+
+
+    <!-- =====================================================
+         HEADER
+         ===================================================== -->
+
+    <div class="devices-header">
+
+        <div>
+
+            <span class="page-badge">
+                REPAIR SERVICES
+            </span>
+
+            <h1>
+                Find Repair Services
+            </h1>
+
+            <p>
+                Choose the right repair service for your electronic device.
+            </p>
+
+        </div>
+
+
+        <div class="device-header-icon">
+            🔧
+        </div>
+
+    </div>
+
+
+
+    <!-- =====================================================
+         SEARCH
+         ===================================================== -->
+
+    <div class="devices-section">
+
+        <div class="section-heading">
+
+            <div>
+
+                <h2>
+                    Search Services
+                </h2>
+
+                <p>
+                    Search for a repair service, category or technician.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="repair-search-wrapper">
+
+            <input
+                type="text"
+                id="repairSearch"
+                class="repair-search-input"
+                placeholder="🔍 Search repair services..."
+                autocomplete="off"
+            >
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =====================================================
+         AVAILABLE TECHNICIAN SERVICES
+         ===================================================== -->
+
+    <div class="devices-section">
+
+        <div class="section-heading">
+
+            <div>
+
+                <h2>
+                    Available Services
+                </h2>
+
+                <p>
+                    Choose a service from a technician.
+                </p>
+
+            </div>
+
+
+            <span class="device-count">
+
+                {{ technician_services|length }}
+
+                Services
+
+            </span>
+
+        </div>
+
+
+
+        <!-- =================================================
+             SERVICES GRID
+             ================================================= -->
+
+        <div
+            class="devices-grid"
+            id="servicesGrid"
+        >
+
+
+            {% for service in technician_services %}
+
+
+                <!-- =========================================
+                     ONE TECHNICIAN SERVICE
+                     ========================================= -->
+
+                <div
+                    class="professional-device-card repair-service-card"
+
+                    data-search="
+                        {{ service.service_name }}
+                        {{ service.category }}
+                        {{ service.description or '' }}
+                        {{ service.service_area or '' }}
+                        {{ service.technician_name or '' }}
+                        {{ service.technician_email or '' }}
+                        {{ service.technician_phone or '' }}
+                    "
+                >
+
+
+                    <!-- =====================================
+                         TOP
+                         ===================================== -->
+
+                    <div class="device-card-top">
+
+                        <div class="device-type-icon">
+                            🔧
+                        </div>
+
+
+                        <span class="device-status">
+                            ● Available
+                        </span>
+
+                    </div>
+
+
+
+                    <!-- =====================================
+                         SERVICE NAME
+                         ===================================== -->
+
+                    <h3>
+                        {{ service.service_name }}
+                    </h3>
+
+
+
+                    <!-- =====================================
+                         CATEGORY
+                         ===================================== -->
+
+                    <p class="device-type">
+                        {{ service.category }}
+                    </p>
+
+
+
+                    <!-- =====================================
+                         DESCRIPTION
+                         ===================================== -->
+
+                    {% if service.description %}
+
+                        <p class="device-type">
+                            {{ service.description }}
+                        </p>
+
+                    {% endif %}
+
+
+
+                    <!-- =====================================
+                         TECHNICIAN CONTACT
+                         ===================================== -->
+
+                    <div class="technician-contact-box">
+
+
+                        <div class="technician-contact-title">
+
+                            Technician Contact
+
+                        </div>
+
+
+
+                        <!-- NAME -->
+
+                        <div class="technician-contact-row">
+
+                            <div class="technician-contact-icon">
+                                👤
+                            </div>
+
+                            <span class="technician-contact-label">
+                                Name
+                            </span>
+
+                            <strong class="technician-contact-value">
+                                {{ service.technician_name }}
+                            </strong>
+
+                        </div>
+
+
+
+                        <!-- EMAIL -->
+
+                        <div class="technician-contact-row">
+
+                            <div class="technician-contact-icon">
+                                ✉️
+                            </div>
+
+                            <span class="technician-contact-label">
+                                Email
+                            </span>
+
+                            <strong class="technician-contact-value">
+
+                                {% if service.technician_email %}
+
+                                    <a
+                                        href="mailto:{{ service.technician_email }}"
+                                    >
+                                        {{ service.technician_email }}
+                                    </a>
+
+                                {% else %}
+
+                                    Not available
+
+                                {% endif %}
+
+                            </strong>
+
+                        </div>
+
+
+
+                        <!-- PHONE -->
+
+                        <div class="technician-contact-row">
+
+                            <div class="technician-contact-icon">
+                                📞
+                            </div>
+
+                            <span class="technician-contact-label">
+                                Phone
+                            </span>
+
+                            <strong class="technician-contact-value">
+
+                                {% if service.technician_phone %}
+
+                                    <a
+                                        href="tel:{{ service.technician_phone }}"
+                                    >
+                                        {{ service.technician_phone }}
+                                    </a>
+
+                                {% else %}
+
+                                    Not available
+
+                                {% endif %}
+
+                            </strong>
+
+                        </div>
+
+
+                    </div>
+
+
+
+                    <!-- =====================================
+                         SERVICE DETAILS
+                         ===================================== -->
+
+                    <div class="device-details">
+
+
+                        <!-- SERVICE CHARGE -->
+
+                        <div class="device-detail-row">
+
+                            <span>
+                                💰 Service Charge
+                            </span>
+
+                            <strong>
+                                ₹{{ service.service_charge }}
+                            </strong>
+
+                        </div>
+
+
+
+                        <!-- ESTIMATED TIME -->
+
+                        {% if service.estimated_time %}
+
+                            <div class="device-detail-row">
+
+                                <span>
+                                    ⏱ Estimated Time
+                                </span>
+
+                                <strong>
+                                    {{ service.estimated_time }}
+                                </strong>
+
+                            </div>
+
+                        {% endif %}
+
+
+
+                        <!-- SERVICE AREA -->
+
+                        {% if service.service_area %}
+
+                            <div class="device-detail-row">
+
+                                <span>
+                                    📍 Service Area
+                                </span>
+
+                                <strong>
+                                    {{ service.service_area }}
+                                </strong>
+
+                            </div>
+
+                        {% endif %}
+
+
+
+                        <!-- AVAILABILITY -->
+
+                        {% if service.availability %}
+
+                            <div class="device-detail-row">
+
+                                <span>
+                                    📅 Availability
+                                </span>
+
+                                <strong>
+                                    {{ service.availability }}
+                                </strong>
+
+                            </div>
+
+                        {% endif %}
+
+
+                    </div>
+
+
+
+                    <!-- =====================================
+                         REQUEST REPAIR
+                         
+                         IMPORTANT:
+                         CUSTOMER ROUTE = create_repair_request
+                         
+                         NOT:
+                         start_repair_request
+                         ===================================== -->
+
+                    <div class="device-actions">
+
+                        <a
+                            href="{{ url_for(
+                                'create_repair_request',
+                                service_id=service.service_id,
+                                technician_id=service.technician_id,
+                                service_name=service.service_name
+                            ) }}"
+
+                            class="repair-device-button"
+                        >
+
+                            Request Repair →
+
+                        </a>
+
+                    </div>
+
+
+                </div>
+
+
+            {% endfor %}
+
+
+        </div>
+
+
+
+        <!-- =================================================
+             NO SERVICES
+             ================================================= -->
+
+        {% if technician_services|length == 0 %}
+
+            <div
+                class="professional-empty-state"
+            >
+
+                <div class="empty-device-icon">
+                    🔧
+                </div>
+
+                <h2>
+                    No Repair Services Available
+                </h2>
+
+                <p>
+                    No active technician services are currently available.
+                    Please check again later.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+
+
+        <!-- =================================================
+             NO SEARCH RESULT
+             ================================================= -->
+
+        <div
+            id="noServices"
+            class="professional-empty-state"
+            style="display: none;"
+        >
+
+            <div class="empty-device-icon">
+                🔍
+            </div>
+
+            <h2>
+                No Service Found
+            </h2>
+
+            <p>
+                We couldn't find a repair service matching your search.
+            </p>
+
+        </div>
+
+
+    </div>
+
+
+
+    <!-- =====================================================
+         BACK TO DASHBOARD
+         ===================================================== -->
+
+    <div class="devices-footer">
+
+        <a
+            href="{{ url_for('customer_dashboard') }}"
+            class="back-dashboard-button"
+        >
+
+            ← Back to Dashboard
+
+        </a>
+
+    </div>
+
+
+</div>
+
+
+
+<!-- =========================================================
+     SEARCH JAVASCRIPT
+     ========================================================= -->
+
+<script>
+
+    const searchInput =
+        document.getElementById("repairSearch");
+
+
+    const serviceCards =
+        document.querySelectorAll(".repair-service-card");
+
+
+    const noServices =
+        document.getElementById("noServices");
+
+
+
+    if (searchInput) {
+
+        searchInput.addEventListener(
+            "input",
+            function () {
+
+                const searchText =
+                    this.value.toLowerCase().trim();
+
+
+                let visibleCount = 0;
+
+
+
+                serviceCards.forEach(
+                    function (card) {
+
+                        const searchData =
+                            card.dataset.search.toLowerCase();
+
+
+
+                        if (
+                            searchText === "" ||
+                            searchData.includes(searchText)
+                        ) {
+
+                            card.style.display = "";
+
+                            visibleCount++;
+
+                        }
+
+                        else {
+
+                            card.style.display = "none";
+
+                        }
+
+                    }
+                );
+
+
+
+                if (
+                    visibleCount === 0 &&
+                    searchText !== ""
+                ) {
+
+                    noServices.style.display = "block";
+
+                }
+
+                else {
+
+                    noServices.style.display = "none";
+
+                }
+
+            }
+        );
+
+    }
+
+</script>
+
+
+</body>
+
+</html>

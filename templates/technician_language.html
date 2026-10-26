@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        Language | Smart Repair Technician Portal
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+    <style>
+
+        /* =====================================================
+           TECHNICIAN LANGUAGE PAGE
+           ===================================================== */
+
+        .technician-language-page {
+            min-height: 100vh;
+            background: #f6f8fc;
+            color: #1e293b;
+            padding: 50px 30px 60px;
+            box-sizing: border-box;
+        }
+
+
+        /* =====================================================
+           CONTAINER
+           ===================================================== */
+
+        .technician-language-container {
+            width: min(900px, 100%);
+            margin: 0 auto;
+        }
+
+
+        /* =====================================================
+           HEADER
+           ===================================================== */
+
+        .technician-language-header {
+            margin-bottom: 30px;
+        }
+
+        .technician-language-label {
+            display: inline-block;
+            margin-bottom: 9px;
+
+            color: #2563eb;
+
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1.2px;
+
+            text-transform: uppercase;
+        }
+
+        .technician-language-header h1 {
+            margin: 0;
+
+            color: #111827;
+
+            font-size: 34px;
+            font-weight: 800;
+            letter-spacing: -0.8px;
+        }
+
+        .technician-language-header p {
+            margin: 10px 0 0;
+
+            color: #64748b;
+
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+
+        /* =====================================================
+           LANGUAGE CARD
+           ===================================================== */
+
+        .technician-language-card {
+            width: 100%;
+
+            background: #ffffff;
+
+            border: 1px solid #e2e8f0;
+            border-radius: 20px;
+
+            overflow: hidden;
+
+            box-shadow:
+                0 12px 30px rgba(15, 23, 42, 0.07);
+        }
+
+
+        /* =====================================================
+           LANGUAGE OPTION
+           ===================================================== */
+
+        .technician-language-option {
+            width: 100%;
+            min-height: 112px;
+
+            padding: 25px 27px;
+
+            display: flex;
+            align-items: center;
+
+            gap: 19px;
+
+            background: #ffffff;
+
+            border: 0;
+            border-bottom: 1px solid #e2e8f0;
+
+            color: inherit;
+
+            text-align: left;
+
+            cursor: pointer;
+
+            box-sizing: border-box;
+
+            transition:
+                background 0.2s ease,
+                transform 0.2s ease;
+        }
+
+        .technician-language-option:last-child {
+            border-bottom: 0;
+        }
+
+        .technician-language-option:hover {
+            background: #f8fafc;
+        }
+
+
+        /* =====================================================
+           LANGUAGE ICON
+           ===================================================== */
+
+        .technician-language-icon {
+            width: 58px;
+            height: 58px;
+
+            flex: 0 0 58px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            border-radius: 16px;
+
+            background: #eff6ff;
+
+            font-size: 27px;
+        }
+
+
+        /* =====================================================
+           LANGUAGE TEXT
+           ===================================================== */
+
+        .technician-language-text {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .technician-language-text strong {
+            display: block;
+
+            margin-bottom: 6px;
+
+            color: #111827;
+
+            font-size: 17px;
+            font-weight: 800;
+        }
+
+        .technician-language-text span {
+            display: block;
+
+            color: #64748b;
+
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+
+        /* =====================================================
+           ARROW
+           ===================================================== */
+
+        .technician-language-arrow {
+            width: 40px;
+            height: 40px;
+
+            flex: 0 0 40px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            border-radius: 11px;
+
+            background: #f1f5f9;
+
+            color: #64748b;
+
+            font-size: 18px;
+            font-weight: 800;
+
+            transition: 0.2s ease;
+        }
+
+        .technician-language-option:hover
+        .technician-language-arrow {
+
+            background: #dbeafe;
+
+            color: #2563eb;
+
+            transform: translateX(3px);
+        }
+
+
+        /* =====================================================
+           SELECTED LANGUAGE
+           ===================================================== */
+
+        .technician-language-option.selected {
+            background: #f8fbff;
+        }
+
+        .technician-language-option.selected
+        .technician-language-icon {
+
+            background: #dbeafe;
+        }
+
+        .technician-language-option.selected
+        .technician-language-arrow {
+
+            background: #2563eb;
+
+            color: #ffffff;
+        }
+
+
+        /* =====================================================
+           BACK BUTTON
+           ===================================================== */
+
+        .technician-language-footer {
+            margin-top: 24px;
+
+            display: flex;
+
+            justify-content: flex-end;
+        }
+
+        .technician-language-back {
+            min-height: 44px;
+
+            padding: 0 20px;
+
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+
+            gap: 8px;
+
+            border-radius: 11px;
+
+            background: #ffffff;
+
+            border: 1px solid #dbe3ec;
+
+            color: #475569;
+
+            font-size: 13px;
+            font-weight: 800;
+
+            text-decoration: none;
+
+            box-shadow:
+                0 4px 12px rgba(15, 23, 42, 0.05);
+
+            transition: 0.2s ease;
+        }
+
+        .technician-language-back:hover {
+
+            background: #f1f5f9;
+
+            border-color: #cbd5e1;
+
+            color: #1e293b;
+
+            transform: translateY(-1px);
+        }
+
+
+        /* =====================================================
+           MOBILE
+           ===================================================== */
+
+        @media (max-width: 600px) {
+
+            .technician-language-page {
+                padding: 30px 15px 40px;
+            }
+
+            .technician-language-header h1 {
+                font-size: 28px;
+            }
+
+            .technician-language-option {
+                min-height: 98px;
+
+                padding: 19px 16px;
+
+                gap: 14px;
+            }
+
+            .technician-language-icon {
+                width: 48px;
+                height: 48px;
+
+                flex-basis: 48px;
+
+                border-radius: 13px;
+
+                font-size: 22px;
+            }
+
+            .technician-language-text strong {
+                font-size: 15px;
+            }
+
+            .technician-language-text span {
+                font-size: 12px;
+            }
+
+            .technician-language-arrow {
+                width: 34px;
+                height: 34px;
+
+                flex-basis: 34px;
+
+                font-size: 16px;
+            }
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+    <div class="technician-language-page">
+
+        <main class="technician-language-container">
+
+
+            <!-- =================================================
+                 HEADER
+                 ================================================= -->
+
+            <header class="technician-language-header">
+
+                <span class="technician-language-label">
+                    TECHNICIAN PORTAL
+                </span>
+
+                <h1>
+                    🌐 Language
+                </h1>
+
+                <p>
+                    Select your technician portal language.
+                </p>
+
+            </header>
+
+
+            <!-- =================================================
+                 LANGUAGE OPTIONS
+                 ================================================= -->
+
+            <section class="technician-language-card">
+
+
+                <!-- ENGLISH -->
+
+                <button
+                    type="button"
+                    class="technician-language-option"
+                    data-language="English"
+                    onclick="selectLanguage('English')"
+                >
+
+                    <div class="technician-language-icon">
+                        EN
+                    </div>
+
+                    <div class="technician-language-text">
+
+                        <strong>
+                            English
+                        </strong>
+
+                        <span>
+                            Use English throughout the technician portal.
+                        </span>
+
+                    </div>
+
+                    <div class="technician-language-arrow">
+                        →
+                    </div>
+
+                </button>
+
+
+                <!-- HINDI -->
+
+                <button
+                    type="button"
+                    class="technician-language-option"
+                    data-language="Hindi"
+                    onclick="selectLanguage('Hindi')"
+                >
+
+                    <div class="technician-language-icon">
+                        HI
+                    </div>
+
+                    <div class="technician-language-text">
+
+                        <strong>
+                            Hindi
+                        </strong>
+
+                        <span>
+                            Use Hindi throughout the technician portal.
+                        </span>
+
+                    </div>
+
+                    <div class="technician-language-arrow">
+                        →
+                    </div>
+
+                </button>
+
+
+            </section>
+
+
+            <!-- =================================================
+                 BACK TO SETTINGS
+                 ================================================= -->
+
+            <div class="technician-language-footer">
+
+                <a
+                    href="{{ url_for('technician_settings') }}"
+                    class="technician-language-back"
+                >
+                    ← Back to Settings
+                </a>
+
+            </div>
+
+
+        </main>
+
+    </div>
+
+
+    <!-- =====================================================
+         LANGUAGE FUNCTIONALITY
+         ===================================================== -->
+
+    <script>
+
+function selectLanguage(language) {
+
+    // Save selected language
+    localStorage.setItem(
+        "technician_language",
+        language
+    );
+
+    // Update selected button
+    updateSelectedLanguage();
+
+    // Change page language
+    applyLanguage(language);
+}
+
+
+function updateSelectedLanguage() {
+
+    const savedLanguage =
+        localStorage.getItem(
+            "technician_language"
+        );
+
+    const options =
+        document.querySelectorAll(
+            ".technician-language-option"
+        );
+
+    options.forEach(function(option) {
+
+        const language =
+            option.getAttribute(
+                "data-language"
+            );
+
+        if (
+            savedLanguage &&
+            language === savedLanguage
+        ) {
+
+            option.classList.add("selected");
+
+        } else {
+
+            option.classList.remove("selected");
+
+        }
+
+    });
+}
+
+
+function applyLanguage(language) {
+
+    if (language === "Hindi") {
+
+        document.querySelector(
+            ".technician-language-header h1"
+        ).innerHTML = "🌐 भाषा";
+
+        document.querySelector(
+            ".technician-language-header p"
+        ).textContent =
+            "अपने टेक्नीशियन पोर्टल की भाषा चुनें।";
+
+        const options =
+            document.querySelectorAll(
+                ".technician-language-option"
+            );
+
+        options[0].querySelector(
+            "strong"
+        ).textContent = "अंग्रेज़ी";
+
+        options[0].querySelector(
+            "span"
+        ).textContent =
+            "टेक्नीशियन पोर्टल में अंग्रेज़ी का उपयोग करें।";
+
+        options[1].querySelector(
+            "strong"
+        ).textContent = "हिंदी";
+
+        options[1].querySelector(
+            "span"
+        ).textContent =
+            "टेक्नीशियन पोर्टल में हिंदी का उपयोग करें।";
+
+        document.querySelector(
+            ".technician-language-back"
+        ).textContent =
+            "← सेटिंग्स पर वापस जाएँ";
+
+    } else {
+
+        document.querySelector(
+            ".technician-language-header h1"
+        ).innerHTML = "🌐 Language";
+
+        document.querySelector(
+            ".technician-language-header p"
+        ).textContent =
+            "Select your technician portal language.";
+
+        const options =
+            document.querySelectorAll(
+                ".technician-language-option"
+            );
+
+        options[0].querySelector(
+            "strong"
+        ).textContent = "English";
+
+        options[0].querySelector(
+            "span"
+        ).textContent =
+            "Use English throughout the technician portal.";
+
+        options[1].querySelector(
+            "strong"
+        ).textContent = "Hindi";
+
+        options[1].querySelector(
+            "span"
+        ).textContent =
+            "Use Hindi throughout the technician portal.";
+
+        document.querySelector(
+            ".technician-language-back"
+        ).textContent =
+            "← Back to Settings";
+    }
+}
+
+
+document.addEventListener(
+    "DOMContentLoaded",
+    function() {
+
+        const savedLanguage =
+            localStorage.getItem(
+                "technician_language"
+            ) || "English";
+
+        localStorage.setItem(
+            "technician_language",
+            savedLanguage
+        );
+
+        updateSelectedLanguage();
+
+        applyLanguage(savedLanguage);
+
+    }
+);
+
+</script>
+
+
+</body>
+
+</html>

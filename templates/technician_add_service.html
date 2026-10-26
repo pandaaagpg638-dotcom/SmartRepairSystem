@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        Add Service | Smart Repair System
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+</head>
+
+
+<body class="devices-page">
+
+
+<div class="devices-wrapper">
+
+
+    <!-- =====================================================
+         HEADER
+         ===================================================== -->
+
+    <div class="devices-header">
+
+        <div>
+
+            <span class="page-badge">
+                TECHNICIAN SERVICE
+            </span>
+
+            <h1>
+                Add New Service
+            </h1>
+
+            <p>
+                Add the repair service that you provide to customers.
+            </p>
+
+        </div>
+
+
+        <div class="device-header-icon">
+            🔧
+        </div>
+
+    </div>
+
+
+
+    <!-- =====================================================
+         FORM SECTION
+         ===================================================== -->
+
+    <div class="devices-section">
+
+        <div class="section-heading">
+
+            <div>
+
+                <h2>
+                    Service Details
+                </h2>
+
+                <p>
+                    Enter the details of the repair service you provide.
+                </p>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- =================================================
+             ADD SERVICE FORM
+             ================================================= -->
+
+        <form
+            method="POST"
+            action="{{ url_for('technician_add_service') }}"
+            class="repair-request-form"
+        >
+
+
+            <!-- =================================================
+                 SERVICE NAME
+                 ================================================= -->
+
+            <div class="form-group">
+
+                <label for="service_name">
+                    Service Name
+                </label>
+
+                <input
+                    type="text"
+                    id="service_name"
+                    name="service_name"
+                    placeholder="Example: iPhone Screen Repair"
+                    required
+                >
+
+            </div>
+
+
+
+            <!-- =================================================
+                 CATEGORY
+                 ================================================= -->
+
+            <div class="form-group">
+
+                <label for="category">
+                    Service Category
+                </label>
+
+                <select
+                    id="category"
+                    name="category"
+                    required
+                >
+
+                    <option value="">
+                        Select Service Category
+                    </option>
+
+                    <option value="Mobile Repair">
+                        Mobile Repair
+                    </option>
+
+                    <option value="Laptop Repair">
+                        Laptop Repair
+                    </option>
+
+                    <option value="Computer Repair">
+                        Computer Repair
+                    </option>
+
+                    <option value="TV Repair">
+                        TV Repair
+                    </option>
+
+                    <option value="Tablet Repair">
+                        Tablet Repair
+                    </option>
+
+                    <option value="Printer Repair">
+                        Printer Repair
+                    </option>
+
+                    <option value="Other Electronics">
+                        Other Electronics
+                    </option>
+
+                </select>
+
+            </div>
+
+
+
+            <!-- =================================================
+                 DESCRIPTION
+                 ================================================= -->
+
+            <div class="form-group">
+
+                <label for="description">
+                    Service Description
+                </label>
+
+                <textarea
+                    id="description"
+                    name="description"
+                    rows="5"
+                    placeholder="Describe the repair service you provide."
+                ></textarea>
+
+            </div>
+
+
+
+            <!-- =================================================
+                 SERVICE CHARGE
+                 ================================================= -->
+
+            <div class="form-group">
+
+                <label for="service_charge">
+                    Service Charge (₹)
+                </label>
+
+                <input
+                    type="number"
+                    id="service_charge"
+                    name="service_charge"
+                    min="0"
+                    step="0.01"
+                    placeholder="Example: 1000"
+                    required
+                >
+
+            </div>
+
+
+
+            <!-- =================================================
+                 ESTIMATED TIME
+                 ================================================= -->
+
+            <div class="form-group">
+
+                <label for="estimated_time">
+                    Estimated Repair Time
+                </label>
+
+                <input
+                    type="text"
+                    id="estimated_time"
+                    name="estimated_time"
+                    placeholder="Example: 2-3 hours"
+                >
+
+            </div>
+
+
+
+            <!-- =================================================
+                 SERVICE AREA
+                 ================================================= -->
+
+            <div class="form-group">
+
+                <label for="service_area">
+                    Service Area
+                </label>
+
+                <input
+                    type="text"
+                    id="service_area"
+                    name="service_area"
+                    placeholder="Example: Mumbai"
+                >
+
+            </div>
+
+
+
+            <!-- =================================================
+                 AVAILABILITY
+                 ================================================= -->
+
+            <div class="form-group">
+
+                <label for="availability">
+                    Availability
+                </label>
+
+                <input
+                    type="text"
+                    id="availability"
+                    name="availability"
+                    placeholder="Example: Monday to Sunday"
+                >
+
+            </div>
+
+
+
+            <!-- =================================================
+                 IMPORTANT INFORMATION
+                 ================================================= -->
+
+            <div class="system-info-card">
+
+                <div class="system-info-icon">
+                    🛡️
+                </div>
+
+                <div>
+
+                    <h3>
+                        Service Ownership
+                    </h3>
+
+                    <p>
+                        This service will automatically be saved
+                        under your technician account. You do not
+                        need to enter a technician ID.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- =================================================
+                 ACTIONS
+                 ================================================= -->
+
+            <div class="repair-request-actions">
+
+                <button
+                    type="submit"
+                    class="repair-device-button submit-repair-button"
+                >
+                    Save Service →
+                </button>
+
+
+                <a
+                    href="{{ url_for('technician_my_services') }}"
+                    class="back-dashboard-button"
+                >
+                    ← Back to My Services
+                </a>
+
+            </div>
+
+
+        </form>
+
+    </div>
+
+
+
+    <!-- =====================================================
+         FOOTER
+         ===================================================== -->
+
+    <div class="devices-footer">
+
+        <a
+            href="{{ url_for('technician_dashboard') }}"
+            class="back-dashboard-button"
+        >
+            ← Back to Dashboard
+        </a>
+
+    </div>
+
+
+</div>
+
+
+</body>
+
+</html>

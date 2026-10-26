@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        Account Security | Smart Repair
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+    <style>
+
+        .account-security-page {
+            min-height: 100vh;
+            background: #f6f8fc;
+            padding: 40px 30px 50px;
+            color: #1e293b;
+        }
+
+
+        .account-security-container {
+            width: min(900px, 100%);
+            margin: 0 auto;
+        }
+
+
+        .account-security-header {
+            margin-bottom: 28px;
+        }
+
+
+        .account-security-label {
+            display: inline-block;
+            margin-bottom: 8px;
+            color: #2563eb;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+
+        .account-security-header h1 {
+            margin: 0;
+            color: #111827;
+            font-size: 32px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+
+        .account-security-header p {
+            margin: 9px 0 0;
+            color: #64748b;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+
+        .account-security-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow:
+                0 10px 30px rgba(15, 23, 42, 0.06);
+        }
+
+
+        .account-security-item {
+            min-height: 92px;
+            padding: 20px 24px;
+            display: flex;
+            align-items: center;
+            gap: 17px;
+            box-sizing: border-box;
+            border-bottom: 1px solid #edf2f7;
+        }
+
+
+        .account-security-item:last-child {
+            border-bottom: 0;
+        }
+
+
+        .account-security-icon {
+            width: 50px;
+            height: 50px;
+            flex: 0 0 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 14px;
+            background: #eff6ff;
+            font-size: 22px;
+        }
+
+
+        .account-security-text {
+            flex: 1;
+            min-width: 0;
+        }
+
+
+        .account-security-text strong {
+            display: block;
+            margin-bottom: 5px;
+            color: #111827;
+            font-size: 15px;
+            font-weight: 800;
+        }
+
+
+        .account-security-text span {
+            display: block;
+            color: #64748b;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+
+        .account-security-value {
+            flex: 0 0 auto;
+            padding: 8px 13px;
+            border-radius: 9px;
+            background: #f1f5f9;
+            color: #475569;
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+
+        .account-security-status {
+            background: #ecfdf5;
+            color: #047857;
+        }
+
+
+        .account-security-back {
+    margin-top: 22px;
+
+    min-height: 43px;
+    padding: 0 20px;
+
+    display: flex;
+    width: fit-content;
+    margin-left: auto;
+
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    border-radius: 10px;
+
+    background: #ffffff;
+    border: 1px solid #dbe3ec;
+
+    color: #475569;
+    font-size: 13px;
+    font-weight: 800;
+
+    text-decoration: none;
+
+    box-shadow:
+        0 4px 12px rgba(15, 23, 42, 0.05);
+
+    transition: 0.2s ease;
+}
+
+
+        .account-security-back:hover {
+            background: #f1f5f9;
+            border-color: #cbd5e1;
+            transform: translateY(-1px);
+        }
+
+
+        @media (max-width: 600px) {
+
+            .account-security-page {
+                padding: 25px 15px 35px;
+            }
+
+
+            .account-security-header h1 {
+                font-size: 28px;
+            }
+
+
+            .account-security-item {
+                min-height: 82px;
+                padding: 15px 16px;
+                gap: 13px;
+            }
+
+
+            .account-security-icon {
+                width: 44px;
+                height: 44px;
+                flex-basis: 44px;
+                border-radius: 12px;
+                font-size: 19px;
+            }
+
+
+            .account-security-text strong {
+                font-size: 14px;
+            }
+
+
+            .account-security-text span {
+                font-size: 12px;
+            }
+
+
+            .account-security-value {
+                padding: 7px 9px;
+                font-size: 11px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+<div class="account-security-page">
+
+    <main class="account-security-container">
+
+
+        <header class="account-security-header">
+
+            <span class="account-security-label">
+                TECHNICIAN PORTAL
+            </span>
+
+            <h1>
+                🛡️ Account Security
+            </h1>
+
+            <p>
+                View your technician account security information.
+            </p>
+
+        </header>
+
+
+        <section class="account-security-card">
+
+
+            <!-- ACCOUNT STATUS -->
+
+            <div class="account-security-item">
+
+                <div class="account-security-icon">
+                    🟢
+                </div>
+
+                <div class="account-security-text">
+
+                    <strong>
+                        Account Status
+                    </strong>
+
+                    <span>
+                        Current status of your technician account
+                    </span>
+
+                </div>
+
+                <div
+                    class="account-security-value account-security-status"
+                >
+                    {{ account_status }}
+                </div>
+
+            </div>
+
+
+            <!-- ACCOUNT TYPE -->
+
+            <div class="account-security-item">
+
+                <div class="account-security-icon">
+                    👨‍🔧
+                </div>
+
+                <div class="account-security-text">
+
+                    <strong>
+                        Account Type
+                    </strong>
+
+                    <span>
+                        Your registered account type
+                    </span>
+
+                </div>
+
+                <div class="account-security-value">
+                    {{ account_type }}
+                </div>
+
+            </div>
+
+
+            <!-- EMAIL -->
+
+            <div class="account-security-item">
+
+                <div class="account-security-icon">
+                    ✉️
+                </div>
+
+                <div class="account-security-text">
+
+                    <strong>
+                        Email
+                    </strong>
+
+                    <span>
+                        Email address associated with your account
+                    </span>
+
+                </div>
+
+                <div class="account-security-value">
+                    {{ account_email }}
+                </div>
+
+            </div>
+
+
+        </section>
+
+
+        <a
+            href="{{ url_for('technician_privacy_security') }}"
+            class="account-security-back"
+        >
+            ← Back to Privacy & Security
+        </a>
+
+
+    </main>
+
+</div>
+
+</body>
+
+</html>

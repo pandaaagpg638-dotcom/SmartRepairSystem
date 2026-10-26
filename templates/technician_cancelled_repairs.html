@@ -1,0 +1,1640 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Cancelled Repairs - Technician Portal</title>
+
+
+    <!-- =====================================================
+         TECHNICIAN THEME
+         APPLY BEFORE PAGE LOAD
+         ===================================================== -->
+
+    <script>
+
+        (function () {
+
+            const validThemes = [
+                "light",
+                "dark",
+                "system"
+            ];
+
+            let savedTheme =
+                localStorage.getItem("technicianTheme");
+
+            if (!validThemes.includes(savedTheme)) {
+                savedTheme = "system";
+            }
+
+            document.documentElement.setAttribute(
+                "data-technician-theme",
+                savedTheme
+            );
+
+            /*
+             * Tell browser that this page supports both
+             * light and dark UI controls.
+             */
+            if (savedTheme === "dark") {
+                document.documentElement.style.colorScheme = "dark";
+            }
+
+            else if (savedTheme === "light") {
+                document.documentElement.style.colorScheme = "light";
+            }
+
+            else {
+
+                document.documentElement.style.colorScheme =
+                    window.matchMedia(
+                        "(prefers-color-scheme: dark)"
+                    ).matches
+                        ? "dark"
+                        : "light";
+            }
+
+        })();
+
+    </script>
+
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+
+    <style>
+
+        /* =====================================================
+           TECHNICIAN CANCELLED REPAIRS
+           COMPLETELY THEME-AWARE PAGE
+           ===================================================== */
+
+
+        /* =====================================================
+           LIGHT THEME VARIABLES
+           ===================================================== */
+
+        :root {
+
+            --cr-bg: #f6f8fc;
+            --cr-surface: #ffffff;
+            --cr-surface-2: #f8fafc;
+
+            --cr-border: #e2e8f0;
+            --cr-border-strong: #dbe1e8;
+
+            --cr-heading: #0f172a;
+            --cr-text: #1e293b;
+            --cr-muted: #64748b;
+
+            --cr-blue: #2563eb;
+            --cr-blue-light: #60a5fa;
+
+            --cr-danger: #ff4f7b;
+            --cr-danger-bg: #fff1f4;
+
+            --cr-icon-bg: #f1f5f9;
+
+            --cr-footer: #f1f5f9;
+
+            --cr-shadow:
+                0 8px 25px rgba(
+                    15,
+                    23,
+                    42,
+                    0.07
+                );
+        }
+
+
+        /* =====================================================
+           DARK THEME
+           ===================================================== */
+
+        html[data-technician-theme="dark"] {
+
+            --cr-bg: #0f172a;
+            --cr-surface: #1e293b;
+            --cr-surface-2: #172033;
+
+            --cr-border: #334155;
+            --cr-border-strong: #475569;
+
+            --cr-heading: #f8fafc;
+            --cr-text: #e2e8f0;
+            --cr-muted: #94a3b8;
+
+            --cr-blue: #60a5fa;
+            --cr-blue-light: #60a5fa;
+
+            --cr-danger: #ff5c87;
+            --cr-danger-bg: #2b1b27;
+
+            --cr-icon-bg: #172033;
+
+            --cr-footer: #111827;
+
+            --cr-shadow:
+                0 12px 35px rgba(
+                    0,
+                    0,
+                    0,
+                    0.30
+                );
+        }
+
+
+        /* =====================================================
+           SYSTEM THEME - DARK
+           ===================================================== */
+
+        @media (prefers-color-scheme: dark) {
+
+            html[data-technician-theme="system"] {
+
+                --cr-bg: #0f172a;
+                --cr-surface: #1e293b;
+                --cr-surface-2: #172033;
+
+                --cr-border: #334155;
+                --cr-border-strong: #475569;
+
+                --cr-heading: #f8fafc;
+                --cr-text: #e2e8f0;
+                --cr-muted: #94a3b8;
+
+                --cr-blue: #60a5fa;
+                --cr-blue-light: #60a5fa;
+
+                --cr-danger: #ff5c87;
+                --cr-danger-bg: #2b1b27;
+
+                --cr-icon-bg: #172033;
+
+                --cr-footer: #111827;
+
+                --cr-shadow:
+                    0 12px 35px rgba(
+                        0,
+                        0,
+                        0,
+                        0.30
+                    );
+            }
+        }
+
+
+        /* =====================================================
+           SYSTEM THEME - LIGHT
+           ===================================================== */
+
+        @media (prefers-color-scheme: light) {
+
+            html[data-technician-theme="system"] {
+
+                --cr-bg: #f6f8fc;
+                --cr-surface: #ffffff;
+                --cr-surface-2: #f8fafc;
+
+                --cr-border: #e2e8f0;
+                --cr-border-strong: #dbe1e8;
+
+                --cr-heading: #0f172a;
+                --cr-text: #1e293b;
+                --cr-muted: #64748b;
+
+                --cr-blue: #2563eb;
+                --cr-blue-light: #60a5fa;
+
+                --cr-danger: #ff4f7b;
+                --cr-danger-bg: #fff1f4;
+
+                --cr-icon-bg: #f1f5f9;
+
+                --cr-footer: #f1f5f9;
+
+                --cr-shadow:
+                    0 8px 25px rgba(
+                        15,
+                        23,
+                        42,
+                        0.07
+                    );
+            }
+        }
+
+
+        /* =====================================================
+           GLOBAL PAGE BACKGROUND
+           IMPORTANT
+           ===================================================== */
+
+        html,
+        body {
+
+            width: 100% !important;
+            min-width: 100% !important;
+
+            min-height: 100% !important;
+
+            margin: 0 !important;
+            padding: 0 !important;
+
+            background-color: var(--cr-bg) !important;
+
+            color: var(--cr-text) !important;
+
+            transition:
+                background-color 0.25s ease,
+                color 0.25s ease;
+        }
+
+
+        body {
+
+            min-height: 100vh !important;
+
+            background:
+                var(--cr-bg) !important;
+        }
+
+
+        /* =====================================================
+           FORCE GLOBAL WRAPPERS TO FOLLOW THE THEME
+           ===================================================== */
+
+        html[data-technician-theme="dark"] body,
+        html[data-technician-theme="dark"] .page,
+        html[data-technician-theme="dark"] main,
+        html[data-technician-theme="dark"] .container {
+
+            background-color:
+                var(--cr-bg) !important;
+
+            color:
+                var(--cr-text) !important;
+        }
+
+
+        @media (prefers-color-scheme: dark) {
+
+            html[data-technician-theme="system"] body,
+            html[data-technician-theme="system"] .page,
+            html[data-technician-theme="system"] main,
+            html[data-technician-theme="system"] .container {
+
+                background-color:
+                    var(--cr-bg) !important;
+
+                color:
+                    var(--cr-text) !important;
+            }
+        }
+
+
+        /* =====================================================
+           MAIN PAGE
+           ===================================================== */
+
+        .page.cancelled-repairs-page {
+
+            width: 100% !important;
+
+            min-height: 100vh !important;
+
+            margin: 0 !important;
+
+            padding: 0 !important;
+
+            background-color:
+                var(--cr-bg) !important;
+
+            color:
+                var(--cr-text) !important;
+
+            transition:
+                background-color 0.25s ease,
+                color 0.25s ease;
+        }
+
+
+        /* =====================================================
+           TOP BAR
+           ===================================================== */
+
+        .cancelled-repairs-page .topbar {
+
+            width: 100% !important;
+
+            background:
+                var(--cr-surface) !important;
+
+            border-bottom:
+                1px solid var(--cr-border) !important;
+
+            color:
+                var(--cr-heading) !important;
+
+            box-shadow:
+                0 1px 8px rgba(
+                    15,
+                    23,
+                    42,
+                    0.04
+                ) !important;
+
+            transition:
+                background-color 0.25s ease,
+                border-color 0.25s ease,
+                color 0.25s ease;
+        }
+
+
+        .cancelled-repairs-page .brand {
+
+            color:
+                var(--cr-heading) !important;
+        }
+
+
+        .cancelled-repairs-page .brand-text {
+
+            color:
+                var(--cr-heading) !important;
+        }
+
+
+        .cancelled-repairs-page .brand-icon {
+
+            background:
+                var(--cr-icon-bg) !important;
+
+            color:
+                var(--cr-text) !important;
+        }
+
+
+        .cancelled-repairs-page .technician-name {
+
+            color:
+                var(--cr-heading) !important;
+        }
+
+
+        .cancelled-repairs-page .technician-role {
+
+            background:
+                var(--cr-icon-bg) !important;
+
+            color:
+                var(--cr-muted) !important;
+
+            border-color:
+                var(--cr-border) !important;
+        }
+
+
+        /* =====================================================
+           MAIN CONTAINER
+           ===================================================== */
+
+        .cancelled-repairs-page .container {
+
+            background:
+                transparent !important;
+
+            color:
+                var(--cr-text) !important;
+        }
+
+
+        /* =====================================================
+           BREADCRUMB
+           ===================================================== */
+
+        .cancelled-repairs-page .breadcrumb {
+
+            color:
+                var(--cr-muted) !important;
+        }
+
+
+        .cancelled-repairs-page .breadcrumb a {
+
+            color:
+                var(--cr-blue) !important;
+        }
+
+
+        .cancelled-repairs-page .breadcrumb-arrow {
+
+            color:
+                var(--cr-muted) !important;
+        }
+
+
+        /* =====================================================
+           PAGE HEADER
+           ===================================================== */
+
+        .cancelled-repairs-page .page-header {
+
+            color:
+                var(--cr-text) !important;
+        }
+
+
+        .cancelled-repairs-page .page-eyebrow {
+
+            color:
+                var(--cr-muted) !important;
+        }
+
+
+        .cancelled-repairs-page .page-title {
+
+            color:
+                var(--cr-heading) !important;
+        }
+
+
+        .cancelled-repairs-page
+        .page-heading-content p {
+
+            color:
+                var(--cr-muted) !important;
+        }
+
+
+        /* =====================================================
+           COUNT CARD
+           ===================================================== */
+
+        .cancelled-repairs-page .count-card {
+
+            background:
+                var(--cr-surface) !important;
+
+            border:
+                1px solid var(--cr-border) !important;
+
+            color:
+                var(--cr-text) !important;
+
+            box-shadow:
+                var(--cr-shadow) !important;
+
+            transition:
+                background-color 0.25s ease,
+                border-color 0.25s ease;
+        }
+
+
+        .cancelled-repairs-page .count-card-icon {
+
+            background:
+                var(--cr-danger-bg) !important;
+
+            color:
+                var(--cr-danger) !important;
+        }
+
+
+        .cancelled-repairs-page .count-card-content strong {
+
+            color:
+                var(--cr-heading) !important;
+        }
+
+
+        .cancelled-repairs-page .count-card-content span {
+
+            color:
+                var(--cr-muted) !important;
+        }
+
+
+        /* =====================================================
+           MAIN PANEL
+           ===================================================== */
+
+        .cancelled-repairs-page .panel {
+
+            background:
+                var(--cr-surface) !important;
+
+            border:
+                1px solid var(--cr-border) !important;
+
+            color:
+                var(--cr-text) !important;
+
+            box-shadow:
+                var(--cr-shadow) !important;
+
+            overflow: hidden !important;
+
+            transition:
+                background-color 0.25s ease,
+                border-color 0.25s ease,
+                color 0.25s ease;
+        }
+
+
+        /* =====================================================
+           PANEL HEADER
+           ===================================================== */
+
+        .cancelled-repairs-page .panel-header {
+
+            background:
+                var(--cr-surface) !important;
+
+            border-bottom:
+                1px solid var(--cr-border) !important;
+
+            color:
+                var(--cr-text) !important;
+        }
+
+
+        .cancelled-repairs-page .panel-icon {
+
+            background:
+                var(--cr-danger-bg) !important;
+
+            color:
+                var(--cr-danger) !important;
+        }
+
+
+        .cancelled-repairs-page .panel-header h2 {
+
+            color:
+                var(--cr-heading) !important;
+        }
+
+
+        .cancelled-repairs-page .panel-header p {
+
+            color:
+                var(--cr-muted) !important;
+        }
+
+
+        /* =====================================================
+           PANEL BODY
+           ===================================================== */
+
+        .cancelled-repairs-page .panel-body {
+
+            background:
+                var(--cr-surface) !important;
+
+            color:
+                var(--cr-text) !important;
+        }
+
+
+        /* =====================================================
+           REPAIR CARD
+           ===================================================== */
+
+        .cancelled-repairs-page .repair-card {
+
+            background:
+                var(--cr-surface-2) !important;
+
+            border:
+                1px solid var(--cr-border) !important;
+
+            color:
+                var(--cr-text) !important;
+
+            box-shadow:
+                0 5px 18px rgba(
+                    15,
+                    23,
+                    42,
+                    0.05
+                ) !important;
+
+            transition:
+                background-color 0.25s ease,
+                border-color 0.25s ease,
+                color 0.25s ease;
+        }
+
+
+        /* =====================================================
+           REPAIR HEADER
+           ===================================================== */
+
+        .cancelled-repairs-page .repair-header {
+
+            color:
+                var(--cr-text) !important;
+        }
+
+
+        .cancelled-repairs-page .device-icon {
+
+            background:
+                var(--cr-icon-bg) !important;
+
+            color:
+                var(--cr-text) !important;
+        }
+
+
+        .cancelled-repairs-page .device-text h3 {
+
+            color:
+                var(--cr-heading) !important;
+        }
+
+
+        .cancelled-repairs-page .request-id {
+
+            color:
+                var(--cr-muted) !important;
+        }
+
+
+        /* =====================================================
+           CANCELLED STATUS
+           ===================================================== */
+
+        .cancelled-repairs-page .cancelled-status {
+
+            background:
+                var(--cr-danger-bg) !important;
+
+            color:
+                var(--cr-danger) !important;
+
+            border:
+                1px solid transparent !important;
+        }
+
+
+        /* =====================================================
+           DIVIDER
+           ===================================================== */
+
+        .cancelled-repairs-page .repair-divider {
+
+            border-color:
+                var(--cr-border) !important;
+
+            background:
+                var(--cr-border) !important;
+        }
+
+
+        /* =====================================================
+           DETAILS
+           ===================================================== */
+
+        .cancelled-repairs-page
+        .repair-detail-item {
+
+            background:
+                var(--cr-surface) !important;
+
+            border:
+                1px solid var(--cr-border) !important;
+
+            color:
+                var(--cr-text) !important;
+        }
+
+
+        .cancelled-repairs-page .detail-label {
+
+            color:
+                var(--cr-muted) !important;
+        }
+
+
+        .cancelled-repairs-page .detail-value {
+
+            color:
+                var(--cr-heading) !important;
+        }
+
+
+        /* =====================================================
+           CANCELLED MESSAGE
+           ===================================================== */
+
+        .cancelled-repairs-page
+        .cancelled-message {
+
+            background:
+                var(--cr-danger-bg) !important;
+
+            border:
+                1px solid var(--cr-border) !important;
+
+            color:
+                var(--cr-text) !important;
+        }
+
+
+        .cancelled-repairs-page .message-icon {
+
+            color:
+                var(--cr-danger) !important;
+        }
+
+
+        .cancelled-repairs-page
+        .cancelled-message strong {
+
+            color:
+                var(--cr-heading) !important;
+        }
+
+
+        .cancelled-repairs-page
+        .cancelled-message span {
+
+            color:
+                var(--cr-muted) !important;
+        }
+
+
+        /* =====================================================
+           EMPTY STATE
+           ===================================================== */
+
+        .cancelled-repairs-page .empty-state {
+
+            background:
+                var(--cr-surface) !important;
+
+            color:
+                var(--cr-text) !important;
+
+            border:
+                1px solid var(--cr-border) !important;
+        }
+
+
+        .cancelled-repairs-page .empty-icon {
+
+            background:
+                var(--cr-icon-bg) !important;
+
+            color:
+                var(--cr-danger) !important;
+        }
+
+
+        .cancelled-repairs-page .empty-state h3 {
+
+            color:
+                var(--cr-heading) !important;
+        }
+
+
+        .cancelled-repairs-page .empty-state p {
+
+            color:
+                var(--cr-muted) !important;
+        }
+
+
+        /* =====================================================
+           BACK BUTTON
+           ===================================================== */
+
+        .cancelled-repairs-page .back-dashboard-btn {
+
+            background:
+                var(--cr-surface) !important;
+
+            border:
+                1px solid var(--cr-border-strong) !important;
+
+            color:
+                var(--cr-text) !important;
+
+            box-shadow:
+                0 4px 12px rgba(
+                    15,
+                    23,
+                    42,
+                    0.04
+                ) !important;
+        }
+
+
+        .cancelled-repairs-page
+        .back-dashboard-btn:hover {
+
+            background:
+                var(--cr-surface-2) !important;
+
+            color:
+                var(--cr-heading) !important;
+        }
+
+
+        /* =====================================================
+           FOOTER
+           ===================================================== */
+
+        .cancelled-repairs-page footer {
+
+            width: 100% !important;
+
+            background:
+                var(--cr-footer) !important;
+
+            border-top:
+                1px solid var(--cr-border) !important;
+
+            color:
+                var(--cr-muted) !important;
+
+            transition:
+                background-color 0.25s ease,
+                border-color 0.25s ease,
+                color 0.25s ease;
+        }
+
+
+        .cancelled-repairs-page footer span {
+
+            color:
+                var(--cr-muted) !important;
+        }
+
+
+        /* =====================================================
+           EXTRA GLOBAL OVERRIDES
+           PREVENT style.css FROM MAKING WHITE AREAS
+           ===================================================== */
+
+        html[data-technician-theme="dark"]
+        .cancelled-repairs-page
+        .panel,
+        html[data-technician-theme="dark"]
+        .cancelled-repairs-page
+        .panel-header,
+        html[data-technician-theme="dark"]
+        .cancelled-repairs-page
+        .panel-body,
+        html[data-technician-theme="dark"]
+        .cancelled-repairs-page
+        .repair-card,
+        html[data-technician-theme="dark"]
+        .cancelled-repairs-page
+        .repair-detail-item,
+        html[data-technician-theme="dark"]
+        .cancelled-repairs-page
+        .empty-state,
+        html[data-technician-theme="dark"]
+        .cancelled-repairs-page
+        .count-card,
+        html[data-technician-theme="dark"]
+        .cancelled-repairs-page
+        .topbar {
+
+            background-color:
+                var(--cr-surface) !important;
+
+            color:
+                var(--cr-text) !important;
+
+            border-color:
+                var(--cr-border) !important;
+        }
+
+
+        @media (prefers-color-scheme: dark) {
+
+            html[data-technician-theme="system"]
+            .cancelled-repairs-page
+            .panel,
+            html[data-technician-theme="system"]
+            .cancelled-repairs-page
+            .panel-header,
+            html[data-technician-theme="system"]
+            .cancelled-repairs-page
+            .panel-body,
+            html[data-technician-theme="system"]
+            .cancelled-repairs-page
+            .repair-card,
+            html[data-technician-theme="system"]
+            .cancelled-repairs-page
+            .repair-detail-item,
+            html[data-technician-theme="system"]
+            .cancelled-repairs-page
+            .empty-state,
+            html[data-technician-theme="system"]
+            .cancelled-repairs-page
+            .count-card,
+            html[data-technician-theme="system"]
+            .cancelled-repairs-page
+            .topbar {
+
+                background-color:
+                    var(--cr-surface) !important;
+
+                color:
+                    var(--cr-text) !important;
+
+                border-color:
+                    var(--cr-border) !important;
+            }
+        }
+
+
+        /* =====================================================
+           MOBILE
+           ===================================================== */
+
+        @media (max-width: 800px) {
+
+            .cancelled-repairs-page
+            .page-header {
+
+                flex-direction: column !important;
+
+                align-items: stretch !important;
+            }
+
+
+            .cancelled-repairs-page
+            .count-card {
+
+                width: 100% !important;
+            }
+
+
+            .cancelled-repairs-page
+            .repair-details {
+
+                grid-template-columns: 1fr !important;
+            }
+        }
+
+
+        @media (max-width: 600px) {
+
+            .cancelled-repairs-page
+            .container {
+
+                padding-left: 18px !important;
+                padding-right: 18px !important;
+            }
+
+
+            .cancelled-repairs-page
+            .topbar {
+
+                padding-left: 18px !important;
+                padding-right: 18px !important;
+            }
+
+
+            .cancelled-repairs-page
+            .repair-card {
+
+                padding: 18px !important;
+            }
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+<div class="page cancelled-repairs-page">
+
+
+    <!-- =====================================================
+         TOP BAR
+         ===================================================== -->
+
+    <header class="topbar">
+
+        <div class="brand">
+
+            <div class="brand-icon">
+                🔧
+            </div>
+
+            <div class="brand-text">
+                Smart Repair
+            </div>
+
+        </div>
+
+
+        <div class="topbar-right">
+
+            <span class="technician-name">
+                {{ full_name }}
+            </span>
+
+            <span class="technician-role">
+                Technician
+            </span>
+
+        </div>
+
+    </header>
+
+
+
+    <!-- =====================================================
+         MAIN CONTENT
+         ===================================================== -->
+
+    <main class="container">
+
+
+        <!-- =================================================
+             BREADCRUMB
+             ================================================= -->
+
+        <div class="breadcrumb">
+
+            <a href="{{ url_for('technician_dashboard') }}">
+                Technician Portal
+            </a>
+
+            <span class="breadcrumb-arrow">
+                ›
+            </span>
+
+            <span>
+                Cancelled Repairs
+            </span>
+
+        </div>
+
+
+
+        <!-- =================================================
+             PAGE HEADER
+             ================================================= -->
+
+        <section class="page-header">
+
+
+            <div class="page-heading-content">
+
+                <span class="page-eyebrow">
+                    REPAIR MANAGEMENT
+                </span>
+
+                <h1 class="page-title">
+                    Cancelled Repairs
+                </h1>
+
+                <p>
+                    Review repair requests that were cancelled
+                    from your service queue.
+                </p>
+
+            </div>
+
+
+
+            <!-- COUNT CARD -->
+
+            <div class="count-card">
+
+                <div class="count-card-icon">
+                    ❌
+                </div>
+
+                <div class="count-card-content">
+
+                    <strong>
+                        {{ cancelled_count }}
+                    </strong>
+
+                    <span>
+                        Cancelled Repairs
+                    </span>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- =================================================
+             MAIN PANEL
+             ================================================= -->
+
+        <section class="panel">
+
+
+            <!-- PANEL HEADER -->
+
+            <div class="panel-header">
+
+                <div class="panel-icon">
+                    ❌
+                </div>
+
+                <div>
+
+                    <h2>
+                        Cancelled Repair History
+                    </h2>
+
+                    <p>
+                        Review the repair requests that were
+                        cancelled.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- PANEL BODY -->
+
+            <div class="panel-body">
+
+
+                {% if cancelled_repairs %}
+
+
+                    {% for repair in cancelled_repairs %}
+
+
+                    <!-- =================================================
+                         REPAIR CARD
+                         ================================================= -->
+
+                    <article class="repair-card">
+
+
+                        <!-- REPAIR HEADER -->
+
+                        <div class="repair-header">
+
+
+                            <div class="device-info">
+
+
+                                <div class="device-icon">
+                                    💻
+                                </div>
+
+
+                                <div class="device-text">
+
+                                    <h3>
+                                        {{ repair.service_name }}
+                                    </h3>
+
+                                    <span class="request-id">
+                                        Request #{{ repair.id }}
+                                    </span>
+
+                                </div>
+
+                            </div>
+
+
+                            <!-- STATUS -->
+
+                            <span class="status cancelled-status">
+
+                                ✕ Cancelled
+
+                            </span>
+
+                        </div>
+
+
+
+                        <!-- DIVIDER -->
+
+                        <div class="repair-divider"></div>
+
+
+
+                        <!-- =================================================
+                             REPAIR DETAILS
+                             ================================================= -->
+
+                        <div class="repair-details">
+
+
+                            <!-- CUSTOMER -->
+
+                            <div class="repair-detail-item">
+
+                                <span class="detail-label">
+                                    Customer
+                                </span>
+
+                                <span class="detail-value">
+                                    {{
+                                        repair.customer_name
+                                        or
+                                        'Customer'
+                                    }}
+                                </span>
+
+                            </div>
+
+
+
+                            <!-- SERVICE -->
+
+                            <div class="repair-detail-item">
+
+                                <span class="detail-label">
+                                    Service
+                                </span>
+
+                                <span class="detail-value">
+                                    {{ repair.service_name }}
+                                </span>
+
+                            </div>
+
+
+
+                            <!-- PROBLEM -->
+
+                            <div class="repair-detail-item">
+
+                                <span class="detail-label">
+                                    Problem
+                                </span>
+
+                                <span class="detail-value">
+                                    {{
+                                        repair.problem_description
+                                        or
+                                        'Not provided'
+                                    }}
+                                </span>
+
+                            </div>
+
+
+
+                            <!-- REQUESTED DATE -->
+
+                            <div class="repair-detail-item">
+
+                                <span class="detail-label">
+                                    Requested Date
+                                </span>
+
+                                <span class="detail-value">
+                                    {{ repair.preferred_date }}
+                                </span>
+
+                            </div>
+
+
+
+                            <!-- PREFERRED TIME -->
+
+                            <div class="repair-detail-item">
+
+                                <span class="detail-label">
+                                    Preferred Time
+                                </span>
+
+                                <span class="detail-value">
+                                    {{ repair.preferred_time }}
+                                </span>
+
+                            </div>
+
+
+
+                            <!-- LOCATION -->
+
+                            <div class="repair-detail-item">
+
+                                <span class="detail-label">
+                                    Location
+                                </span>
+
+                                <span class="detail-value">
+                                    {{
+                                        repair.city
+                                        or
+                                        'Not provided'
+                                    }}
+                                </span>
+
+                            </div>
+
+
+                        </div>
+
+
+
+                        <!-- =================================================
+                             CANCELLED NOTICE
+                             ================================================= -->
+
+                        <div class="repair-message cancelled-message">
+
+
+                            <span class="message-icon">
+                                ✕
+                            </span>
+
+
+                            <div>
+
+                                <strong>
+                                    Repair Request Cancelled
+                                </strong>
+
+                                <span>
+                                    This repair request has been
+                                    cancelled and is no longer active.
+                                </span>
+
+                            </div>
+
+
+                        </div>
+
+
+                    </article>
+
+
+                    {% endfor %}
+
+
+                {% else %}
+
+
+                    <!-- =================================================
+                         EMPTY STATE
+                         ================================================= -->
+
+                    <div class="empty-state">
+
+
+                        <div class="empty-icon">
+                            ❌
+                        </div>
+
+
+                        <h3>
+                            No Cancelled Repairs
+                        </h3>
+
+
+                        <p>
+                            You currently have no cancelled
+                            repair requests in your history.
+                        </p>
+
+
+                    </div>
+
+
+                {% endif %}
+
+
+            </div>
+
+        </section>
+
+
+
+        <!-- =================================================
+             BACK BUTTON
+             ================================================= -->
+
+        <div class="back-section">
+
+            <a
+                href="{{ url_for('technician_dashboard') }}"
+                class="back-dashboard-btn"
+            >
+
+                <span>
+                    ←
+                </span>
+
+                Back to Dashboard
+
+            </a>
+
+        </div>
+
+
+    </main>
+
+
+
+    <!-- =====================================================
+         FOOTER
+         ===================================================== -->
+
+    <footer>
+
+        Smart Repair System
+
+        <span>
+            •
+        </span>
+
+        Technician Portal
+
+    </footer>
+
+
+</div>
+
+
+
+<!-- =========================================================
+     THEME SYNC
+     ========================================================= -->
+
+<script>
+
+(function () {
+
+    const validThemes = [
+        "light",
+        "dark",
+        "system"
+    ];
+
+
+    function applyTechnicianTheme() {
+
+        let theme =
+            localStorage.getItem("technicianTheme");
+
+
+        if (!validThemes.includes(theme)) {
+            theme = "system";
+        }
+
+
+        document.documentElement.setAttribute(
+            "data-technician-theme",
+            theme
+        );
+
+
+        /*
+         * Keep browser native controls in sync.
+         */
+
+        if (theme === "dark") {
+
+            document.documentElement.style.colorScheme =
+                "dark";
+        }
+
+        else if (theme === "light") {
+
+            document.documentElement.style.colorScheme =
+                "light";
+        }
+
+        else {
+
+            const systemDark =
+                window.matchMedia(
+                    "(prefers-color-scheme: dark)"
+                ).matches;
+
+            document.documentElement.style.colorScheme =
+                systemDark
+                    ? "dark"
+                    : "light";
+        }
+
+    }
+
+
+    /* Initial */
+
+    applyTechnicianTheme();
+
+
+    /* =====================================================
+       If another tab changes the theme
+       ===================================================== */
+
+    window.addEventListener(
+        "storage",
+        function (event) {
+
+            if (event.key === "technicianTheme") {
+                applyTechnicianTheme();
+            }
+
+        }
+    );
+
+
+    /* =====================================================
+       If dashboard/theme switch changes it in same tab
+       ===================================================== */
+
+    window.addEventListener(
+        "technicianThemeChanged",
+        function () {
+            applyTechnicianTheme();
+        }
+    );
+
+
+    /* =====================================================
+       Detect system theme changes
+       ===================================================== */
+
+    const systemTheme =
+        window.matchMedia(
+            "(prefers-color-scheme: dark)"
+        );
+
+
+    systemTheme.addEventListener(
+        "change",
+        function () {
+
+            const currentTheme =
+                localStorage.getItem("technicianTheme");
+
+            if (
+                !currentTheme ||
+                currentTheme === "system"
+            ) {
+                applyTechnicianTheme();
+            }
+
+        }
+    );
+
+
+    /* =====================================================
+       Safety sync
+       If dashboard changes localStorage directly,
+       this page catches it as well.
+       ===================================================== */
+
+    let lastTheme =
+        localStorage.getItem("technicianTheme");
+
+
+    setInterval(function () {
+
+        const currentTheme =
+            localStorage.getItem("technicianTheme");
+
+
+        if (currentTheme !== lastTheme) {
+
+            lastTheme = currentTheme;
+
+            applyTechnicianTheme();
+        }
+
+    }, 300);
+
+
+})();
+
+</script>
+
+
+</body>
+
+</html>

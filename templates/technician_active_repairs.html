@@ -1,0 +1,1662 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Active Repairs - Technician Portal</title>
+
+
+    <!-- =====================================================
+         TECHNICIAN THEME
+         ===================================================== -->
+
+    <script>
+
+        (function () {
+
+            const savedTheme =
+                localStorage.getItem("technicianTheme") || "system";
+
+            const validThemes = [
+                "light",
+                "dark",
+                "system"
+            ];
+
+            const theme =
+                validThemes.includes(savedTheme)
+                    ? savedTheme
+                    : "system";
+
+            document.documentElement.setAttribute(
+                "data-technician-theme",
+                theme
+            );
+
+        })();
+
+    </script>
+
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+
+    <!-- =====================================================
+         ACTIVE REPAIRS PAGE STYLE
+         ===================================================== -->
+
+    <style>
+
+        /* =====================================================
+           LOCAL VARIABLES
+           ===================================================== */
+
+        .active-repairs-page {
+
+            --ar-bg: #f6f8fc;
+            --ar-surface: #ffffff;
+            --ar-surface-2: #f8fafc;
+
+            --ar-border: #e2e8f0;
+            --ar-border-strong: #d5dce5;
+
+            --ar-heading: #172033;
+            --ar-text: #1e293b;
+            --ar-muted: #64748b;
+
+            --ar-icon-bg: #f1f5f9;
+
+            --ar-primary: #2563eb;
+            --ar-primary-hover: #1d4ed8;
+
+            --ar-success: #16a34a;
+            --ar-success-hover: #15803d;
+
+            --ar-warning-bg: #fff7ed;
+            --ar-warning-border: #fed7aa;
+            --ar-warning-text: #c2410c;
+
+            --ar-shadow:
+                0 8px 30px rgba(15, 23, 42, 0.07);
+
+            background: var(--ar-bg) !important;
+            color: var(--ar-text) !important;
+        }
+
+
+        /* =====================================================
+           DARK MODE
+           ===================================================== */
+
+        html[data-technician-theme="dark"]
+        .active-repairs-page {
+
+            --ar-bg: #0f172a;
+            --ar-surface: #1e293b;
+            --ar-surface-2: #172033;
+
+            --ar-border: #334155;
+            --ar-border-strong: #475569;
+
+            --ar-heading: #f8fafc;
+            --ar-text: #e2e8f0;
+            --ar-muted: #94a3b8;
+
+            --ar-icon-bg: #172033;
+
+            --ar-primary: #60a5fa;
+            --ar-primary-hover: #93c5fd;
+
+            --ar-success: #16a34a;
+            --ar-success-hover: #15803d;
+
+            --ar-warning-bg: #29201a;
+            --ar-warning-border: #7c2d12;
+            --ar-warning-text: #fdba74;
+
+            --ar-shadow:
+                0 14px 40px rgba(0, 0, 0, 0.30);
+
+            background: var(--ar-bg) !important;
+            color: var(--ar-text) !important;
+        }
+
+
+        /* =====================================================
+           SYSTEM DARK MODE
+           ===================================================== */
+
+        @media (prefers-color-scheme: dark) {
+
+            html[data-technician-theme="system"]
+            .active-repairs-page {
+
+                --ar-bg: #0f172a;
+                --ar-surface: #1e293b;
+                --ar-surface-2: #172033;
+
+                --ar-border: #334155;
+                --ar-border-strong: #475569;
+
+                --ar-heading: #f8fafc;
+                --ar-text: #e2e8f0;
+                --ar-muted: #94a3b8;
+
+                --ar-icon-bg: #172033;
+
+                --ar-primary: #60a5fa;
+                --ar-primary-hover: #93c5fd;
+
+                --ar-success: #16a34a;
+                --ar-success-hover: #15803d;
+
+                --ar-warning-bg: #29201a;
+                --ar-warning-border: #7c2d12;
+                --ar-warning-text: #fdba74;
+
+                --ar-shadow:
+                    0 14px 40px rgba(0, 0, 0, 0.30);
+
+                background: var(--ar-bg) !important;
+                color: var(--ar-text) !important;
+            }
+
+        }
+
+
+        /* =====================================================
+           LIGHT MODE
+           ===================================================== */
+
+        html[data-technician-theme="light"]
+        .active-repairs-page {
+
+            --ar-bg: #f6f8fc;
+            --ar-surface: #ffffff;
+            --ar-surface-2: #f8fafc;
+
+            --ar-border: #e2e8f0;
+            --ar-border-strong: #d5dce5;
+
+            --ar-heading: #172033;
+            --ar-text: #1e293b;
+            --ar-muted: #64748b;
+
+            --ar-icon-bg: #f1f5f9;
+
+            --ar-primary: #2563eb;
+            --ar-primary-hover: #1d4ed8;
+
+            --ar-success: #16a34a;
+            --ar-success-hover: #15803d;
+
+            --ar-warning-bg: #fff7ed;
+            --ar-warning-border: #fed7aa;
+            --ar-warning-text: #c2410c;
+
+            --ar-shadow:
+                0 8px 30px rgba(15, 23, 42, 0.07);
+
+            background: var(--ar-bg) !important;
+            color: var(--ar-text) !important;
+        }
+
+
+        /* =====================================================
+           PAGE RESET
+           ===================================================== */
+
+        html,
+        body {
+
+            margin: 0 !important;
+            padding: 0 !important;
+
+            width: 100% !important;
+            min-width: 100% !important;
+            min-height: 100% !important;
+
+            background: var(--ar-bg) !important;
+            color: var(--ar-text) !important;
+        }
+
+
+        body {
+
+            background: var(--ar-bg) !important;
+            color: var(--ar-text) !important;
+
+            transition:
+                background-color 0.25s ease,
+                color 0.25s ease;
+        }
+
+
+        /* =====================================================
+           DARK PAGE BACKGROUND
+           ===================================================== */
+
+        html[data-technician-theme="dark"] body {
+
+            background-color: #0f172a !important;
+            color: #e2e8f0 !important;
+        }
+
+
+        @media (prefers-color-scheme: dark) {
+
+            html[data-technician-theme="system"] body {
+
+                background-color: #0f172a !important;
+                color: #e2e8f0 !important;
+            }
+
+        }
+
+
+        /* =====================================================
+           TOP BAR
+           ===================================================== */
+
+        .active-repairs-page .topbar {
+
+            background: var(--ar-surface) !important;
+
+            border-bottom:
+                1px solid var(--ar-border) !important;
+
+            color: var(--ar-text) !important;
+
+            box-shadow:
+                0 1px 5px rgba(15, 23, 42, 0.04) !important;
+        }
+
+
+        html[data-technician-theme="dark"]
+        .active-repairs-page .topbar {
+
+            background: #111c30 !important;
+
+            border-bottom-color:
+                #334155 !important;
+
+            color: #e2e8f0 !important;
+
+            box-shadow:
+                0 4px 20px rgba(0, 0, 0, 0.25) !important;
+        }
+
+
+        /* =====================================================
+           BRAND
+           ===================================================== */
+
+        .active-repairs-page .brand-text strong {
+
+            color: var(--ar-heading) !important;
+        }
+
+
+        .active-repairs-page .brand-text span {
+
+            color: var(--ar-muted) !important;
+        }
+
+
+        .active-repairs-page .brand-icon {
+
+            background:
+                var(--ar-icon-bg) !important;
+        }
+
+
+        /* =====================================================
+           USER AREA
+           ===================================================== */
+
+        .active-repairs-page .topbar-right {
+
+            background:
+                var(--ar-surface-2) !important;
+
+            color:
+                var(--ar-text) !important;
+
+            border-color:
+                var(--ar-border) !important;
+        }
+
+
+        /* =====================================================
+           MAIN CONTAINER
+           ===================================================== */
+
+        .active-repairs-page .container {
+
+            background:
+                transparent !important;
+
+            color:
+                var(--ar-text) !important;
+        }
+
+
+        /* =====================================================
+           BREADCRUMB
+           ===================================================== */
+
+        .active-repairs-page .breadcrumb {
+
+            color:
+                var(--ar-muted) !important;
+        }
+
+
+        .active-repairs-page .breadcrumb a {
+
+            color:
+                var(--ar-primary) !important;
+        }
+
+
+        .active-repairs-page .breadcrumb span {
+
+            color:
+                var(--ar-muted) !important;
+        }
+
+
+        /* =====================================================
+           PAGE HEADER
+           ===================================================== */
+
+        .active-repairs-page .page-header {
+
+            background:
+                transparent !important;
+
+            color:
+                var(--ar-text) !important;
+        }
+
+
+        .active-repairs-page .page-title {
+
+            color:
+                var(--ar-heading) !important;
+        }
+
+
+        .active-repairs-page .page-header p {
+
+            color:
+                var(--ar-muted) !important;
+        }
+
+
+        /* =====================================================
+           COUNT CARD
+           ===================================================== */
+
+        .active-repairs-page .count-card {
+
+            background:
+                var(--ar-surface) !important;
+
+            border:
+                1px solid var(--ar-border) !important;
+
+            color:
+                var(--ar-text) !important;
+
+            box-shadow:
+                var(--ar-shadow) !important;
+        }
+
+
+        .active-repairs-page .count-card strong {
+
+            color:
+                var(--ar-primary) !important;
+        }
+
+
+        .active-repairs-page .count-card span {
+
+            color:
+                var(--ar-muted) !important;
+        }
+
+
+        /* =====================================================
+           MAIN PANEL
+           ===================================================== */
+
+        .active-repairs-page .panel {
+
+            background:
+                var(--ar-surface) !important;
+
+            border:
+                1px solid var(--ar-border) !important;
+
+            color:
+                var(--ar-text) !important;
+
+            box-shadow:
+                var(--ar-shadow) !important;
+        }
+
+
+        /* =====================================================
+           PANEL HEADER
+           ===================================================== */
+
+        .active-repairs-page .panel-header {
+
+            background:
+                var(--ar-surface) !important;
+
+            border-bottom:
+                1px solid var(--ar-border) !important;
+
+            color:
+                var(--ar-text) !important;
+        }
+
+
+        .active-repairs-page .panel-icon {
+
+            background:
+                var(--ar-icon-bg) !important;
+        }
+
+
+        .active-repairs-page .panel-header h2 {
+
+            color:
+                var(--ar-heading) !important;
+        }
+
+
+        .active-repairs-page .panel-header p {
+
+            color:
+                var(--ar-muted) !important;
+        }
+
+
+        /* =====================================================
+           PANEL BODY
+           ===================================================== */
+
+        .active-repairs-page .panel-body {
+
+            background:
+                var(--ar-surface) !important;
+
+            color:
+                var(--ar-text) !important;
+        }
+
+
+        /* =====================================================
+           REPAIR CARD
+           ===================================================== */
+
+        .active-repairs-page .repair-card {
+
+            background:
+                var(--ar-surface) !important;
+
+            border:
+                1px solid var(--ar-border) !important;
+
+            color:
+                var(--ar-text) !important;
+
+            box-shadow:
+                var(--ar-shadow) !important;
+
+            transition:
+                background-color 0.25s ease,
+                border-color 0.25s ease,
+                box-shadow 0.25s ease;
+        }
+
+
+        .active-repairs-page .repair-card:hover {
+
+            border-color:
+                var(--ar-border-strong) !important;
+
+            box-shadow:
+                0 12px 35px rgba(15, 23, 42, 0.10) !important;
+        }
+
+
+        /* =====================================================
+           REPAIR HEADER
+           ===================================================== */
+
+        .active-repairs-page .repair-header {
+
+            border-bottom-color:
+                var(--ar-border) !important;
+
+            color:
+                var(--ar-text) !important;
+        }
+
+
+        .active-repairs-page .device-icon {
+
+            background:
+                var(--ar-icon-bg) !important;
+        }
+
+
+        .active-repairs-page .device-info h3 {
+
+            color:
+                var(--ar-heading) !important;
+        }
+
+
+        .active-repairs-page .request-id {
+
+            color:
+                var(--ar-muted) !important;
+        }
+
+
+        /* =====================================================
+           STATUS
+           ===================================================== */
+
+        .active-repairs-page .status {
+
+            background:
+                var(--ar-warning-bg) !important;
+
+            border:
+                1px solid var(--ar-warning-border) !important;
+
+            color:
+                var(--ar-warning-text) !important;
+        }
+
+
+        /* =====================================================
+           REPAIR DETAILS
+           ===================================================== */
+
+        .active-repairs-page .repair-details > div {
+
+            background:
+                var(--ar-surface-2) !important;
+
+            border:
+                1px solid var(--ar-border) !important;
+
+            color:
+                var(--ar-text) !important;
+
+            border-radius: 12px;
+        }
+
+
+        .active-repairs-page .repair-details strong {
+
+            color:
+                var(--ar-muted) !important;
+        }
+
+
+        .active-repairs-page .repair-details span {
+
+            color:
+                var(--ar-text) !important;
+        }
+
+
+        /* =====================================================
+           MESSAGE
+           ===================================================== */
+
+        .active-repairs-page .repair-message {
+
+            background:
+                var(--ar-surface-2) !important;
+
+            border-top-color:
+                var(--ar-border) !important;
+
+            border-bottom-color:
+                var(--ar-border) !important;
+
+            color:
+                var(--ar-muted) !important;
+        }
+
+
+        /* =====================================================
+           ACTION AREA
+           ===================================================== */
+
+        .active-repairs-page .repair-actions {
+
+            background:
+                transparent !important;
+
+            color:
+                var(--ar-text) !important;
+        }
+
+
+        /* =====================================================
+           BACK BUTTON
+           ===================================================== */
+
+        .active-repairs-page .back-dashboard-btn {
+
+            background:
+                var(--ar-surface) !important;
+
+            border:
+                1px solid var(--ar-border-strong) !important;
+
+            color:
+                var(--ar-text) !important;
+
+            text-decoration: none !important;
+        }
+
+
+        .active-repairs-page .back-dashboard-btn:hover {
+
+            background:
+                var(--ar-surface-2) !important;
+
+            color:
+                var(--ar-heading) !important;
+        }
+
+
+        /* =====================================================
+           START REPAIR BUTTON
+           ===================================================== */
+
+        .active-repairs-page .primary-btn {
+
+            background:
+                var(--ar-primary) !important;
+
+            border:
+                1px solid var(--ar-primary) !important;
+
+            color:
+                #ffffff !important;
+
+            text-decoration: none !important;
+
+            cursor: pointer;
+        }
+
+
+        .active-repairs-page .primary-btn:hover {
+
+            background:
+                var(--ar-primary-hover) !important;
+
+            border-color:
+                var(--ar-primary-hover) !important;
+
+            color:
+                #ffffff !important;
+        }
+
+
+        /* =====================================================
+           COMPLETE REPAIR BUTTON
+           ===================================================== */
+
+        .active-repairs-page .complete-repair-btn {
+
+            background:
+                var(--ar-success) !important;
+
+            border:
+                1px solid var(--ar-success) !important;
+
+            color:
+                #ffffff !important;
+        }
+
+
+        .active-repairs-page
+        .complete-repair-btn:hover {
+
+            background:
+                var(--ar-success-hover) !important;
+
+            border-color:
+                var(--ar-success-hover) !important;
+
+            color:
+                #ffffff !important;
+        }
+
+
+        /* =====================================================
+           EMPTY STATE
+           ===================================================== */
+
+        .active-repairs-page .empty-state {
+
+            background:
+                var(--ar-surface) !important;
+
+            border:
+                1px solid var(--ar-border) !important;
+
+            color:
+                var(--ar-text) !important;
+
+            box-shadow:
+                var(--ar-shadow) !important;
+        }
+
+
+        .active-repairs-page .empty-icon {
+
+            background:
+                var(--ar-icon-bg) !important;
+        }
+
+
+        .active-repairs-page .empty-state h3 {
+
+            color:
+                var(--ar-heading) !important;
+        }
+
+
+        .active-repairs-page .empty-state p {
+
+            color:
+                var(--ar-muted) !important;
+        }
+
+
+        /* =====================================================
+           BOTTOM BACK
+           ===================================================== */
+
+        .active-repairs-page .active-page-back {
+
+            background:
+                transparent !important;
+
+            color:
+                var(--ar-text) !important;
+        }
+
+
+        /* =====================================================
+           FOOTER
+           ===================================================== */
+
+        .active-repairs-page footer {
+
+            background:
+                var(--ar-surface) !important;
+
+            border-top:
+                1px solid var(--ar-border) !important;
+
+            color:
+                var(--ar-muted) !important;
+        }
+
+
+        /* =====================================================
+           MOBILE
+           ===================================================== */
+
+        @media (max-width: 750px) {
+
+            .active-repairs-page .page-header {
+
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+
+            .active-repairs-page .count-card {
+
+                width: 100%;
+            }
+
+
+            .active-repairs-page .repair-header {
+
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+
+            .active-repairs-page .status {
+
+                align-self: flex-start;
+            }
+
+
+            .active-repairs-page .repair-details {
+
+                grid-template-columns:
+                    1fr !important;
+            }
+
+
+            .active-repairs-page .repair-actions {
+
+                flex-direction: column !important;
+
+                align-items:
+                    stretch !important;
+            }
+
+
+            .active-repairs-page
+            .repair-actions a {
+
+                width:
+                    100% !important;
+            }
+
+        }
+
+
+        /* =====================================================
+           SMALL MOBILE
+           ===================================================== */
+
+        @media (max-width: 500px) {
+
+            .active-repairs-page .container {
+
+                padding-left:
+                    14px !important;
+
+                padding-right:
+                    14px !important;
+            }
+
+
+            .active-repairs-page .page-title {
+
+                font-size:
+                    27px !important;
+            }
+
+
+            .active-repairs-page .repair-card {
+
+                padding:
+                    18px !important;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<div class="page active-repairs-page">
+
+
+    <!-- =====================================================
+         TOP BAR
+         ===================================================== -->
+
+    <div class="topbar">
+
+        <div class="brand">
+
+            <div class="brand-icon">
+                🔧
+            </div>
+
+
+            <div class="brand-text">
+
+                <strong>
+                    Smart Repair
+                </strong>
+
+                <span>
+                    Technician Portal
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <div class="topbar-right">
+
+            {{ full_name }}
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =====================================================
+         MAIN CONTENT
+         ===================================================== -->
+
+    <main class="container">
+
+
+        <!-- =================================================
+             BREADCRUMB
+             ================================================= -->
+
+        <div class="breadcrumb">
+
+            <a
+                href="{{ url_for('technician_dashboard') }}"
+            >
+                Technician Portal
+            </a>
+
+            <span>
+                ›
+            </span>
+
+            <span>
+                Active Repairs
+            </span>
+
+        </div>
+
+
+
+        <!-- =================================================
+             PAGE HEADER
+             ================================================= -->
+
+        <section class="page-header">
+
+            <div>
+
+                <h1 class="page-title">
+                    Active Repairs
+                </h1>
+
+                <p>
+                    Track and manage the repair requests
+                    currently being handled by you.
+                </p>
+
+            </div>
+
+
+            <div class="count-card">
+
+                <strong>
+                    {{ active_count }}
+                </strong>
+
+                <span>
+                    Active Repairs
+                </span>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- =================================================
+             ACTIVE REPAIRS PANEL
+             ================================================= -->
+
+        <section class="panel">
+
+
+            <!-- =================================================
+                 PANEL HEADER
+                 ================================================= -->
+
+            <div class="panel-header">
+
+                <div class="panel-icon">
+                    🔧
+                </div>
+
+
+                <div>
+
+                    <h2>
+                        Repairs Currently in Progress
+                    </h2>
+
+                    <p>
+                        Manage the repairs you have accepted
+                        and are currently handling.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- =================================================
+                 PANEL BODY
+                 ================================================= -->
+
+            <div class="panel-body">
+
+
+                {% if active_repairs %}
+
+
+                    {% for repair in active_repairs %}
+
+
+                        <!-- =================================================
+                             REPAIR CARD
+                             ================================================= -->
+
+                        <div class="repair-card">
+
+
+                            <!-- =============================================
+                                 REPAIR HEADER
+                                 ============================================= -->
+
+                            <div class="repair-header">
+
+
+                                <div class="device-info">
+
+
+                                    <div class="device-icon">
+                                        💻
+                                    </div>
+
+
+                                    <div>
+
+                                        <h3>
+                                            {{ repair.service_name }}
+                                        </h3>
+
+                                        <span class="request-id">
+                                            Request #{{ repair.id }}
+                                        </span>
+
+                                    </div>
+
+
+                                </div>
+
+
+                                <!-- STATUS -->
+
+                                <span class="status">
+
+
+                                    {% if repair.status|lower|trim == 'accepted' %}
+
+                                        Accepted
+
+
+                                    {% elif repair.status|lower|trim == 'in progress' %}
+
+                                        In Progress
+
+
+                                    {% else %}
+
+                                        {{ repair.status }}
+
+                                    {% endif %}
+
+
+                                </span>
+
+
+                            </div>
+
+
+
+                            <!-- =============================================
+                                 REPAIR DETAILS
+                                 ============================================= -->
+
+                            <div class="repair-details">
+
+
+                                <!-- CUSTOMER -->
+
+                                <div>
+
+                                    <strong>
+                                        CUSTOMER
+                                    </strong>
+
+                                    <span>
+                                        {{ repair.customer_name or 'Customer' }}
+                                    </span>
+
+                                </div>
+
+
+                                <!-- SERVICE -->
+
+                                <div>
+
+                                    <strong>
+                                        SERVICE
+                                    </strong>
+
+                                    <span>
+                                        {{ repair.service_name or 'Repair Service' }}
+                                    </span>
+
+                                </div>
+
+
+                                <!-- PROBLEM -->
+
+                                <div>
+
+                                    <strong>
+                                        PROBLEM
+                                    </strong>
+
+                                    <span>
+                                        {{ repair.problem_description or 'No problem description' }}
+                                    </span>
+
+                                </div>
+
+
+                                <!-- REQUESTED DATE -->
+
+                                <div>
+
+                                    <strong>
+                                        REQUESTED DATE
+                                    </strong>
+
+                                    <span>
+                                        {{ repair.preferred_date or 'Not specified' }}
+                                    </span>
+
+                                </div>
+
+
+                                <!-- PREFERRED TIME -->
+
+                                <div>
+
+                                    <strong>
+                                        PREFERRED TIME
+                                    </strong>
+
+                                    <span>
+                                        {{ repair.preferred_time or 'Not specified' }}
+                                    </span>
+
+                                </div>
+
+
+                                <!-- LOCATION -->
+
+                                <div>
+
+                                    <strong>
+                                        LOCATION
+                                    </strong>
+
+                                    <span>
+                                        {{ repair.city or 'Not specified' }}
+                                    </span>
+
+                                </div>
+
+
+                            </div>
+
+
+
+                            <!-- =============================================
+                                 CURRENT REPAIR MESSAGE
+                                 ============================================= -->
+
+                            <div class="repair-message">
+
+                                🔧
+
+
+                                {% if repair.status|lower|trim == 'accepted' %}
+
+                                    This repair has been accepted
+                                    and is ready to start.
+
+
+                                {% elif repair.status|lower|trim == 'in progress' %}
+
+                                    This repair is currently
+                                    in progress.
+
+
+                                {% else %}
+
+                                    This repair is currently
+                                    active.
+
+                                {% endif %}
+
+
+                            </div>
+
+
+
+                            <!-- =====================================================
+     ACTIVE REPAIR ACTIONS
+     ===================================================== -->
+
+<div class="repair-actions">
+
+    <!-- =================================================
+         VIEW DETAILS
+         ================================================= -->
+
+    <a
+        href="{{ url_for(
+            'technician_repair_request_details',
+            request_id=repair.id
+        ) }}"
+        class="back-dashboard-btn"
+    >
+        View Details
+    </a>
+
+
+    <!-- =================================================
+         NORMALIZE VALUES
+         ================================================= -->
+
+    {% set status = (repair.status or '')|lower|trim %}
+    {% set service_type = (repair.service_type or '')|lower|trim %}
+    {% set service_progress = (repair.service_progress or '')|lower|trim %}
+
+
+    <!-- =================================================
+         START REPAIR
+         
+         HOME VISIT:
+         Accepted + Arrived
+
+         DROP-OFF:
+         Accepted + Device Received
+         ================================================= -->
+
+    {% if
+        (
+            status == 'accepted'
+            and
+            service_type == 'home visit'
+            and
+            service_progress == 'arrived'
+        )
+        or
+        (
+            status == 'accepted'
+            and
+            service_type == 'drop-off'
+            and
+            service_progress == 'device received'
+        )
+    %}
+
+        <form
+            action="{{ url_for(
+                'start_repair_request',
+                request_id=repair.id
+            ) }}"
+            method="POST"
+            style="margin: 0;"
+        >
+
+            <button
+                type="submit"
+                class="primary-btn"
+            >
+                🔧 Start Repair
+            </button>
+
+        </form>
+
+
+    <!-- =================================================
+         IN PROGRESS
+         ================================================= -->
+
+    {% elif status == 'in progress' %}
+
+        <form
+            action="{{ url_for(
+                'technician_complete_repair',
+                request_id=repair.id
+            ) }}"
+            method="POST"
+            style="margin: 0;"
+        >
+
+            <button
+                type="submit"
+                class="primary-btn"
+            >
+                ✓ Complete Repair
+            </button>
+
+        </form>
+
+
+    <!-- =================================================
+         COMPLETED
+         ================================================= -->
+
+    {% elif status == 'completed' %}
+
+        <div class="technician-request-completed-message">
+            ✓ Repair Completed
+        </div>
+
+    {% endif %}
+
+</div>
+
+                        </div>
+
+
+                    {% endfor %}
+
+
+                {% else %}
+
+
+                    <!-- =================================================
+                         EMPTY STATE
+                         ================================================= -->
+
+                    <div class="empty-state">
+
+
+                        <div class="empty-icon">
+                            🔧
+                        </div>
+
+
+                        <h3>
+                            No Active Repairs
+                        </h3>
+
+
+                        <p>
+                            You currently have no accepted or
+                            in-progress repairs.
+                        </p>
+
+
+                    </div>
+
+
+                {% endif %}
+
+
+            </div>
+
+        </section>
+
+
+
+        <!-- =================================================
+             BOTTOM BACK
+             ================================================= -->
+
+        <div class="active-page-back">
+
+            <a
+                href="{{ url_for('technician_dashboard') }}"
+                class="back-dashboard-btn"
+            >
+                ← Back to Dashboard
+            </a>
+
+        </div>
+
+
+    </main>
+
+
+
+    <!-- =====================================================
+         FOOTER
+         ===================================================== -->
+
+    <footer>
+
+        Smart Repair System • Technician Portal
+
+    </footer>
+
+
+</div>
+
+
+
+<!-- =========================================================
+     TECHNICIAN THEME SYNC
+     ========================================================= -->
+
+<script>
+
+    (function () {
+
+
+        function applyTechnicianTheme() {
+
+
+            const savedTheme =
+                localStorage.getItem("technicianTheme")
+                || "system";
+
+
+            const validThemes = [
+                "light",
+                "dark",
+                "system"
+            ];
+
+
+            const theme =
+                validThemes.includes(savedTheme)
+                    ? savedTheme
+                    : "system";
+
+
+            document.documentElement.setAttribute(
+                "data-technician-theme",
+                theme
+            );
+
+
+            /* =============================================
+               FORCE BACKGROUND
+               ============================================= */
+
+            if (theme === "dark") {
+
+                document.documentElement.style.setProperty(
+                    "background-color",
+                    "#0f172a",
+                    "important"
+                );
+
+                document.body.style.setProperty(
+                    "background-color",
+                    "#0f172a",
+                    "important"
+                );
+
+            }
+
+
+            else if (theme === "light") {
+
+                document.documentElement.style.setProperty(
+                    "background-color",
+                    "#f6f8fc",
+                    "important"
+                );
+
+                document.body.style.setProperty(
+                    "background-color",
+                    "#f6f8fc",
+                    "important"
+                );
+
+            }
+
+
+            else {
+
+                const darkSystem =
+                    window.matchMedia(
+                        "(prefers-color-scheme: dark)"
+                    ).matches;
+
+
+                const background =
+                    darkSystem
+                        ? "#0f172a"
+                        : "#f6f8fc";
+
+
+                document.documentElement.style.setProperty(
+                    "background-color",
+                    background,
+                    "important"
+                );
+
+
+                document.body.style.setProperty(
+                    "background-color",
+                    background,
+                    "important"
+                );
+
+            }
+
+        }
+
+
+
+        /* =============================================
+           APPLY IMMEDIATELY
+           ============================================= */
+
+        applyTechnicianTheme();
+
+
+
+        /* =============================================
+           THEME STORAGE CHANGE
+           ============================================= */
+
+        window.addEventListener(
+            "storage",
+            function (event) {
+
+                if (
+                    event.key === "technicianTheme"
+                ) {
+
+                    applyTechnicianTheme();
+
+                }
+
+            }
+        );
+
+
+
+        /* =============================================
+           SYSTEM THEME CHANGE
+           ============================================= */
+
+        const systemTheme =
+            window.matchMedia(
+                "(prefers-color-scheme: dark)"
+            );
+
+
+        if (systemTheme.addEventListener) {
+
+            systemTheme.addEventListener(
+                "change",
+                function () {
+
+
+                    const currentTheme =
+                        localStorage.getItem(
+                            "technicianTheme"
+                        ) || "system";
+
+
+                    if (
+                        currentTheme === "system"
+                    ) {
+
+                        applyTechnicianTheme();
+
+                    }
+
+                }
+            );
+
+        }
+
+
+    })();
+
+</script>
+
+
+</body>
+
+</html>

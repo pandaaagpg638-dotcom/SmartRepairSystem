@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        Settings | Smart Repair Technician Portal
+    </title>
+
+
+    <!-- =====================================================
+         APPLY SAVED TECHNICIAN THEME BEFORE PAGE LOAD
+         ===================================================== -->
+
+    <script>
+        (function () {
+
+            const savedTheme =
+                localStorage.getItem("technicianTheme") || "system";
+
+            if (
+                savedTheme === "light" ||
+                savedTheme === "dark" ||
+                savedTheme === "system"
+            ) {
+
+                document.documentElement.setAttribute(
+                    "data-technician-theme",
+                    savedTheme
+                );
+
+            } else {
+
+                document.documentElement.setAttribute(
+                    "data-technician-theme",
+                    "system"
+                );
+
+            }
+
+        })();
+    </script>
+
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+
+    <style>
+
+        /* =====================================================
+           TECHNICIAN SETTINGS PAGE ONLY
+           ===================================================== */
+
+        .technician-settings-page {
+
+            min-height: 100vh;
+
+            width: 100%;
+
+            box-sizing: border-box;
+
+            padding: 40px 30px 55px;
+
+            background: #f6f8fc !important;
+
+            color: #1e293b !important;
+
+            transition:
+                background 0.25s ease,
+                color 0.25s ease;
+
+        }
+
+
+        .technician-settings-container {
+
+            width: min(900px, 100%);
+
+            margin: 0 auto;
+
+        }
+
+
+        /* =====================================================
+           HEADER
+           ===================================================== */
+
+        .technician-settings-header {
+
+            margin-bottom: 28px;
+
+        }
+
+
+        .technician-settings-label {
+
+            display: inline-block;
+
+            margin-bottom: 8px;
+
+            color: #2563eb !important;
+
+            font-size: 11px;
+
+            font-weight: 800;
+
+            letter-spacing: 1px;
+
+            text-transform: uppercase;
+
+        }
+
+
+        .technician-settings-header h1 {
+
+            margin: 0;
+
+            color: #111827 !important;
+
+            font-size: 34px;
+
+            font-weight: 800;
+
+            letter-spacing: -0.7px;
+
+            line-height: 1.2;
+
+        }
+
+
+        .technician-settings-header p {
+
+            margin: 9px 0 0;
+
+            color: #64748b !important;
+
+            font-size: 14px;
+
+            line-height: 1.6;
+
+        }
+
+
+        /* =====================================================
+           SETTINGS CARD
+           ===================================================== */
+
+        .technician-settings-card {
+
+            width: 100%;
+
+            background: #ffffff !important;
+
+            border: 1px solid #e2e8f0 !important;
+
+            border-radius: 20px;
+
+            overflow: hidden;
+
+            box-shadow:
+                0 10px 30px rgba(
+                    15,
+                    23,
+                    42,
+                    0.06
+                );
+
+        }
+
+
+        /* =====================================================
+           SETTINGS ITEM
+           ===================================================== */
+
+        .technician-settings-item {
+
+            width: 100%;
+
+            min-height: 92px;
+
+            padding: 18px 24px;
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 17px;
+
+            box-sizing: border-box;
+
+            background: #ffffff !important;
+
+            border: 0;
+
+            border-bottom: 1px solid #edf2f7 !important;
+
+            color: #1e293b !important;
+
+            text-decoration: none;
+
+            cursor: pointer;
+
+            text-align: left;
+
+            font-family: inherit;
+
+            transition:
+                background 0.2s ease,
+                transform 0.2s ease;
+
+        }
+
+
+        .technician-settings-item:last-child {
+
+            border-bottom: 0 !important;
+
+        }
+
+
+        .technician-settings-item:hover {
+
+            background: #f8fafc !important;
+
+        }
+
+
+        /* =====================================================
+           ICON
+           ===================================================== */
+
+        .technician-settings-icon {
+
+            width: 50px;
+
+            height: 50px;
+
+            flex: 0 0 50px;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            border-radius: 14px;
+
+            background: #eff6ff !important;
+
+            border: 1px solid #dbeafe;
+
+            font-size: 22px;
+
+            box-sizing: border-box;
+
+        }
+
+
+        /* =====================================================
+           TEXT
+           ===================================================== */
+
+        .technician-settings-text {
+
+            flex: 1;
+
+            min-width: 0;
+
+        }
+
+
+        .technician-settings-text strong {
+
+            display: block;
+
+            margin-bottom: 4px;
+
+            color: #111827 !important;
+
+            font-size: 15px;
+
+            font-weight: 800;
+
+            line-height: 1.3;
+
+        }
+
+
+        .technician-settings-text span {
+
+            display: block;
+
+            color: #64748b !important;
+
+            font-size: 13px;
+
+            line-height: 1.5;
+
+        }
+
+
+        /* =====================================================
+           ARROW
+           ===================================================== */
+
+        .technician-settings-arrow {
+
+            width: 34px;
+
+            height: 34px;
+
+            flex: 0 0 34px;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            border-radius: 10px;
+
+            background: #f1f5f9 !important;
+
+            color: #64748b !important;
+
+            font-size: 17px;
+
+            font-weight: 800;
+
+            transition: 0.2s ease;
+
+        }
+
+
+        .technician-settings-item:hover
+        .technician-settings-arrow {
+
+            background: #dbeafe !important;
+
+            color: #2563eb !important;
+
+            transform: translateX(2px);
+
+        }
+
+
+        /* =====================================================
+           FOOTER
+           ===================================================== */
+
+        .technician-settings-footer {
+
+            margin-top: 22px;
+
+            display: flex;
+
+            justify-content: flex-end;
+
+        }
+
+
+        .technician-settings-back {
+
+            min-height: 43px;
+
+            padding: 0 20px;
+
+            display: inline-flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            gap: 8px;
+
+            box-sizing: border-box;
+
+            border-radius: 10px;
+
+            background: #ffffff !important;
+
+            border: 1px solid #dbe3ec !important;
+
+            color: #475569 !important;
+
+            text-decoration: none;
+
+            font-size: 13px;
+
+            font-weight: 800;
+
+            box-shadow:
+                0 4px 12px rgba(
+                    15,
+                    23,
+                    42,
+                    0.05
+                );
+
+            transition: 0.2s ease;
+
+        }
+
+
+        .technician-settings-back:hover {
+
+            background: #f1f5f9 !important;
+
+            border-color: #cbd5e1 !important;
+
+            transform: translateY(-1px);
+
+        }
+
+
+        /* =====================================================
+           DARK MODE
+           ===================================================== */
+
+        html[data-technician-theme="dark"]
+        .technician-settings-page {
+
+            background: #0f172a !important;
+
+            color: #e2e8f0 !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-settings-header h1 {
+
+            color: #f8fafc !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-settings-header p {
+
+            color: #94a3b8 !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-settings-label {
+
+            color: #60a5fa !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-settings-card {
+
+            background: #1e293b !important;
+
+            border-color: #334155 !important;
+
+            box-shadow:
+                0 15px 40px rgba(
+                    0,
+                    0,
+                    0,
+                    0.30
+                );
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-settings-item {
+
+            background: #1e293b !important;
+
+            color: #e2e8f0 !important;
+
+            border-bottom-color: #334155 !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-settings-item:hover {
+
+            background: #273449 !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-settings-icon {
+
+            background: #172554 !important;
+
+            border-color: #1e40af !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-settings-text strong {
+
+            color: #f8fafc !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-settings-text span {
+
+            color: #94a3b8 !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-settings-arrow {
+
+            background: #334155 !important;
+
+            color: #cbd5e1 !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-settings-item:hover
+        .technician-settings-arrow {
+
+            background: #1d4ed8 !important;
+
+            color: #ffffff !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-settings-back {
+
+            background: #1e293b !important;
+
+            border-color: #334155 !important;
+
+            color: #e2e8f0 !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-settings-back:hover {
+
+            background: #273449 !important;
+
+            border-color: #475569 !important;
+
+        }
+
+
+        /* =====================================================
+           SYSTEM MODE - DARK SYSTEM
+           ===================================================== */
+
+        @media (prefers-color-scheme: dark) {
+
+            html[data-technician-theme="system"]
+            .technician-settings-page {
+
+                background: #0f172a !important;
+
+                color: #e2e8f0 !important;
+
+            }
+
+
+            html[data-technician-theme="system"]
+            .technician-settings-header h1 {
+
+                color: #f8fafc !important;
+
+            }
+
+
+            html[data-technician-theme="system"]
+            .technician-settings-header p {
+
+                color: #94a3b8 !important;
+
+            }
+
+
+            html[data-technician-theme="system"]
+            .technician-settings-label {
+
+                color: #60a5fa !important;
+
+            }
+
+
+            html[data-technician-theme="system"]
+            .technician-settings-card {
+
+                background: #1e293b !important;
+
+                border-color: #334155 !important;
+
+                box-shadow:
+                    0 15px 40px rgba(
+                        0,
+                        0,
+                        0,
+                        0.30
+                    );
+
+            }
+
+
+            html[data-technician-theme="system"]
+            .technician-settings-item {
+
+                background: #1e293b !important;
+
+                color: #e2e8f0 !important;
+
+                border-bottom-color: #334155 !important;
+
+            }
+
+
+            html[data-technician-theme="system"]
+            .technician-settings-item:hover {
+
+                background: #273449 !important;
+
+            }
+
+
+            html[data-technician-theme="system"]
+            .technician-settings-icon {
+
+                background: #172554 !important;
+
+                border-color: #1e40af !important;
+
+            }
+
+
+            html[data-technician-theme="system"]
+            .technician-settings-text strong {
+
+                color: #f8fafc !important;
+
+            }
+
+
+            html[data-technician-theme="system"]
+            .technician-settings-text span {
+
+                color: #94a3b8 !important;
+
+            }
+
+
+            html[data-technician-theme="system"]
+            .technician-settings-arrow {
+
+                background: #334155 !important;
+
+                color: #cbd5e1 !important;
+
+            }
+
+
+            html[data-technician-theme="system"]
+            .technician-settings-back {
+
+                background: #1e293b !important;
+
+                border-color: #334155 !important;
+
+                color: #e2e8f0 !important;
+
+            }
+
+        }
+
+
+        /* =====================================================
+           MOBILE
+           ===================================================== */
+
+        @media (max-width: 600px) {
+
+            .technician-settings-page {
+
+                padding: 28px 15px 40px;
+
+            }
+
+
+            .technician-settings-header h1 {
+
+                font-size: 28px;
+
+            }
+
+
+            .technician-settings-item {
+
+                min-height: 82px;
+
+                padding: 15px 16px;
+
+                gap: 13px;
+
+            }
+
+
+            .technician-settings-icon {
+
+                width: 44px;
+
+                height: 44px;
+
+                flex-basis: 44px;
+
+                border-radius: 12px;
+
+                font-size: 19px;
+
+            }
+
+
+            .technician-settings-text strong {
+
+                font-size: 14px;
+
+            }
+
+
+            .technician-settings-text span {
+
+                font-size: 12px;
+
+            }
+
+
+            .technician-settings-arrow {
+
+                width: 30px;
+
+                height: 30px;
+
+                flex-basis: 30px;
+
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+    <div class="technician-settings-page">
+
+        <main class="technician-settings-container">
+
+
+            <!-- =================================================
+                 HEADER
+                 ================================================= -->
+
+            <header class="technician-settings-header">
+
+                <span class="technician-settings-label">
+                    TECHNICIAN PORTAL
+                </span>
+
+                <h1>
+                    ⚙️ Settings
+                </h1>
+
+                <p>
+                    Manage your technician account and dashboard
+                    preferences.
+                </p>
+
+            </header>
+
+
+            <!-- =================================================
+                 SETTINGS
+                 ================================================= -->
+
+            <section class="technician-settings-card">
+
+
+                <!-- ACCOUNT -->
+
+                <a
+                    href="{{ url_for('technician_account') }}"
+                    class="technician-settings-item"
+                >
+
+                    <div class="technician-settings-icon">
+                        👤
+                    </div>
+
+                    <div class="technician-settings-text">
+
+                        <strong>
+                            Account
+                        </strong>
+
+                        <span>
+                            Personal account information
+                        </span>
+
+                    </div>
+
+                    <div class="technician-settings-arrow">
+                        →
+                    </div>
+
+                </a>
+
+
+                <!-- NOTIFICATIONS -->
+
+                <a
+                     href="{{ url_for('technician_notification_preferences') }}"
+                    class="technician-settings-item"
+                >
+
+                    <div class="technician-settings-icon">
+                        🔔
+                    </div>
+
+                    <div class="technician-settings-text">
+
+                        <strong>
+                            Notifications
+                        </strong>
+
+                        <span>
+                            Notification preferences
+                        </span>
+
+                    </div>
+
+                    <div class="technician-settings-arrow">
+                        →
+                    </div>
+
+                </a>
+
+
+                <!-- PRIVACY & SECURITY -->
+
+                <a
+                    href="{{ url_for('technician_privacy_security') }}"
+                    class="technician-settings-item"
+                >
+
+                    <div class="technician-settings-icon">
+                        🔒
+                    </div>
+
+                    <div class="technician-settings-text">
+
+                        <strong>
+                            Privacy &amp; Security
+                        </strong>
+
+                        <span>
+                            Password and security
+                        </span>
+
+                    </div>
+
+                    <div class="technician-settings-arrow">
+                        →
+                    </div>
+
+                </a>
+
+
+                <!-- APPEARANCE -->
+
+                <a
+                    href="{{ url_for('technician_appearance') }}"
+                    class="technician-settings-item"
+                >
+
+                    <div class="technician-settings-icon">
+                        🌙
+                    </div>
+
+                    <div class="technician-settings-text">
+
+                        <strong>
+                            Appearance
+                        </strong>
+
+                        <span>
+                            Light / Dark / System
+                        </span>
+
+                    </div>
+
+                    <div class="technician-settings-arrow">
+                        →
+                    </div>
+
+                </a>
+
+
+                <!-- ACCOUNT ACTIONS -->
+
+                <a
+                    href="{{ url_for('logout') }}"
+                    class="technician-settings-item"
+                >
+
+                    <div class="technician-settings-icon">
+                        🚪
+                    </div>
+
+                    <div class="technician-settings-text">
+
+                        <strong>
+                            Account Actions
+                        </strong>
+
+                        <span>
+                            Logout / Deactivate
+                        </span>
+
+                    </div>
+
+                    <div class="technician-settings-arrow">
+                        →
+                    </div>
+
+                </a>
+
+
+            </section>
+
+
+            <!-- =================================================
+                 BACK TO DASHBOARD
+                 ================================================= -->
+
+            <div class="technician-settings-footer">
+
+                <a
+                    href="{{ url_for('technician_dashboard') }}"
+                    class="technician-settings-back"
+                >
+                    ← Back to Dashboard
+                </a>
+
+            </div>
+
+
+        </main>
+
+    </div>
+
+
+    <!-- =========================================================
+         THEME SYNC
+         Keeps this page synchronized with Appearance setting
+         ========================================================= -->
+
+    <script>
+
+        (function () {
+
+            function applyTechnicianTheme() {
+
+                let theme =
+                    localStorage.getItem(
+                        "technicianTheme"
+                    ) || "system";
+
+
+                if (
+                    theme !== "light" &&
+                    theme !== "dark" &&
+                    theme !== "system"
+                ) {
+
+                    theme = "system";
+
+                }
+
+
+                document.documentElement.setAttribute(
+                    "data-technician-theme",
+                    theme
+                );
+
+            }
+
+
+            applyTechnicianTheme();
+
+
+            /* If Appearance page changes the value
+               while this page is open, synchronize it. */
+
+            window.addEventListener(
+                "storage",
+                function (event) {
+
+                    if (
+                        event.key ===
+                        "technicianTheme"
+                    ) {
+
+                        applyTechnicianTheme();
+
+                    }
+
+                }
+            );
+
+
+        })();
+
+    </script>
+
+</body>
+
+</html>

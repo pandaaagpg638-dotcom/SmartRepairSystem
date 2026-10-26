@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        Pending Repairs | Smart Repair System
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+</head>
+
+
+<body class="technician-portal-page">
+
+
+<div class="technician-layout">
+
+
+    <!-- =====================================================
+         SIDEBAR
+         ===================================================== -->
+
+    <aside class="technician-sidebar">
+
+
+        <!-- BRAND -->
+
+        <div class="technician-sidebar-brand">
+
+            <div class="technician-sidebar-logo">
+                🔧
+            </div>
+
+            <div>
+
+                <h1>
+                    Smart Repair
+                </h1>
+
+                <span>
+                    Technician Portal
+                </span>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- TECHNICIAN PROFILE -->
+
+        <div class="technician-sidebar-profile">
+
+            <div class="technician-avatar">
+
+                {{ full_name[0]|upper }}
+
+            </div>
+
+            <div class="technician-profile-text">
+
+                <strong>
+                    {{ full_name }}
+                </strong>
+
+                <span>
+                    Technician
+                </span>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- =================================================
+             NAVIGATION
+             ================================================= -->
+
+        <nav class="technician-navigation">
+
+
+            <!-- DASHBOARD -->
+
+            <a
+                href="{{ url_for('technician_dashboard') }}"
+                class="technician-nav-item"
+            >
+
+                <span class="technician-nav-icon">
+                    🏠
+                </span>
+
+                <span>
+                    Dashboard
+                </span>
+
+            </a>
+
+
+
+            <!-- REPAIR REQUESTS -->
+
+            <a
+                href="{{ url_for('technician_repair_requests') }}"
+                class="technician-nav-item"
+            >
+
+                <span class="technician-nav-icon">
+                    📋
+                </span>
+
+                <span>
+                    Repair Requests
+                </span>
+
+            </a>
+
+
+
+            <!-- PENDING REPAIRS -->
+
+            <a
+                href="{{ url_for('technician_pending_repairs') }}"
+                class="technician-nav-item active"
+            >
+
+                <span class="technician-nav-icon">
+                    ⏳
+                </span>
+
+                <span>
+                    Pending Repairs
+                </span>
+
+                {% if pending_requests > 0 %}
+
+                    <small>
+                        {{ pending_requests }}
+                    </small>
+
+                {% endif %}
+
+            </a>
+
+
+
+            <!-- ACTIVE REPAIRS -->
+
+            <a
+                href="{{ url_for('technician_repair_requests') }}"
+                class="technician-nav-item"
+            >
+
+                <span class="technician-nav-icon">
+                    🛠️
+                </span>
+
+                <span>
+                    Active Repairs
+                </span>
+
+            </a>
+
+
+
+            <!-- COMPLETED REPAIRS -->
+
+            <a
+                href="{{ url_for('technician_repair_requests') }}"
+                class="technician-nav-item"
+            >
+
+                <span class="technician-nav-icon">
+                    ✅
+                </span>
+
+                <span>
+                    Completed Repairs
+                </span>
+
+            </a>
+
+
+
+            <!-- CANCELLED REPAIRS -->
+
+            <a
+                href="{{ url_for('technician_repair_requests') }}"
+                class="technician-nav-item"
+            >
+
+                <span class="technician-nav-icon">
+                    ❌
+                </span>
+
+                <span>
+                    Cancelled Repairs
+                </span>
+
+            </a>
+
+
+
+            <!-- DIVIDER -->
+
+            <div class="technician-nav-divider"></div>
+
+
+
+            <!-- MY SERVICES -->
+
+            <div
+                class="technician-nav-item technician-nav-disabled"
+            >
+
+                <span class="technician-nav-icon">
+                    🔧
+                </span>
+
+                <span>
+                    My Services
+                </span>
+
+                <small>
+                    Soon
+                </small>
+
+            </div>
+
+
+
+            <!-- REVIEWS -->
+
+            <a
+                href="{{ url_for('technician_reviews') }}"
+                class="technician-nav-item"
+            >
+
+                <span class="technician-nav-icon">
+                    ⭐
+                </span>
+
+                <span>
+                    Reviews
+                </span>
+
+            </a>
+
+
+
+            <!-- MY PROFILE -->
+
+            <div
+                class="technician-nav-item technician-nav-disabled"
+            >
+
+                <span class="technician-nav-icon">
+                    👤
+                </span>
+
+                <span>
+                    My Profile
+                </span>
+
+                <small>
+                    Soon
+                </small>
+
+            </div>
+
+
+
+            <!-- NOTIFICATIONS -->
+
+            <div
+                class="technician-nav-item technician-nav-disabled"
+            >
+
+                <span class="technician-nav-icon">
+                    🔔
+                </span>
+
+                <span>
+                    Notifications
+                </span>
+
+                <small>
+                    Soon
+                </small>
+
+            </div>
+
+
+
+            <!-- SETTINGS -->
+
+            <div
+                class="technician-nav-item technician-nav-disabled"
+            >
+
+                <span class="technician-nav-icon">
+                    ⚙️
+                </span>
+
+                <span>
+                    Settings
+                </span>
+
+                <small>
+                    Soon
+                </small>
+
+            </div>
+
+
+        </nav>
+
+
+
+        <!-- =================================================
+             LOGOUT
+             ================================================= -->
+
+        <div class="technician-sidebar-footer">
+
+            <a
+                href="{{ url_for('logout') }}"
+                class="technician-logout-link"
+            >
+
+                <span>
+                    🚪
+                </span>
+
+                Logout
+
+            </a>
+
+        </div>
+
+
+    </aside>
+
+
+
+    <!-- =====================================================
+         MAIN CONTENT
+         ================================================= -->
+
+    <main class="technician-main-content">
+
+
+
+        <!-- =================================================
+             TOP HEADER
+             ================================================= -->
+
+        <header class="technician-content-header">
+
+
+            <div>
+
+                <span class="technician-page-label">
+                    TECHNICIAN WORKSPACE
+                </span>
+
+                <h2>
+                    Pending Repairs
+                </h2>
+
+                <p>
+                    Review customer repair requests that are
+                    waiting for your action.
+                </p>
+
+            </div>
+
+
+
+            <!-- ACCOUNT -->
+
+            <div class="technician-header-account">
+
+                <div class="technician-header-avatar">
+
+                    {{ full_name[0]|upper }}
+
+                </div>
+
+                <div>
+
+                    <strong>
+                        {{ full_name }}
+                    </strong>
+
+                    <span>
+                        Technician
+                    </span>
+
+                </div>
+
+            </div>
+
+
+        </header>
+
+
+
+        <!-- =================================================
+             PAGE INTRO
+             ================================================= -->
+
+        <section class="technician-welcome-card">
+
+
+            <div class="technician-welcome-content">
+
+                <span class="technician-welcome-label">
+                    PENDING REQUESTS
+                </span>
+
+                <h1>
+                    Requests Waiting for Action ⏳
+                </h1>
+
+                <p>
+                    These customer repair requests are waiting
+                    for you to accept or decline.
+                </p>
+
+            </div>
+
+
+
+            <div class="technician-welcome-visual">
+
+                <div class="technician-wrench-circle">
+                    ⏳
+                </div>
+
+            </div>
+
+
+        </section>
+
+
+
+        <!-- =================================================
+             PENDING STATISTICS
+             ================================================= -->
+
+        <section class="technician-statistics">
+
+
+            <!-- PENDING COUNT -->
+
+            <div class="technician-stat-box">
+
+                <div class="technician-stat-icon pending-stat">
+                    ⏳
+                </div>
+
+                <div class="technician-stat-info">
+
+                    <span>
+                        Pending Repairs
+                    </span>
+
+                    <strong>
+                        {{ pending_requests }}
+                    </strong>
+
+                    <small>
+                        Waiting for action
+                    </small>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- INFORMATION -->
+
+            <div class="technician-stat-box">
+
+                <div class="technician-stat-icon request-stat">
+                    📋
+                </div>
+
+                <div class="technician-stat-info">
+
+                    <span>
+                        Action Required
+                    </span>
+
+                    <strong>
+                        {{ pending_requests }}
+                    </strong>
+
+                    <small>
+                        Requests to review
+                    </small>
+
+                </div>
+
+            </div>
+
+
+        </section>
+
+
+
+        <!-- =================================================
+             PENDING REQUESTS SECTION
+             ================================================= -->
+
+        <section class="technician-dashboard-card">
+
+
+            <!-- =================================================
+                 CARD HEADER
+                 ================================================= -->
+
+            <div class="technician-card-heading">
+
+                <div>
+
+                    <span>
+                        CUSTOMER REQUESTS
+                    </span>
+
+                    <h3>
+                        Pending Repair Requests
+                    </h3>
+
+                    <p>
+                        Review each request before accepting
+                        or declining the repair.
+                    </p>
+
+                </div>
+
+                <div class="technician-heading-icon">
+                    📋
+                </div>
+
+            </div>
+
+
+
+            <!-- =================================================
+                 REQUEST LIST
+                 ================================================= -->
+
+            {% if pending_repairs %}
+
+
+                <div class="technician-request-list">
+
+
+                    {% for repair in pending_repairs %}
+
+
+                        <!-- =================================================
+                             REQUEST CARD
+                             ================================================= -->
+
+                        <div class="technician-request-card">
+
+
+                            <!-- REQUEST TOP -->
+
+                            <div class="technician-request-card-top">
+
+
+                                <div class="technician-request-device">
+
+
+                                    <div class="technician-request-device-icon">
+                                        📱
+                                    </div>
+
+
+                                    <div>
+
+                                        <span>
+                                            DEVICE
+                                        </span>
+
+                                        <h3>
+
+                                            {{ repair.brand or 'Device' }}
+
+                                            {{ repair.model or '' }}
+
+                                        </h3>
+
+                                    </div>
+
+
+                                </div>
+
+
+
+                                <!-- STATUS -->
+
+                                <span class="repair-status pending-status">
+
+                                    ⏳ Pending
+
+                                </span>
+
+
+                            </div>
+
+
+
+                            <!-- =================================================
+                                 REQUEST DETAILS
+                                 ================================================= -->
+
+                            <div class="technician-request-details">
+
+
+                                <!-- SERVICE -->
+
+                                <div class="technician-request-detail">
+
+                                    <span>
+                                        SERVICE
+                                    </span>
+
+                                    <strong>
+                                        {{ repair.service_name or 'Repair Service' }}
+                                    </strong>
+
+                                </div>
+
+
+
+                                <!-- DEVICE TYPE -->
+
+                                <div class="technician-request-detail">
+
+                                    <span>
+                                        DEVICE TYPE
+                                    </span>
+
+                                    <strong>
+                                        {{ repair.device_type or 'Not provided' }}
+                                    </strong>
+
+                                </div>
+
+
+
+                                <!-- REQUEST ID -->
+
+                                <div class="technician-request-detail">
+
+                                    <span>
+                                        REQUEST ID
+                                    </span>
+
+                                    <strong>
+                                        #{{ repair.id }}
+                                    </strong>
+
+                                </div>
+
+
+
+                                <!-- REQUESTED DATE -->
+
+                                <div class="technician-request-detail">
+
+                                    <span>
+                                        REQUESTED
+                                    </span>
+
+                                    <strong>
+
+                                        {% if repair.requested_at %}
+
+                                            {{ repair.requested_at.strftime('%d %b %Y, %I:%M %p') }}
+
+                                        {% else %}
+
+                                            Not available
+
+                                        {% endif %}
+
+                                    </strong>
+
+                                </div>
+
+
+                            </div>
+
+
+
+                            <!-- =================================================
+                                 CUSTOMER
+                                 ================================================= -->
+
+                            <div class="technician-request-customer">
+
+
+                                <div>
+
+                                    <span>
+                                        CUSTOMER
+                                    </span>
+
+                                    <strong>
+                                        {{ repair.customer_name or 'Customer' }}
+                                    </strong>
+
+                                </div>
+
+
+                                <div>
+
+                                    <span>
+                                        PHONE
+                                    </span>
+
+                                    <strong>
+                                        {{ repair.customer_phone or 'Not provided' }}
+                                    </strong>
+
+                                </div>
+
+
+                                <div>
+
+                                    <span>
+                                        EMAIL
+                                    </span>
+
+                                    <strong>
+                                        {{ repair.customer_email or 'Not provided' }}
+                                    </strong>
+
+                                </div>
+
+
+                            </div>
+
+
+
+                            <!-- =================================================
+                                 PROBLEM
+                                 ================================================= -->
+
+                            <div class="technician-request-problem">
+
+                                <span>
+                                    CUSTOMER PROBLEM
+                                </span>
+
+                                <p>
+                                    {{ repair.problem_description or 'No problem description provided.' }}
+                                </p>
+
+                            </div>
+
+
+
+                            <!-- =================================================
+                                 FOOTER / VIEW DETAILS
+                                 ================================================= -->
+
+                            <div class="technician-request-card-footer">
+
+
+                                <span>
+                                    Repair Request #{{ repair.id }}
+                                </span>
+
+
+                                <a
+                                    href="{{ url_for(
+                                        'technician_repair_request_details',
+                                        request_id=repair.id
+                                    ) }}"
+                                    class="technician-request-view-button"
+                                >
+
+                                    View Details →
+
+                                </a>
+
+
+                            </div>
+
+
+                        </div>
+
+
+                    {% endfor %}
+
+
+                </div>
+
+
+            {% else %}
+
+
+                <!-- =================================================
+                     NO PENDING REQUESTS
+                     ================================================= -->
+
+                <div class="technician-empty-state">
+
+
+                    <div class="technician-empty-icon">
+                        ✓
+                    </div>
+
+
+                    <h3>
+                        No Pending Repairs
+                    </h3>
+
+
+                    <p>
+                        You currently have no repair requests
+                        waiting for your action.
+                    </p>
+
+
+                    <a
+                        href="{{ url_for('technician_dashboard') }}"
+                        class="technician-empty-button"
+                    >
+
+                        ← Back to Dashboard
+
+                    </a>
+
+
+                </div>
+
+
+            {% endif %}
+
+
+        </section>
+
+
+
+        <!-- =================================================
+             WORKFLOW INFORMATION
+             ================================================= -->
+
+        <section class="technician-account-status">
+
+
+            <div class="account-status-icon">
+                💡
+            </div>
+
+
+            <div class="account-status-content">
+
+                <span>
+                    REPAIR WORKFLOW
+                </span>
+
+                <strong>
+                    Review → Accept → Start Repair → Complete
+                </strong>
+
+                <p>
+                    Accept a pending request to assign it to
+                    yourself. After acceptance, you can start
+                    and complete the repair from the request
+                    details page.
+                </p>
+
+            </div>
+
+
+            <div class="account-active-badge">
+                ● Pending
+            </div>
+
+
+        </section>
+
+
+
+        <!-- =================================================
+             FOOTER
+             ================================================= -->
+
+        <footer class="technician-footer">
+
+            <span>
+                Smart Repair System • Technician Portal
+            </span>
+
+            <span>
+                Pending Repair Management
+            </span>
+
+        </footer>
+
+
+    </main>
+
+
+</div>
+
+
+</body>
+
+</html>

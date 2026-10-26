@@ -1,0 +1,1893 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Drop-off Requests | Smart Repair</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+
+    <!-- =========================================================
+         TECHNICIAN THEME SYSTEM
+         LIGHT / DARK / SYSTEM
+         ========================================================= -->
+
+    <script>
+        (function () {
+
+            const THEME_KEY = "technicianTheme";
+
+
+            function getSavedTheme() {
+
+                const theme =
+                    localStorage.getItem(THEME_KEY);
+
+                if (
+                    theme === "light" ||
+                    theme === "dark" ||
+                    theme === "system"
+                ) {
+                    return theme;
+                }
+
+                return "system";
+            }
+
+
+            function getActualTheme(savedTheme) {
+
+                if (savedTheme === "dark") {
+                    return "dark";
+                }
+
+                if (savedTheme === "light") {
+                    return "light";
+                }
+
+                return window.matchMedia(
+                    "(prefers-color-scheme: dark)"
+                ).matches
+                    ? "dark"
+                    : "light";
+            }
+
+
+            function applyTechnicianTheme() {
+
+                const savedTheme =
+                    getSavedTheme();
+
+                const actualTheme =
+                    getActualTheme(savedTheme);
+
+
+                /* HTML THEME */
+
+                document.documentElement.setAttribute(
+                    "data-technician-theme",
+                    actualTheme
+                );
+
+
+                document.documentElement.setAttribute(
+                    "data-technician-saved-theme",
+                    savedTheme
+                );
+
+
+                /* BODY THEME */
+
+                if (document.body) {
+
+                    document.body.classList.remove(
+                        "technician-dark-mode",
+                        "technician-light-mode"
+                    );
+
+
+                    document.body.classList.add(
+                        actualTheme === "dark"
+                            ? "technician-dark-mode"
+                            : "technician-light-mode"
+                    );
+
+
+                    document.body.setAttribute(
+                        "data-technician-theme",
+                        actualTheme
+                    );
+                }
+
+
+                /* Browser UI */
+
+                document.documentElement.style.colorScheme =
+                    actualTheme;
+            }
+
+
+            /* Apply immediately */
+
+            applyTechnicianTheme();
+
+
+            /* Apply after body exists */
+
+            document.addEventListener(
+                "DOMContentLoaded",
+                function () {
+                    applyTechnicianTheme();
+                }
+            );
+
+
+            /* Theme changed from another tab */
+
+            window.addEventListener(
+                "storage",
+                function (event) {
+
+                    if (event.key === THEME_KEY) {
+                        applyTechnicianTheme();
+                    }
+
+                }
+            );
+
+
+            /* System theme changed */
+
+            const systemTheme =
+                window.matchMedia(
+                    "(prefers-color-scheme: dark)"
+                );
+
+
+            if (systemTheme.addEventListener) {
+
+                systemTheme.addEventListener(
+                    "change",
+                    function () {
+
+                        if (
+                            getSavedTheme() === "system"
+                        ) {
+                            applyTechnicianTheme();
+                        }
+
+                    }
+                );
+
+            }
+
+        })();
+    </script>
+
+
+    <style>
+
+        /* =========================================================
+           RESET
+           ========================================================= */
+
+        * {
+            box-sizing: border-box;
+        }
+
+
+        html {
+            min-height: 100%;
+        }
+
+
+        body {
+            margin: 0;
+
+            min-height: 100vh;
+
+            font-family:
+                Inter,
+                Arial,
+                Helvetica,
+                sans-serif;
+
+            background: #f5f7fb;
+
+            color: #101b3d;
+
+            transition:
+                background-color 0.2s ease,
+                color 0.2s ease;
+        }
+
+
+        /* =========================================================
+           LIGHT THEME
+           ========================================================= */
+
+        html[data-technician-theme="light"] body,
+        body.technician-light-mode {
+
+            background: #f5f7fb !important;
+
+            color: #101b3d !important;
+        }
+
+
+        html[data-technician-theme="light"]
+        .technician-layout,
+        body.technician-light-mode
+        .technician-layout {
+
+            background: #f5f7fb !important;
+        }
+
+
+        /* =========================================================
+           DARK THEME - GLOBAL
+           ========================================================= */
+
+        html[data-technician-theme="dark"] body,
+        body.technician-dark-mode {
+
+            background: #0f172a !important;
+
+            color: #e2e8f0 !important;
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-layout,
+        body.technician-dark-mode
+        .technician-layout {
+
+            background: #0f172a !important;
+        }
+
+
+        html[data-technician-theme="dark"]
+        .technician-main,
+        body.technician-dark-mode
+        .technician-main {
+
+            background: transparent !important;
+        }
+
+
+        /* =========================================================
+           MAIN
+           ========================================================= */
+
+        .technician-layout {
+
+            min-height: 100vh;
+        }
+
+
+        .technician-main {
+
+            width:
+                min(
+                    1180px,
+                    calc(100% - 48px)
+                );
+
+            margin: 0 auto;
+
+            padding:
+                55px 0 50px;
+        }
+
+
+        /* =========================================================
+           PAGE HEADER
+           ========================================================= */
+
+        .page-header {
+
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: flex-end;
+
+            gap: 25px;
+
+            margin-bottom: 28px;
+        }
+
+
+        .page-label {
+
+            display: block;
+
+            margin-bottom: 8px;
+
+            font-size: 12px;
+
+            font-weight: 800;
+
+            letter-spacing: 1.5px;
+
+            color: #5146e5;
+
+            text-transform: uppercase;
+        }
+
+
+        .page-header h1 {
+
+            margin: 0;
+
+            font-size: 38px;
+
+            line-height: 1.1;
+
+            font-weight: 800;
+
+            color: #0d1b3e;
+        }
+
+
+        .page-header p {
+
+            margin:
+                9px 0 0;
+
+            font-size: 15px;
+
+            color: #65718d;
+        }
+
+
+        /* =========================================================
+           PAGE COUNT
+           ========================================================= */
+
+        .page-count {
+
+            min-width: 155px;
+
+            padding:
+                17px 22px;
+
+            background: #ffffff;
+
+            border:
+                1px solid #dde3ef;
+
+            border-radius: 15px;
+
+            box-shadow:
+                0 8px 24px
+                rgba(27, 39, 79, 0.06);
+
+            text-align: center;
+        }
+
+
+        .page-count strong {
+
+            display: inline-block;
+
+            margin-right: 7px;
+
+            font-size: 25px;
+
+            color: #4f46e5;
+        }
+
+
+        .page-count span {
+
+            font-size: 14px;
+
+            font-weight: 600;
+
+            color: #58657f;
+        }
+
+
+        /* =========================================================
+           MAIN CONTENT CARD
+           ========================================================= */
+
+        .content-card {
+
+            background: #ffffff;
+
+            border:
+                1px solid #dce3ef;
+
+            border-radius: 22px;
+
+            padding: 28px;
+
+            box-shadow:
+                0 12px 35px
+                rgba(26, 39, 79, 0.07);
+        }
+
+
+        /* =========================================================
+           CONTENT HEADER
+           ========================================================= */
+
+        .content-header {
+
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+
+            gap: 20px;
+
+            padding-bottom: 22px;
+
+            border-bottom:
+                1px solid #e4e8f0;
+        }
+
+
+        .content-header small {
+
+            display: block;
+
+            margin-bottom: 7px;
+
+            font-size: 11px;
+
+            font-weight: 800;
+
+            letter-spacing: 1.4px;
+
+            color: #5146e5;
+
+            text-transform: uppercase;
+        }
+
+
+        .content-header h2 {
+
+            margin: 0;
+
+            font-size: 24px;
+
+            font-weight: 800;
+
+            color: #101b3d;
+        }
+
+
+        .content-header p {
+
+            margin:
+                6px 0 0;
+
+            color: #68748d;
+
+            font-size: 14px;
+        }
+
+
+        .content-icon {
+
+            width: 52px;
+
+            height: 52px;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            border-radius: 15px;
+
+            background: #eef1ff;
+
+            font-size: 25px;
+
+            flex-shrink: 0;
+        }
+
+
+        /* =========================================================
+           REQUEST LIST
+           ========================================================= */
+
+        .requests-list {
+
+            display: flex;
+
+            flex-direction: column;
+
+            gap: 18px;
+
+            margin-top: 25px;
+        }
+
+
+        /* =========================================================
+           REQUEST CARD
+           ========================================================= */
+
+        .request-card {
+
+            overflow: hidden;
+
+            background: #ffffff;
+
+            border:
+                1px solid #dce3ef;
+
+            border-radius: 18px;
+
+            transition:
+                transform 0.2s ease,
+                box-shadow 0.2s ease;
+        }
+
+
+        .request-card:hover {
+
+            transform:
+                translateY(-2px);
+
+            box-shadow:
+                0 10px 28px
+                rgba(25, 38, 80, 0.08);
+        }
+
+
+        /* =========================================================
+           CARD TOP
+           ========================================================= */
+
+        .request-card-top {
+
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+
+            gap: 20px;
+
+            padding:
+                21px 23px;
+
+            border-bottom:
+                1px solid #e8ebf2;
+        }
+
+
+        .request-title {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 14px;
+        }
+
+
+        .request-icon {
+
+            width: 46px;
+
+            height: 46px;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            border-radius: 13px;
+
+            background: #f0f2ff;
+
+            font-size: 23px;
+        }
+
+
+        .request-title small {
+
+            display: block;
+
+            margin-bottom: 4px;
+
+            font-size: 10px;
+
+            font-weight: 800;
+
+            letter-spacing: 1.3px;
+
+            color: #5146e5;
+
+            text-transform: uppercase;
+        }
+
+
+        .request-title h3 {
+
+            margin: 0;
+
+            font-size: 18px;
+
+            color: #101b3d;
+        }
+
+
+        /* =========================================================
+           STATUS
+           ========================================================= */
+
+        .status-badge {
+
+            display: inline-flex;
+
+            align-items: center;
+
+            padding:
+                7px 13px;
+
+            border-radius: 999px;
+
+            background: #e9fbf0;
+
+            color: #0c8a4b;
+
+            border:
+                1px solid #bceecf;
+
+            font-size: 12px;
+
+            font-weight: 800;
+
+            white-space: nowrap;
+        }
+
+
+        /* =========================================================
+           REQUEST BODY
+           ========================================================= */
+
+        .request-body {
+
+            padding:
+                18px 23px;
+        }
+
+
+        .request-grid {
+
+            display: grid;
+
+            grid-template-columns:
+                repeat(
+                    4,
+                    minmax(0, 1fr)
+                );
+
+            gap: 12px;
+        }
+
+
+        .detail {
+
+            min-height: 78px;
+
+            padding:
+                15px 16px;
+
+            background: #f8fafc;
+
+            border:
+                1px solid #e0e6f0;
+
+            border-radius: 12px;
+        }
+
+
+        .detail-label {
+
+            display: block;
+
+            margin-bottom: 8px;
+
+            font-size: 10px;
+
+            font-weight: 800;
+
+            letter-spacing: 1.2px;
+
+            color: #68748d;
+
+            text-transform: uppercase;
+        }
+
+
+        .detail-value {
+
+            display: block;
+
+            font-size: 14px;
+
+            font-weight: 700;
+
+            color: #162243;
+
+            word-break: break-word;
+        }
+
+
+        /* =========================================================
+           FOOTER
+           ========================================================= */
+
+        .request-footer {
+
+            display: flex;
+
+            justify-content: flex-end;
+
+            align-items: center;
+
+            gap: 12px;
+
+            padding:
+                16px 23px 20px;
+
+            border-top:
+                1px solid #e8ebf2;
+        }
+
+
+        .view-details-btn,
+        .receive-device-btn {
+
+            min-height: 42px;
+
+            padding:
+                0 17px;
+
+            display: inline-flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            border-radius: 10px;
+
+            font-size: 13px;
+
+            font-weight: 800;
+
+            text-decoration: none;
+
+            cursor: pointer;
+
+            transition:
+                transform 0.2s ease,
+                box-shadow 0.2s ease;
+        }
+
+
+        .view-details-btn {
+
+            color: #ffffff;
+
+            background: #5146e5;
+
+            border:
+                1px solid #5146e5;
+        }
+
+
+        .view-details-btn:hover {
+
+            transform:
+                translateY(-1px);
+
+            box-shadow:
+                0 6px 15px
+                rgba(81, 70, 229, 0.25);
+        }
+
+
+        .receive-device-btn {
+
+            color: #ffffff;
+
+            background: #198754;
+
+            border:
+                1px solid #198754;
+        }
+
+
+        .receive-device-btn:hover {
+
+            transform:
+                translateY(-1px);
+
+            box-shadow:
+                0 6px 15px
+                rgba(25, 135, 84, 0.22);
+        }
+
+
+        /* =========================================================
+           EMPTY STATE
+           ========================================================= */
+
+        .empty-state {
+
+            padding:
+                70px 25px;
+
+            text-align: center;
+        }
+
+
+        .empty-icon {
+
+            width: 65px;
+
+            height: 65px;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            margin:
+                0 auto 17px;
+
+            border-radius: 18px;
+
+            background: #eef1ff;
+
+            font-size: 30px;
+        }
+
+
+        .empty-state h3 {
+
+            margin:
+                0 0 8px;
+
+            font-size: 21px;
+
+            color: #101b3d;
+        }
+
+
+        .empty-state p {
+
+            margin: 0;
+
+            color: #68748d;
+
+            font-size: 14px;
+        }
+
+
+        /* =====================================================
+   DROP-OFF - BACK TO DASHBOARD
+   SAME STYLE AS HOME VISIT
+   ===================================================== */
+
+.page-bottom {
+    width: 100%;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    margin-top: 20px;
+}
+
+.back-dashboard {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 42px;
+    padding: 11px 18px;
+
+    background: transparent;
+    color: #ffffff;
+
+    border: 1px solid #465675;
+    border-radius: 10px;
+
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+
+    box-shadow: none;
+
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease;
+}
+
+.back-dashboard:hover {
+    background: rgba(255, 255, 255, 0.04);
+    border-color: #64748b;
+    color: #ffffff;
+}
+
+        /* =========================================================
+           =========================================================
+           DARK MODE
+           =========================================================
+           ========================================================= */
+
+
+        /* BODY */
+
+        html[data-technician-theme="dark"] body,
+        body.technician-dark-mode {
+
+            background:
+                #0f172a !important;
+
+            color:
+                #e2e8f0 !important;
+        }
+
+
+        /* MAIN */
+
+        html[data-technician-theme="dark"]
+        .technician-main,
+        body.technician-dark-mode
+        .technician-main {
+
+            background:
+                transparent !important;
+        }
+
+
+        /* PAGE HEADER */
+
+        html[data-technician-theme="dark"]
+        .page-header,
+        body.technician-dark-mode
+        .page-header {
+
+            color:
+                #e2e8f0 !important;
+        }
+
+
+        html[data-technician-theme="dark"]
+        .page-label,
+        body.technician-dark-mode
+        .page-label {
+
+            color:
+                #60a5fa !important;
+        }
+
+
+        html[data-technician-theme="dark"]
+        .page-header h1,
+        body.technician-dark-mode
+        .page-header h1 {
+
+            color:
+                #f8fafc !important;
+        }
+
+
+        html[data-technician-theme="dark"]
+        .page-header p,
+        body.technician-dark-mode
+        .page-header p {
+
+            color:
+                #94a3b8 !important;
+        }
+
+
+        /* PAGE COUNT */
+
+        html[data-technician-theme="dark"]
+        .page-count,
+        body.technician-dark-mode
+        .page-count {
+
+            background:
+                #1e293b !important;
+
+            border-color:
+                #334155 !important;
+
+            box-shadow:
+                0 8px 24px
+                rgba(0, 0, 0, 0.25) !important;
+        }
+
+
+        html[data-technician-theme="dark"]
+        .page-count strong,
+        body.technician-dark-mode
+        .page-count strong {
+
+            color:
+                #60a5fa !important;
+        }
+
+
+        html[data-technician-theme="dark"]
+        .page-count span,
+        body.technician-dark-mode
+        .page-count span {
+
+            color:
+                #cbd5e1 !important;
+        }
+
+
+        /* MAIN CONTENT CARD */
+
+        html[data-technician-theme="dark"]
+        .content-card,
+        body.technician-dark-mode
+        .content-card {
+
+            background:
+                #1e293b !important;
+
+            border-color:
+                #334155 !important;
+
+            box-shadow:
+                0 12px 35px
+                rgba(0, 0, 0, 0.25) !important;
+        }
+
+
+        /* CONTENT HEADER */
+
+        html[data-technician-theme="dark"]
+        .content-header,
+        body.technician-dark-mode
+        .content-header {
+
+            border-bottom-color:
+                #334155 !important;
+        }
+
+
+        html[data-technician-theme="dark"]
+        .content-header small,
+        body.technician-dark-mode
+        .content-header small {
+
+            color:
+                #60a5fa !important;
+        }
+
+
+        html[data-technician-theme="dark"]
+        .content-header h2,
+        body.technician-dark-mode
+        .content-header h2 {
+
+            color:
+                #f8fafc !important;
+        }
+
+
+        html[data-technician-theme="dark"]
+        .content-header p,
+        body.technician-dark-mode
+        .content-header p {
+
+            color:
+                #94a3b8 !important;
+        }
+
+
+        /* CONTENT ICON */
+
+        html[data-technician-theme="dark"]
+        .content-icon,
+        body.technician-dark-mode
+        .content-icon {
+
+            background:
+                #172554 !important;
+        }
+
+
+        /* REQUEST CARD */
+
+        html[data-technician-theme="dark"]
+        .request-card,
+        body.technician-dark-mode
+        .request-card {
+
+            background:
+                #172033 !important;
+
+            border-color:
+                #334155 !important;
+        }
+
+
+        html[data-technician-theme="dark"]
+        .request-card:hover,
+        body.technician-dark-mode
+        .request-card:hover {
+
+            box-shadow:
+                0 12px 30px
+                rgba(0, 0, 0, 0.30) !important;
+        }
+
+
+        /* REQUEST CARD TOP */
+
+        html[data-technician-theme="dark"]
+        .request-card-top,
+        body.technician-dark-mode
+        .request-card-top {
+
+            border-bottom-color:
+                #334155 !important;
+        }
+
+
+        /* REQUEST ICON */
+
+        html[data-technician-theme="dark"]
+        .request-icon,
+        body.technician-dark-mode
+        .request-icon {
+
+            background:
+                #172554 !important;
+        }
+
+
+        /* REQUEST TITLE */
+
+        html[data-technician-theme="dark"]
+        .request-title small,
+        body.technician-dark-mode
+        .request-title small {
+
+            color:
+                #60a5fa !important;
+        }
+
+
+        html[data-technician-theme="dark"]
+        .request-title h3,
+        body.technician-dark-mode
+        .request-title h3 {
+
+            color:
+                #f8fafc !important;
+        }
+
+
+        /* STATUS */
+
+        html[data-technician-theme="dark"]
+        .status-badge,
+        body.technician-dark-mode
+        .status-badge {
+
+            background:
+                #064e3b !important;
+
+            color:
+                #86efac !important;
+
+            border-color:
+                #166534 !important;
+        }
+
+
+        /* REQUEST BODY */
+
+        html[data-technician-theme="dark"]
+        .request-body,
+        body.technician-dark-mode
+        .request-body {
+
+            background:
+                #172033 !important;
+        }
+
+
+        /* DETAILS */
+
+        html[data-technician-theme="dark"]
+        .detail,
+        body.technician-dark-mode
+        .detail {
+
+            background:
+                #1e293b !important;
+
+            border-color:
+                #334155 !important;
+        }
+
+
+        html[data-technician-theme="dark"]
+        .detail-label,
+        body.technician-dark-mode
+        .detail-label {
+
+            color:
+                #94a3b8 !important;
+        }
+
+
+        html[data-technician-theme="dark"]
+        .detail-value,
+        body.technician-dark-mode
+        .detail-value {
+
+            color:
+                #f8fafc !important;
+        }
+
+
+        /* REQUEST FOOTER */
+
+        html[data-technician-theme="dark"]
+        .request-footer,
+        body.technician-dark-mode
+        .request-footer {
+
+            background:
+                #172033 !important;
+
+            border-top-color:
+                #334155 !important;
+        }
+
+
+        /* VIEW DETAILS */
+
+        html[data-technician-theme="dark"]
+        .view-details-btn,
+        body.technician-dark-mode
+        .view-details-btn {
+
+            background:
+                #2563eb !important;
+
+            border-color:
+                #2563eb !important;
+
+            color:
+                #ffffff !important;
+        }
+
+
+        html[data-technician-theme="dark"]
+        .view-details-btn:hover,
+        body.technician-dark-mode
+        .view-details-btn:hover {
+
+            background:
+                #1d4ed8 !important;
+        }
+
+
+        /* DEVICE RECEIVED */
+
+        html[data-technician-theme="dark"]
+        .receive-device-btn,
+        body.technician-dark-mode
+        .receive-device-btn {
+
+            background:
+                #15803d !important;
+
+            border-color:
+                #15803d !important;
+
+            color:
+                #ffffff !important;
+        }
+
+
+        html[data-technician-theme="dark"]
+        .receive-device-btn:hover,
+        body.technician-dark-mode
+        .receive-device-btn:hover {
+
+            background:
+                #166534 !important;
+        }
+
+
+        /* EMPTY STATE */
+
+        html[data-technician-theme="dark"]
+        .empty-state,
+        body.technician-dark-mode
+        .empty-state {
+
+            background:
+                #172033 !important;
+
+            color:
+                #e2e8f0 !important;
+        }
+
+
+        html[data-technician-theme="dark"]
+        .empty-icon,
+        body.technician-dark-mode
+        .empty-icon {
+
+            background:
+                #172554 !important;
+        }
+
+
+        html[data-technician-theme="dark"]
+        .empty-state h3,
+        body.technician-dark-mode
+        .empty-state h3 {
+
+            color:
+                #f8fafc !important;
+        }
+
+
+        html[data-technician-theme="dark"]
+        .empty-state p,
+        body.technician-dark-mode
+        .empty-state p {
+
+            color:
+                #94a3b8 !important;
+        }
+
+
+        /* BACK DASHBOARD */
+
+        html[data-technician-theme="dark"]
+        .back-dashboard,
+        body.technician-dark-mode
+        .back-dashboard {
+
+            background:
+                #1e293b !important;
+
+            border-color:
+                #475569 !important;
+
+            color:
+                #e2e8f0 !important;
+        }
+
+
+        html[data-technician-theme="dark"]
+        .back-dashboard:hover,
+        body.technician-dark-mode
+        .back-dashboard:hover {
+
+            background:
+                #273449 !important;
+
+            border-color:
+                #64748b !important;
+
+            color:
+                #ffffff !important;
+        }
+
+
+        /* FORM SAFETY */
+
+        html[data-technician-theme="dark"]
+        form,
+        body.technician-dark-mode
+        form {
+
+            background:
+                transparent !important;
+        }
+
+
+        /* =========================================================
+           SYSTEM MODE
+           
+           JavaScript converts SYSTEM to actual light/dark theme,
+           so the selectors above automatically apply.
+           ========================================================= */
+
+
+        /* =========================================================
+           DARK SCROLLBAR
+           ========================================================= */
+
+        html[data-technician-theme="dark"] body::-webkit-scrollbar {
+
+            width: 10px;
+        }
+
+
+        html[data-technician-theme="dark"] body::-webkit-scrollbar-track {
+
+            background:
+                #0f172a;
+        }
+
+
+        html[data-technician-theme="dark"] body::-webkit-scrollbar-thumb {
+
+            background:
+                #334155;
+
+            border-radius: 10px;
+        }
+
+
+        html[data-technician-theme="dark"] body::-webkit-scrollbar-thumb:hover {
+
+            background:
+                #475569;
+        }
+
+
+        /* =========================================================
+           RESPONSIVE
+           ========================================================= */
+
+        @media (max-width: 900px) {
+
+            .technician-main {
+
+                width:
+                    min(
+                        100% - 28px,
+                        760px
+                    );
+
+                padding-top:
+                    35px;
+            }
+
+
+            .page-header {
+
+                align-items:
+                    flex-start;
+
+                flex-direction:
+                    column;
+            }
+
+
+            .page-count {
+
+                align-self:
+                    flex-start;
+            }
+
+
+            .request-grid {
+
+                grid-template-columns:
+                    repeat(
+                        2,
+                        minmax(0, 1fr)
+                    );
+            }
+
+        }
+
+
+        @media (max-width: 600px) {
+    .page-bottom {
+        justify-content: flex-end;
+    }
+
+    .back-dashboard {
+        width: auto !important;
+        justify-content: center;
+    }
+}
+    </style>
+
+</head>
+
+
+<body>
+
+
+<div class="technician-layout">
+
+
+    <main class="technician-main">
+
+
+        <!-- =====================================================
+             PAGE HEADER
+             ===================================================== -->
+
+        <header class="page-header">
+
+            <div>
+
+                <span class="page-label">
+                    DROP-OFF SERVICE
+                </span>
+
+
+                <h1>
+                    Drop-off Requests
+                </h1>
+
+
+                <p>
+                    Manage accepted customer Drop-off repair requests.
+                </p>
+
+            </div>
+
+
+            <div class="page-count">
+
+                <strong>
+                    {{ requests|length }}
+                </strong>
+
+
+                <span>
+                    Drop-offs
+                </span>
+
+            </div>
+
+        </header>
+
+
+
+        <!-- =====================================================
+             MAIN CONTENT CARD
+             ===================================================== -->
+
+        <section class="content-card">
+
+
+            <!-- =================================================
+                 CONTENT HEADER
+                 ================================================= -->
+
+            <div class="content-header">
+
+                <div>
+
+                    <small>
+                        CUSTOMER DROP-OFFS
+                    </small>
+
+
+                    <h2>
+                        Drop-off Requests
+                    </h2>
+
+
+                    <p>
+                        These requests have been accepted by you.
+                    </p>
+
+                </div>
+
+
+                <div class="content-icon">
+                    📦
+                </div>
+
+            </div>
+
+
+
+            <!-- =================================================
+                 REQUESTS
+                 ================================================= -->
+
+            {% if requests %}
+
+
+                <div class="requests-list">
+
+
+                    {% for repair in requests %}
+
+
+                        <article class="request-card">
+
+
+                            <!-- =================================
+                                 CARD TOP
+                                 ================================= -->
+
+                            <div class="request-card-top">
+
+
+                                <div class="request-title">
+
+
+                                    <div class="request-icon">
+                                        📦
+                                    </div>
+
+
+                                    <div>
+
+                                        <small>
+                                            DROP-OFF REQUEST
+                                        </small>
+
+
+                                        <h3>
+                                            Request #{{ repair.id }}
+                                        </h3>
+
+                                    </div>
+
+                                </div>
+
+
+                                <span class="status-badge">
+
+                                    {{ repair.status }}
+
+                                </span>
+
+                            </div>
+
+
+
+                            <!-- =================================
+                                 CARD BODY
+                                 ================================= -->
+
+                            <div class="request-body">
+
+
+                                <div class="request-grid">
+
+
+                                    <!-- CUSTOMER -->
+
+                                    <div class="detail">
+
+                                        <span class="detail-label">
+                                            Customer
+                                        </span>
+
+
+                                        <span class="detail-value">
+
+                                            {% if repair.customer_name %}
+
+                                                {{ repair.customer_name }}
+
+                                            {% else %}
+
+                                                Customer
+
+                                            {% endif %}
+
+                                        </span>
+
+                                    </div>
+
+
+
+                                    <!-- SERVICE -->
+
+                                    <div class="detail">
+
+                                        <span class="detail-label">
+                                            Service
+                                        </span>
+
+
+                                        <span class="detail-value">
+
+                                            {% if repair.service_name %}
+
+                                                {{ repair.service_name }}
+
+                                            {% else %}
+
+                                                Repair Service
+
+                                            {% endif %}
+
+                                        </span>
+
+                                    </div>
+
+
+
+                                    <!-- SERVICE TYPE -->
+
+                                    <div class="detail">
+
+                                        <span class="detail-label">
+                                            Service Type
+                                        </span>
+
+
+                                        <span class="detail-value">
+                                            📦 Drop-off
+                                        </span>
+
+                                    </div>
+
+
+
+                                    <!-- DATE -->
+
+                                    <div class="detail">
+
+                                        <span class="detail-label">
+                                            Preferred Date
+                                        </span>
+
+
+                                        <span class="detail-value">
+
+                                            {{ repair.preferred_date }}
+
+                                        </span>
+
+                                    </div>
+
+
+                                </div>
+
+                            </div>
+
+
+
+                            <!-- =================================
+                                 ACTION BUTTONS
+                                 ================================= -->
+
+                            <div class="request-footer">
+
+
+                                <!-- VIEW DETAILS -->
+
+                                <a
+                                    href="{{ url_for(
+                                        'technician_repair_request_details',
+                                        request_id=repair.id
+                                    ) }}"
+                                    class="view-details-btn"
+                                >
+                                    View Details →
+                                </a>
+
+
+
+                                <!-- RECEIVE DEVICE -->
+
+                                <form
+                                    method="POST"
+                                    action="{{ url_for(
+                                        'technician_receive_dropoff',
+                                        request_id=repair.id
+                                    ) }}"
+                                    style="margin: 0;"
+                                >
+
+                                    <button
+                                        type="submit"
+                                        class="receive-device-btn"
+                                    >
+                                        📦 Device Received
+                                    </button>
+
+                                </form>
+
+
+                            </div>
+
+
+                        </article>
+
+
+                    {% endfor %}
+
+
+                </div>
+
+
+            {% else %}
+
+
+                <!-- =============================================
+                     EMPTY STATE
+                     ============================================== -->
+
+                <div class="empty-state">
+
+
+                    <div class="empty-icon">
+                        📦
+                    </div>
+
+
+                    <h3>
+                        No Drop-off Requests
+                    </h3>
+
+
+                    <p>
+                        You currently have no accepted Drop-off
+                        requests.
+                    </p>
+
+
+                </div>
+
+
+                
+
+            {% endif %}
+
+        <!-- =================================================
+     BACK TO DASHBOARD
+     ================================================= -->
+
+<div class="dropoff-back-dashboard">
+
+    <a
+        href="{{ url_for('technician_dashboard') }}"
+        class="back-dashboard"
+    >
+        ← Back to Dashboard
+    </a>
+
+</div>   
+
+
+        </section>
+
+
+    </main>
+
+
+</div>
+
+
+</body>
+
+</html>

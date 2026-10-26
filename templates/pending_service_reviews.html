@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        Pending Reviews | Smart Repair System
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+</head>
+
+<body class="devices-page">
+
+<div class="devices-wrapper">
+
+    <div class="devices-header">
+
+        <div>
+
+            <span class="page-badge">
+                CUSTOMER FEEDBACK
+            </span>
+
+            <h1>
+                Pending Reviews
+            </h1>
+
+            <p>
+                Completed repairs that are waiting for your feedback.
+            </p>
+
+        </div>
+
+        <div class="device-header-icon">
+            📝
+        </div>
+
+    </div>
+
+
+    <div class="device-summary">
+
+        <div class="summary-card">
+
+            <div class="summary-icon">
+                📝
+            </div>
+
+            <div>
+
+                <span>
+                    Pending Reviews
+                </span>
+
+                <strong>
+                    {{ pending_reviews|length }}
+                </strong>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="devices-section">
+
+        <div class="section-heading">
+
+            <div>
+
+                <h2>
+                    Repairs Waiting for Review
+                </h2>
+
+                <p>
+                    Share your experience for these completed repairs.
+                </p>
+
+            </div>
+
+            <span class="device-count">
+                {{ pending_reviews|length }}
+                Pending
+            </span>
+
+        </div>
+
+
+        {% if pending_reviews %}
+
+            <div class="devices-grid">
+
+                {% for repair in pending_reviews %}
+
+                    <div class="professional-device-card">
+
+                        <div class="device-card-top">
+
+                            <div class="device-type-icon">
+                                📝
+                            </div>
+
+                            <span class="device-status">
+                                ● Review Pending
+                            </span>
+
+                        </div>
+
+
+                        <h3>
+                            {{ repair.service_name }}
+                        </h3>
+
+
+                        <p class="device-type">
+
+                            {{ repair.brand or "" }}
+                            {{ repair.model or "" }}
+
+                        </p>
+
+
+                        <div class="device-details">
+
+                            <div class="device-detail-row">
+
+                                <span>
+                                    📱 Device
+                                </span>
+
+                                <strong>
+                                    {{ repair.device_type or "Device" }}
+                                </strong>
+
+                            </div>
+
+
+                            {% if repair.serial_number %}
+
+                            <div class="device-detail-row">
+
+                                <span>
+                                    🔢 Serial Number
+                                </span>
+
+                                <strong>
+                                    {{ repair.serial_number }}
+                                </strong>
+
+                            </div>
+
+                            {% endif %}
+
+
+                            <div class="device-detail-row">
+
+                                <span>
+                                    🔧 Status
+                                </span>
+
+                                <strong>
+                                    Completed
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+
+                        <a
+                            href="{{ url_for('service_review_details', repair_request_id=repair.repair_request_id) }}"
+                            class="add-device-button"
+                        >
+                            ⭐ Write a Review
+                        </a>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="professional-empty-state">
+
+                <div class="empty-device-icon">
+                    📝
+                </div>
+
+                <h2>
+                    No Pending Reviews
+                </h2>
+
+                <p>
+                    You have no completed repairs waiting for a review.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+
+    <div class="devices-footer">
+
+        <a
+            href="{{ url_for('service_reviews') }}"
+            class="back-dashboard-button"
+        >
+            ← Back to Service Reviews
+        </a>
+
+        <a
+            href="{{ url_for('customer_dashboard') }}"
+            class="back-dashboard-button"
+        >
+            ← Back to Dashboard
+        </a>
+
+    </div>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,1822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>My Profile | Smart Repair System</title>
+
+
+    <!-- =====================================================
+         TECHNICIAN THEME
+         ===================================================== -->
+
+    <script>
+        (function () {
+
+            const savedTheme =
+                localStorage.getItem("technicianTheme") || "system";
+
+            const validThemes = [
+                "light",
+                "dark",
+                "system"
+            ];
+
+            const theme =
+                validThemes.includes(savedTheme)
+                    ? savedTheme
+                    : "system";
+
+            document.documentElement.setAttribute(
+                "data-technician-theme",
+                theme
+            );
+
+        })();
+    </script>
+
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+
+    <style>
+
+        /* =====================================================
+           TECHNICIAN PROFILE PAGE
+           COMPLETE THEME SYSTEM
+           ===================================================== */
+
+
+        /* =====================================================
+           THEME VARIABLES - DEFAULT LIGHT
+           ===================================================== */
+
+        :root {
+
+            --profile-page-bg: #f6f8fc;
+
+            --profile-text: #1e293b;
+
+            --profile-heading: #111827;
+
+            --profile-muted: #64748b;
+
+            --profile-card-bg: #ffffff;
+
+            --profile-card-border: #e5e7eb;
+
+            --profile-section-bg: #f8fafc;
+
+            --profile-section-border: #e2e8f0;
+
+            --profile-icon-bg: #f1f5f9;
+
+            --profile-icon-color: #334155;
+
+            --profile-avatar-bg: #2563eb;
+
+            --profile-avatar-text: #ffffff;
+
+            --profile-button-bg: #2563eb;
+
+            --profile-button-hover: #1d4ed8;
+
+            --profile-button-text: #ffffff;
+
+            --profile-back-bg: #ffffff;
+
+            --profile-back-border: #dbe1e8;
+
+            --profile-back-text: #475569;
+
+            --profile-footer-bg: transparent;
+
+            --profile-divider: #e5e7eb;
+
+            --profile-shadow:
+                0 10px 30px rgba(
+                    15,
+                    23,
+                    42,
+                    0.08
+                );
+
+        }
+
+
+        /* =====================================================
+           EXPLICIT DARK MODE
+           ===================================================== */
+
+        html[data-technician-theme="dark"] {
+
+            --profile-page-bg: #0f172a;
+
+            --profile-text: #e2e8f0;
+
+            --profile-heading: #f8fafc;
+
+            --profile-muted: #94a3b8;
+
+            --profile-card-bg: #1e293b;
+
+            --profile-card-border: #334155;
+
+            --profile-section-bg: #172033;
+
+            --profile-section-border: #334155;
+
+            --profile-icon-bg: #172033;
+
+            --profile-icon-color: #cbd5e1;
+
+            --profile-avatar-bg: #2563eb;
+
+            --profile-avatar-text: #ffffff;
+
+            --profile-button-bg: #2563eb;
+
+            --profile-button-hover: #1d4ed8;
+
+            --profile-button-text: #ffffff;
+
+            --profile-back-bg: #1e293b;
+
+            --profile-back-border: #334155;
+
+            --profile-back-text: #e2e8f0;
+
+            --profile-footer-bg: transparent;
+
+            --profile-divider: #334155;
+
+            --profile-shadow:
+                0 15px 40px rgba(
+                    0,
+                    0,
+                    0,
+                    0.30
+                );
+
+        }
+
+
+        /* =====================================================
+           SYSTEM MODE
+           ===================================================== */
+
+        @media (prefers-color-scheme: dark) {
+
+            html[data-technician-theme="system"] {
+
+                --profile-page-bg: #0f172a;
+
+                --profile-text: #e2e8f0;
+
+                --profile-heading: #f8fafc;
+
+                --profile-muted: #94a3b8;
+
+                --profile-card-bg: #1e293b;
+
+                --profile-card-border: #334155;
+
+                --profile-section-bg: #172033;
+
+                --profile-section-border: #334155;
+
+                --profile-icon-bg: #172033;
+
+                --profile-icon-color: #cbd5e1;
+
+                --profile-avatar-bg: #2563eb;
+
+                --profile-avatar-text: #ffffff;
+
+                --profile-button-bg: #2563eb;
+
+                --profile-button-hover: #1d4ed8;
+
+                --profile-button-text: #ffffff;
+
+                --profile-back-bg: #1e293b;
+
+                --profile-back-border: #334155;
+
+                --profile-back-text: #e2e8f0;
+
+                --profile-divider: #334155;
+
+                --profile-shadow:
+                    0 15px 40px rgba(
+                        0,
+                        0,
+                        0,
+                        0.30
+                    );
+
+            }
+
+        }
+
+
+        /* =====================================================
+           EXPLICIT LIGHT MODE
+           ===================================================== */
+
+        html[data-technician-theme="light"] {
+
+            --profile-page-bg: #f6f8fc;
+
+            --profile-text: #1e293b;
+
+            --profile-heading: #111827;
+
+            --profile-muted: #64748b;
+
+            --profile-card-bg: #ffffff;
+
+            --profile-card-border: #e5e7eb;
+
+            --profile-section-bg: #f8fafc;
+
+            --profile-section-border: #e2e8f0;
+
+            --profile-icon-bg: #f1f5f9;
+
+            --profile-icon-color: #334155;
+
+            --profile-avatar-bg: #2563eb;
+
+            --profile-avatar-text: #ffffff;
+
+            --profile-button-bg: #2563eb;
+
+            --profile-button-hover: #1d4ed8;
+
+            --profile-button-text: #ffffff;
+
+            --profile-back-bg: #ffffff;
+
+            --profile-back-border: #dbe1e8;
+
+            --profile-back-text: #475569;
+
+            --profile-footer-bg: transparent;
+
+            --profile-divider: #e5e7eb;
+
+            --profile-shadow:
+                0 10px 30px rgba(
+                    15,
+                    23,
+                    42,
+                    0.08
+                );
+
+        }
+
+
+        /* =====================================================
+           HTML + BODY
+           THIS IS IMPORTANT
+           ===================================================== */
+
+        html,
+        html body {
+
+            margin: 0 !important;
+
+            padding: 0 !important;
+
+            width: 100% !important;
+
+            min-width: 100% !important;
+
+            min-height: 100% !important;
+
+            background-color:
+                var(--profile-page-bg) !important;
+
+            color:
+                var(--profile-text) !important;
+
+            transition:
+                background-color 0.25s ease,
+                color 0.25s ease;
+
+        }
+
+
+        body.technician-profile-page {
+
+            min-height: 100vh !important;
+
+            background-color:
+                var(--profile-page-bg) !important;
+
+            color:
+                var(--profile-text) !important;
+
+        }
+
+
+        /* =====================================================
+           COMPLETE PROFILE WRAPPER
+           ===================================================== */
+
+        body.technician-profile-page
+        .technician-profile-container {
+
+            width: 100% !important;
+
+            min-height: 100vh !important;
+
+            background-color:
+                var(--profile-page-bg) !important;
+
+            color:
+                var(--profile-text) !important;
+
+            padding: 45px 35px 55px !important;
+
+            box-sizing: border-box !important;
+
+        }
+
+
+        body.technician-profile-page
+        .technician-profile-container * {
+
+            box-sizing: border-box;
+
+        }
+
+
+        /* =====================================================
+           TOP HEADER
+           ===================================================== */
+
+        body.technician-profile-page
+        .technician-profile-header {
+
+            width: 100% !important;
+
+            max-width: 1140px !important;
+
+            margin: 0 auto 30px !important;
+
+            padding: 35px !important;
+
+            display: flex !important;
+
+            align-items: center !important;
+
+            justify-content: space-between !important;
+
+            gap: 30px !important;
+
+            background-color:
+                var(--profile-card-bg) !important;
+
+            border: 1px solid
+                var(--profile-card-border) !important;
+
+            border-radius: 20px !important;
+
+            color:
+                var(--profile-text) !important;
+
+            box-shadow:
+                var(--profile-shadow) !important;
+
+            transition:
+                background-color 0.25s ease,
+                border-color 0.25s ease;
+
+        }
+
+
+        /* =====================================================
+           PAGE LABEL
+           ===================================================== */
+
+        body.technician-profile-page
+        .technician-page-label {
+
+            display: inline-block !important;
+
+            margin-bottom: 8px !important;
+
+            color: #60a5fa !important;
+
+            font-size: 12px !important;
+
+            font-weight: 800 !important;
+
+            letter-spacing: 1.5px !important;
+
+            text-transform: uppercase !important;
+
+        }
+
+
+        /* =====================================================
+           MY PROFILE HEADING
+           ===================================================== */
+
+        body.technician-profile-page
+        .technician-profile-header h1 {
+
+            margin: 0 0 8px !important;
+
+            color:
+                var(--profile-heading) !important;
+
+            font-size: 32px !important;
+
+            line-height: 1.2 !important;
+
+            font-weight: 800 !important;
+
+        }
+
+
+        /* =====================================================
+           HEADER DESCRIPTION
+           ===================================================== */
+
+        body.technician-profile-page
+        .technician-profile-header p {
+
+            margin: 0 !important;
+
+            color:
+                var(--profile-muted) !important;
+
+            font-size: 15px !important;
+
+            line-height: 1.6 !important;
+
+        }
+
+
+        /* =====================================================
+           HEADER USER
+           ===================================================== */
+
+        body.technician-profile-page
+        .technician-profile-header-user {
+
+            display: flex !important;
+
+            align-items: center !important;
+
+            gap: 14px !important;
+
+            flex-shrink: 0 !important;
+
+            color:
+                var(--profile-text) !important;
+
+        }
+
+
+        /* =====================================================
+           AVATAR
+           ===================================================== */
+
+        body.technician-profile-page
+        .technician-profile-avatar {
+
+            width: 52px !important;
+
+            height: 52px !important;
+
+            flex: 0 0 52px !important;
+
+            display: flex !important;
+
+            align-items: center !important;
+
+            justify-content: center !important;
+
+            border-radius: 50% !important;
+
+            background:
+                var(--profile-avatar-bg) !important;
+
+            color:
+                var(--profile-avatar-text) !important;
+
+            font-size: 20px !important;
+
+            font-weight: 800 !important;
+
+            box-shadow:
+                0 8px 20px rgba(
+                    37,
+                    99,
+                    235,
+                    0.25
+                ) !important;
+
+        }
+
+
+        /* =====================================================
+           USER NAME
+           ===================================================== */
+
+        body.technician-profile-page
+        .technician-profile-header-user strong {
+
+            display: block !important;
+
+            margin-bottom: 4px !important;
+
+            color:
+                var(--profile-heading) !important;
+
+            font-size: 14px !important;
+
+            font-weight: 800 !important;
+
+        }
+
+
+        /* =====================================================
+           USER ROLE
+           ===================================================== */
+
+        body.technician-profile-page
+        .technician-profile-header-user span {
+
+            display: block !important;
+
+            color:
+                var(--profile-muted) !important;
+
+            font-size: 12px !important;
+
+            font-weight: 600 !important;
+
+        }
+
+
+        /* =====================================================
+           MAIN PROFILE CARD
+           ===================================================== */
+
+        body.technician-profile-page
+        .technician-profile-card {
+
+            width: 100% !important;
+
+            max-width: 1140px !important;
+
+            margin: 0 auto !important;
+
+            padding: 32px !important;
+
+            background-color:
+                var(--profile-card-bg) !important;
+
+            border: 1px solid
+                var(--profile-card-border) !important;
+
+            border-radius: 20px !important;
+
+            color:
+                var(--profile-text) !important;
+
+            box-shadow:
+                var(--profile-shadow) !important;
+
+            transition:
+                background-color 0.25s ease,
+                border-color 0.25s ease;
+
+        }
+
+
+        /* =====================================================
+           PROFILE CARD HEADER
+           ===================================================== */
+
+        body.technician-profile-page
+        .technician-profile-card-header {
+
+            width: 100% !important;
+
+            display: flex !important;
+
+            align-items: center !important;
+
+            gap: 18px !important;
+
+            padding: 30px !important;
+
+            margin-bottom: 32px !important;
+
+            background-color:
+                var(--profile-section-bg) !important;
+
+            border: 1px solid
+                var(--profile-section-border) !important;
+
+            color:
+                var(--profile-text) !important;
+
+            transition:
+                background-color 0.25s ease,
+                border-color 0.25s ease;
+
+        }
+
+
+        /* =====================================================
+           PROFILE MAIN ICON
+           ===================================================== */
+
+        body.technician-profile-page
+        .technician-profile-icon {
+
+            width: 58px !important;
+
+            height: 58px !important;
+
+            flex: 0 0 58px !important;
+
+            display: flex !important;
+
+            align-items: center !important;
+
+            justify-content: center !important;
+
+            border-radius: 15px !important;
+
+            background-color:
+                var(--profile-icon-bg) !important;
+
+            color:
+                var(--profile-icon-color) !important;
+
+            font-size: 26px !important;
+
+        }
+
+
+        /* =====================================================
+           PROFESSIONAL PROFILE TITLE
+           ===================================================== */
+
+        body.technician-profile-page
+        .technician-profile-card-header > div:last-child > span {
+
+            display: block !important;
+
+            margin-bottom: 6px !important;
+
+            color:
+                #60a5fa !important;
+
+            font-size: 12px !important;
+
+            font-weight: 800 !important;
+
+            letter-spacing: 1px !important;
+
+        }
+
+
+        /* =====================================================
+           TECHNICIAN INFORMATION
+           ===================================================== */
+
+        body.technician-profile-page
+        .technician-profile-card-header h2 {
+
+            margin: 0 0 6px !important;
+
+            color:
+                var(--profile-heading) !important;
+
+            font-size: 22px !important;
+
+            font-weight: 800 !important;
+
+        }
+
+
+        /* =====================================================
+           PROFILE HEADER DESCRIPTION
+           ===================================================== */
+
+        body.technician-profile-page
+        .technician-profile-card-header p {
+
+            margin: 0 !important;
+
+            color:
+                var(--profile-muted) !important;
+
+            font-size: 14px !important;
+
+            line-height: 1.5 !important;
+
+        }
+
+
+        /* =====================================================
+           DETAILS GRID
+           ===================================================== */
+
+        body.technician-profile-page
+        .technician-profile-details {
+
+            width: 100% !important;
+
+            display: grid !important;
+
+            grid-template-columns:
+                repeat(2, minmax(0, 1fr)) !important;
+
+            column-gap: 45px !important;
+
+            row-gap: 0 !important;
+
+            color:
+                var(--profile-text) !important;
+
+        }
+
+
+        /* =====================================================
+           INDIVIDUAL DETAIL
+           ===================================================== */
+
+        body.technician-profile-page
+        .technician-profile-detail {
+
+            min-width: 0 !important;
+
+            display: flex !important;
+
+            align-items: center !important;
+
+            gap: 15px !important;
+
+            padding: 22px 0 !important;
+
+            border-bottom:
+                1px solid var(--profile-divider) !important;
+
+            color:
+                var(--profile-text) !important;
+
+        }
+
+
+        /* =====================================================
+           DETAIL ICON
+           ===================================================== */
+
+        body.technician-profile-page
+        .technician-profile-detail-icon {
+
+            width: 46px !important;
+
+            height: 46px !important;
+
+            flex: 0 0 46px !important;
+
+            display: flex !important;
+
+            align-items: center !important;
+
+            justify-content: center !important;
+
+            border-radius: 12px !important;
+
+            background-color:
+                var(--profile-icon-bg) !important;
+
+            color:
+                var(--profile-icon-color) !important;
+
+            font-size: 20px !important;
+
+        }
+
+
+        /* =====================================================
+           DETAIL LABEL
+           ===================================================== */
+
+        body.technician-profile-page
+        .technician-profile-detail > div:last-child span {
+
+            display: block !important;
+
+            margin-bottom: 5px !important;
+
+            color:
+                var(--profile-muted) !important;
+
+            font-size: 12px !important;
+
+            font-weight: 700 !important;
+
+        }
+
+
+        /* =====================================================
+           DETAIL VALUE
+           ===================================================== */
+
+        body.technician-profile-page
+        .technician-profile-detail > div:last-child strong {
+
+            display: block !important;
+
+            color:
+                var(--profile-heading) !important;
+
+            font-size: 14px !important;
+
+            font-weight: 800 !important;
+
+            line-height: 1.5 !important;
+
+            word-break: break-word !important;
+
+        }
+
+
+        /* =====================================================
+           ACTION BUTTONS
+           ===================================================== */
+
+        body.technician-profile-page
+        .technician-profile-actions {
+
+            grid-column: 1 / -1 !important;
+
+            display: flex !important;
+
+            justify-content: flex-end !important;
+
+            align-items: center !important;
+
+            gap: 12px !important;
+
+            padding-top: 30px !important;
+
+            margin-top: 5px !important;
+
+        }
+
+
+        /* =====================================================
+           UPDATE PROFILE BUTTON
+           ===================================================== */
+
+        body.technician-profile-page
+        .technician-update-profile-btn {
+
+            display: inline-flex !important;
+
+            align-items: center !important;
+
+            justify-content: center !important;
+
+            gap: 8px !important;
+
+            padding: 12px 20px !important;
+
+            border-radius: 11px !important;
+
+            text-decoration: none !important;
+
+            background-color:
+                var(--profile-button-bg) !important;
+
+            color:
+                var(--profile-button-text) !important;
+
+            font-size: 14px !important;
+
+            font-weight: 800 !important;
+
+            transition:
+                background-color 0.2s ease,
+                transform 0.2s ease !important;
+
+        }
+
+
+        body.technician-profile-page
+        .technician-update-profile-btn:hover {
+
+            background-color:
+                var(--profile-button-hover) !important;
+
+            color: #ffffff !important;
+
+            transform:
+                translateY(-1px);
+
+        }
+
+
+        /* =====================================================
+           EDIT PROFILE BUTTON
+           ===================================================== */
+
+        body.technician-profile-page
+        .technician-profile-edit-btn {
+
+            display: inline-flex !important;
+
+            align-items: center !important;
+
+            justify-content: center !important;
+
+            gap: 8px !important;
+
+            padding: 12px 20px !important;
+
+            border-radius: 11px !important;
+
+            text-decoration: none !important;
+
+            background-color:
+                var(--profile-back-bg) !important;
+
+            border: 1px solid
+                var(--profile-back-border) !important;
+
+            color:
+                var(--profile-back-text) !important;
+
+            font-size: 14px !important;
+
+            font-weight: 800 !important;
+
+            transition:
+                background-color 0.2s ease,
+                color 0.2s ease,
+                border-color 0.2s ease,
+                transform 0.2s ease !important;
+
+        }
+
+
+        body.technician-profile-page
+        .technician-profile-edit-btn:hover {
+
+            background-color:
+                var(--profile-section-bg) !important;
+
+            color:
+                var(--profile-heading) !important;
+
+            transform:
+                translateY(-1px);
+
+        }
+
+
+        /* =====================================================
+           BACK TO DASHBOARD
+           ===================================================== */
+
+        body.technician-profile-page
+        .technician-profile-back {
+
+            width: 100% !important;
+
+            max-width: 1140px !important;
+
+            margin: 28px auto 0 !important;
+
+            display: flex !important;
+
+            justify-content: flex-end !important;
+
+        }
+
+
+        body.technician-profile-page
+        .technician-profile-back a {
+
+            display: inline-flex !important;
+
+            align-items: center !important;
+
+            justify-content: center !important;
+
+            padding: 11px 18px !important;
+
+            border-radius: 10px !important;
+
+            text-decoration: none !important;
+
+            background-color:
+                var(--profile-back-bg) !important;
+
+            border: 1px solid
+                var(--profile-back-border) !important;
+
+            color:
+                var(--profile-back-text) !important;
+
+            font-size: 14px !important;
+
+            font-weight: 800 !important;
+
+            transition:
+                background-color 0.2s ease,
+                color 0.2s ease,
+                border-color 0.2s ease !important;
+
+        }
+
+
+        body.technician-profile-page
+        .technician-profile-back a:hover {
+
+            background-color:
+                var(--profile-section-bg) !important;
+
+            color:
+                var(--profile-heading) !important;
+
+        }
+
+
+        /* =====================================================
+           FOOTER
+           ===================================================== */
+
+        body.technician-profile-page
+        .technician-profile-footer {
+
+            width: 100% !important;
+
+            max-width: 1140px !important;
+
+            margin: 30px auto 0 !important;
+
+            padding-top: 20px !important;
+
+            display: flex !important;
+
+            justify-content: space-between !important;
+
+            gap: 20px !important;
+
+            border-top:
+                1px solid var(--profile-divider) !important;
+
+            background-color:
+                var(--profile-footer-bg) !important;
+
+            color:
+                var(--profile-muted) !important;
+
+            font-size: 12px !important;
+
+        }
+
+
+        body.technician-profile-page
+        .technician-profile-footer span {
+
+            color:
+                var(--profile-muted) !important;
+
+        }
+
+
+        /* =====================================================
+           EXTRA DARK MODE FORCE
+           ===================================================== */
+
+        html[data-technician-theme="dark"]
+        body.technician-profile-page,
+        html[data-technician-theme="dark"]
+        body.technician-profile-page
+        .technician-profile-container,
+        html[data-technician-theme="dark"]
+        body.technician-profile-page
+        .technician-profile-header,
+        html[data-technician-theme="dark"]
+        body.technician-profile-page
+        .technician-profile-card {
+
+            background-color: #0f172a !important;
+
+        }
+
+
+        html[data-technician-theme="dark"]
+        body.technician-profile-page
+        .technician-profile-header,
+        html[data-technician-theme="dark"]
+        body.technician-profile-page
+        .technician-profile-card {
+
+            background-color: #1e293b !important;
+
+            border-color: #334155 !important;
+
+        }
+
+
+        /* =====================================================
+           SYSTEM DARK FORCE
+           ===================================================== */
+
+        @media (prefers-color-scheme: dark) {
+
+            html[data-technician-theme="system"]
+            body.technician-profile-page,
+            html[data-technician-theme="system"]
+            body.technician-profile-page
+            .technician-profile-container {
+
+                background-color: #0f172a !important;
+
+            }
+
+
+            html[data-technician-theme="system"]
+            body.technician-profile-page
+            .technician-profile-header,
+            html[data-technician-theme="system"]
+            body.technician-profile-page
+            .technician-profile-card {
+
+                background-color: #1e293b !important;
+
+                border-color: #334155 !important;
+
+            }
+
+        }
+
+
+        /* =====================================================
+           MOBILE
+           ===================================================== */
+
+        @media (max-width: 750px) {
+
+            body.technician-profile-page
+            .technician-profile-container {
+
+                padding:
+                    25px 16px 40px !important;
+
+            }
+
+
+            body.technician-profile-page
+            .technician-profile-header {
+
+                flex-direction: column !important;
+
+                align-items: flex-start !important;
+
+                padding: 25px !important;
+
+            }
+
+
+            body.technician-profile-page
+            .technician-profile-header-user {
+
+                width: 100% !important;
+
+            }
+
+
+            body.technician-profile-page
+            .technician-profile-card {
+
+                padding: 22px !important;
+
+            }
+
+
+            body.technician-profile-page
+            .technician-profile-card-header {
+
+                padding: 22px !important;
+
+            }
+
+
+            body.technician-profile-page
+            .technician-profile-details {
+
+                grid-template-columns: 1fr !important;
+
+            }
+
+
+            body.technician-profile-page
+            .technician-profile-actions {
+
+                grid-column: auto !important;
+
+                flex-direction: column !important;
+
+                align-items: stretch !important;
+
+            }
+
+
+            body.technician-profile-page
+            .technician-update-profile-btn,
+            body.technician-profile-page
+            .technician-profile-edit-btn {
+
+                width: 100% !important;
+
+            }
+
+
+            body.technician-profile-page
+            .technician-profile-back {
+
+                justify-content: stretch !important;
+
+            }
+
+
+            body.technician-profile-page
+            .technician-profile-back a {
+
+                width: 100% !important;
+
+            }
+
+
+            body.technician-profile-page
+            .technician-profile-footer {
+
+                flex-direction: column !important;
+
+                text-align: center !important;
+
+            }
+
+        }
+
+
+        @media (max-width: 500px) {
+
+            body.technician-profile-page
+            .technician-profile-header {
+
+                padding: 20px !important;
+
+                border-radius: 16px !important;
+
+            }
+
+
+            body.technician-profile-page
+            .technician-profile-card {
+
+                padding: 16px !important;
+
+                border-radius: 16px !important;
+
+            }
+
+
+            body.technician-profile-page
+            .technician-profile-header h1 {
+
+                font-size: 27px !important;
+
+            }
+
+
+            body.technician-profile-page
+            .technician-profile-card-header {
+
+                padding: 18px !important;
+
+                align-items: flex-start !important;
+
+            }
+
+
+            body.technician-profile-page
+            .technician-profile-detail {
+
+                padding: 18px 0 !important;
+
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body class="technician-profile-page">
+
+
+    <div class="technician-profile-container">
+
+
+        <!-- =================================================
+             TOP HEADER
+             ================================================= -->
+
+        <header class="technician-profile-header">
+
+            <div>
+
+                <span class="technician-page-label">
+                    TECHNICIAN PORTAL
+                </span>
+
+
+                <h1>
+                    My Profile
+                </h1>
+
+
+                <p>
+                    View your personal and professional information.
+                </p>
+
+            </div>
+
+
+            <!-- PROFILE USER -->
+
+            <div class="technician-profile-header-user">
+
+                <div class="technician-profile-avatar">
+
+                    {{ full_name[0]|upper }}
+
+                </div>
+
+
+                <div>
+
+                    <strong>
+                        {{ full_name }}
+                    </strong>
+
+
+                    <span>
+                        Technician
+                    </span>
+
+                </div>
+
+            </div>
+
+        </header>
+
+
+
+        <!-- =================================================
+             PROFILE CARD
+             ================================================= -->
+
+        <section class="technician-profile-card">
+
+
+            <!-- CARD HEADER -->
+
+            <div class="technician-profile-card-header">
+
+
+                <div class="technician-profile-icon">
+                    👤
+                </div>
+
+
+                <div>
+
+                    <span>
+                        PROFESSIONAL PROFILE
+                    </span>
+
+
+                    <h2>
+                        Technician Information
+                    </h2>
+
+
+                    <p>
+                        Your registered personal and professional details.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- =================================================
+                 PROFILE INFORMATION
+                 ================================================= -->
+
+            <div class="technician-profile-details">
+
+
+                <!-- FULL NAME -->
+
+                <div class="technician-profile-detail">
+
+                    <div class="technician-profile-detail-icon">
+                        👤
+                    </div>
+
+
+                    <div>
+
+                        <span>
+                            Full Name
+                        </span>
+
+
+                        <strong>
+                            {{ technician.full_name }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- EMAIL -->
+
+                <div class="technician-profile-detail">
+
+                    <div class="technician-profile-detail-icon">
+                        📧
+                    </div>
+
+
+                    <div>
+
+                        <span>
+                            Email Address
+                        </span>
+
+
+                        <strong>
+                            {{ technician.email }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- PHONE -->
+
+                <div class="technician-profile-detail">
+
+                    <div class="technician-profile-detail-icon">
+                        📱
+                    </div>
+
+
+                    <div>
+
+                        <span>
+                            Phone Number
+                        </span>
+
+
+                        <strong>
+                            {{ technician.phone }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- EXPERIENCE -->
+
+                <div class="technician-profile-detail">
+
+                    <div class="technician-profile-detail-icon">
+                        💼
+                    </div>
+
+
+                    <div>
+
+                        <span>
+                            Experience
+                        </span>
+
+
+                        <strong>
+                            {{ technician.experience or 'Not provided' }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- SKILLS -->
+
+                <div class="technician-profile-detail">
+
+                    <div class="technician-profile-detail-icon">
+                        🛠️
+                    </div>
+
+
+                    <div>
+
+                        <span>
+                            Skills
+                        </span>
+
+
+                        <strong>
+                            {{ technician.skills or 'Not provided' }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- SPECIALIZATION -->
+
+                <div class="technician-profile-detail">
+
+                    <div class="technician-profile-detail-icon">
+                        🔧
+                    </div>
+
+
+                    <div>
+
+                        <span>
+                            Specialization
+                        </span>
+
+
+                        <strong>
+                            {{ technician.specialization or 'Not provided' }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- SERVICE AREA -->
+
+                <div class="technician-profile-detail">
+
+                    <div class="technician-profile-detail-icon">
+                        📍
+                    </div>
+
+
+                    <div>
+
+                        <span>
+                            Service Area
+                        </span>
+
+
+                        <strong>
+                            {{ technician.service_area or 'Not provided' }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- AVAILABILITY -->
+
+                <div class="technician-profile-detail">
+
+                    <div class="technician-profile-detail-icon">
+                        🕐
+                    </div>
+
+
+                    <div>
+
+                        <span>
+                            Availability
+                        </span>
+
+
+                        <strong>
+                            {{ technician.availability or 'Not provided' }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- SERVICE CHARGE -->
+
+                <div class="technician-profile-detail">
+
+                    <div class="technician-profile-detail-icon">
+                        💰
+                    </div>
+
+
+                    <div>
+
+                        <span>
+                            Service Charge
+                        </span>
+
+
+                        <strong>
+                            ₹{{ technician.service_charge or '0' }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- =================================================
+                     ACTION BUTTONS
+                     ================================================= -->
+
+                <div class="technician-profile-actions">
+
+
+                    <a
+                        href="{{ url_for('technician_update_profile') }}"
+                        class="technician-update-profile-btn"
+                    >
+                        ✏️ Update Profile
+                    </a>
+
+                </div>
+
+
+            </div>
+
+
+        </section>
+
+
+
+        <!-- =================================================
+             BACK TO DASHBOARD
+             ================================================= -->
+
+        <div class="technician-profile-back">
+
+            <a
+                href="{{ url_for('technician_dashboard') }}"
+            >
+                ← Back to Dashboard
+            </a>
+
+        </div>
+
+
+
+        <!-- =================================================
+             FOOTER
+             ================================================= -->
+
+        <footer class="technician-profile-footer">
+
+            <span>
+                Smart Repair System • Technician Portal
+            </span>
+
+
+            <span>
+                Professional Service Management
+            </span>
+
+        </footer>
+
+
+    </div>
+
+
+
+    <!-- =====================================================
+         THEME SYNC
+         ===================================================== -->
+
+    <script>
+
+        (function () {
+
+            function applyTechnicianTheme() {
+
+                const savedTheme =
+                    localStorage.getItem("technicianTheme")
+                    || "system";
+
+                const validThemes = [
+                    "light",
+                    "dark",
+                    "system"
+                ];
+
+                const theme =
+                    validThemes.includes(savedTheme)
+                        ? savedTheme
+                        : "system";
+
+
+                document.documentElement.setAttribute(
+                    "data-technician-theme",
+                    theme
+                );
+
+            }
+
+
+            /* Apply immediately */
+
+            applyTechnicianTheme();
+
+
+            /*
+             * If another technician page changes the theme
+             * while this page is open, update this page too.
+             */
+
+            window.addEventListener(
+                "storage",
+                function (event) {
+
+                    if (
+                        event.key === "technicianTheme"
+                    ) {
+
+                        applyTechnicianTheme();
+
+                    }
+
+                }
+            );
+
+
+            /*
+             * Keep checking localStorage so the profile
+             * follows the same active technician mode.
+             */
+
+            setInterval(
+                applyTechnicianTheme,
+                500
+            );
+
+        })();
+
+    </script>
+
+
+</body>
+</html>

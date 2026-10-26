@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <meta name="color-scheme" content="light dark">
+
+    <title>
+        Notifications | Smart Repair System
+    </title>
+
+
+    <!-- =========================================================
+     CUSTOMER THEME ENGINE
+     ========================================================= -->
+
+<script>
+
+(function () {
+
+    const VALID_THEMES = [
+        "light",
+        "dark",
+        "system"
+    ];
+
+
+    /* =====================================================
+       GET CUSTOMER SAVED THEME
+       ===================================================== */
+
+    function getSavedTheme() {
+
+        let theme =
+            "{{ current_theme|default('system') }}";
+
+        theme = String(theme)
+            .trim()
+            .toLowerCase();
+
+
+        if (!VALID_THEMES.includes(theme)) {
+            theme = "system";
+        }
+
+
+        return theme;
+    }
+
+
+    /* =====================================================
+       GET ACTUAL THEME
+       ===================================================== */
+
+    function getActualTheme(savedTheme) {
+
+        if (savedTheme === "dark") {
+            return "dark";
+        }
+
+
+        if (savedTheme === "light") {
+            return "light";
+        }
+
+
+        return window.matchMedia(
+            "(prefers-color-scheme: dark)"
+        ).matches
+            ? "dark"
+            : "light";
+    }
+
+
+    /* =====================================================
+       APPLY CUSTOMER THEME
+       ===================================================== */
+
+    function applyCustomerTheme() {
+
+        const savedTheme =
+            getSavedTheme();
+
+
+        const actualTheme =
+            getActualTheme(
+                savedTheme
+            );
+
+
+        /* =================================================
+           HTML
+           ================================================= */
+
+        document.documentElement.setAttribute(
+            "data-theme",
+            actualTheme
+        );
+
+
+        document.documentElement.setAttribute(
+            "data-customer-theme",
+            actualTheme
+        );
+
+
+        document.documentElement.setAttribute(
+            "data-customer-saved-theme",
+            savedTheme
+        );
+
+
+        /* =================================================
+           BODY
+           ================================================= */
+
+        if (document.body) {
+
+            document.body.classList.remove(
+                "dark-mode",
+                "light-mode",
+                "customer-dark-mode",
+                "customer-light-mode"
+            );
+
+
+            if (actualTheme === "dark") {
+
+                document.body.classList.add(
+                    "dark-mode",
+                    "customer-dark-mode"
+                );
+
+            }
+            else {
+
+                document.body.classList.add(
+                    "light-mode",
+                    "customer-light-mode"
+                );
+
+            }
+
+
+            /* IMPORTANT:
+               CSS can directly read data-theme
+            */
+
+            document.body.setAttribute(
+                "data-theme",
+                actualTheme
+            );
+
+
+            document.body.setAttribute(
+                "data-customer-theme",
+                actualTheme
+            );
+
+        }
+
+
+        /* =================================================
+           BROWSER COLOR SCHEME
+           ================================================= */
+
+        document.documentElement.style.colorScheme =
+            actualTheme;
+
+
+        /* =================================================
+           PAGE BACKGROUND
+           ================================================= */
+
+        const background =
+            actualTheme === "dark"
+                ? "#0f172a"
+                : "#f6f8fc";
+
+
+        document.documentElement.style.setProperty(
+            "background-color",
+            background,
+            "important"
+        );
+
+
+        if (document.body) {
+
+            document.body.style.setProperty(
+                "background-color",
+                background,
+                "important"
+            );
+
+        }
+
+    }
+
+
+    /* =====================================================
+       APPLY BEFORE PAGE LOAD
+       ===================================================== */
+
+    applyCustomerTheme();
+
+
+    /* =====================================================
+       APPLY AFTER BODY LOAD
+       ===================================================== */
+
+    document.addEventListener(
+        "DOMContentLoaded",
+        function () {
+
+            applyCustomerTheme();
+
+        }
+    );
+
+
+    /* =====================================================
+       SYSTEM MODE
+       ===================================================== */
+
+    const systemTheme =
+        window.matchMedia(
+            "(prefers-color-scheme: dark)"
+        );
+
+
+    if (systemTheme.addEventListener) {
+
+        systemTheme.addEventListener(
+            "change",
+            function () {
+
+                if (
+                    getSavedTheme() === "system"
+                ) {
+
+                    applyCustomerTheme();
+
+                }
+
+            }
+        );
+
+    }
+
+
+})();
+
+</script>
+
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+
+    <style>
+
+/* =========================================================
+   CUSTOMER NOTIFICATIONS - FINAL THEME FIX
+   ========================================================= */
+
+/* =========================================================
+   PAGE BACKGROUND
+   ========================================================= */
+
+/* LIGHT MODE */
+body.devices-page[data-theme="light"] {
+    background: #f5f7fb !important;
+    color: #172033 !important;
+}
+
+/* DARK MODE */
+body.devices-page[data-theme="dark"],
+body.dark-mode.devices-page,
+body.technician-dark-mode.devices-page,
+html[data-technician-theme="dark"] body.devices-page {
+    background: #101828 !important;
+    color: #f2f4f7 !important;
+}
+
+
+/* =========================================================
+   MAIN WRAPPER
+   ========================================================= */
+
+body.devices-page[data-theme="light"] .devices-wrapper {
+    background: transparent !important;
+    color: #172033 !important;
+}
+
+body.devices-page[data-theme="dark"] .devices-wrapper,
+body.dark-mode.devices-page .devices-wrapper,
+body.technician-dark-mode.devices-page .devices-wrapper,
+html[data-technician-theme="dark"] body.devices-page .devices-wrapper {
+    background: transparent !important;
+    color: #f2f4f7 !important;
+}
+
+
+/* =========================================================
+   NOTIFICATION SECTION
+   ========================================================= */
+
+body.devices-page[data-theme="light"] .devices-section {
+    background: #ffffff !important;
+    color: #172033 !important;
+    border-color: #e4e7ec !important;
+}
+
+body.devices-page[data-theme="dark"] .devices-section,
+body.dark-mode.devices-page .devices-section,
+body.technician-dark-mode.devices-page .devices-section,
+html[data-technician-theme="dark"] body.devices-page .devices-section {
+    background: #1d2939 !important;
+    color: #f2f4f7 !important;
+    border-color: #344054 !important;
+}
+
+
+/* =========================================================
+   PROFESSIONAL NOTIFICATION CARD
+   ========================================================= */
+
+/* LIGHT MODE ONLY
+   IMPORTANT:
+   Do NOT use :not([data-theme="dark"]) here.
+   That was causing the dark-mode problem.
+*/
+body.devices-page[data-theme="light"] .professional-device-card {
+    background: #ffffff !important;
+    color: #172033 !important;
+    border-color: #e2e8f0 !important;
+    box-shadow: 0 8px 25px rgba(45, 61, 110, 0.06) !important;
+}
+
+
+/* DARK MODE */
+body.devices-page[data-theme="dark"] .professional-device-card,
+body.dark-mode.devices-page .professional-device-card,
+body.technician-dark-mode.devices-page .professional-device-card,
+html[data-technician-theme="dark"] body.devices-page .professional-device-card {
+    background: #1d2939 !important;
+    color: #f2f4f7 !important;
+    border-color: #344054 !important;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.24) !important;
+}
+
+
+/* =========================================================
+   NOTIFICATION CARD TITLE
+   ========================================================= */
+
+body.devices-page[data-theme="light"] .professional-device-card h3 {
+    color: #172033 !important;
+}
+
+body.devices-page[data-theme="dark"] .professional-device-card h3,
+body.dark-mode.devices-page .professional-device-card h3,
+body.technician-dark-mode.devices-page .professional-device-card h3,
+html[data-technician-theme="dark"] body.devices-page .professional-device-card h3 {
+    color: #ffffff !important;
+}
+
+
+/* =========================================================
+   NOTIFICATION CARD NORMAL TEXT
+   ========================================================= */
+
+body.devices-page[data-theme="light"] .professional-device-card p {
+    color: #334155 !important;
+}
+
+body.devices-page[data-theme="dark"] .professional-device-card p,
+body.dark-mode.devices-page .professional-device-card p,
+body.technician-dark-mode.devices-page .professional-device-card p,
+html[data-technician-theme="dark"] body.devices-page .professional-device-card p {
+    color: #cbd5e1 !important;
+}
+
+
+/* =========================================================
+   NOTIFICATION CARD SPANS
+   ========================================================= */
+
+body.devices-page[data-theme="light"] .professional-device-card span {
+    color: #64748b !important;
+}
+
+body.devices-page[data-theme="dark"] .professional-device-card span,
+body.dark-mode.devices-page .professional-device-card span,
+body.technician-dark-mode.devices-page .professional-device-card span,
+html[data-technician-theme="dark"] body.devices-page .professional-device-card span {
+    color: #98a2b3 !important;
+}
+
+
+/* =========================================================
+   STRONG TEXT
+   ========================================================= */
+
+body.devices-page[data-theme="light"] .professional-device-card strong {
+    color: #172033 !important;
+}
+
+body.devices-page[data-theme="dark"] .professional-device-card strong,
+body.dark-mode.devices-page .professional-device-card strong,
+body.technician-dark-mode.devices-page .professional-device-card strong,
+html[data-technician-theme="dark"] body.devices-page .professional-device-card strong {
+    color: #f2f4f7 !important;
+}
+
+
+/* =========================================================
+   NOTIFICATION MESSAGE BOX
+   ========================================================= */
+
+body.devices-page[data-theme="light"] .professional-device-card .device-problem {
+    background: #f8fafc !important;
+    color: #172033 !important;
+    border-color: #e2e8f0 !important;
+}
+
+body.devices-page[data-theme="dark"] .professional-device-card .device-problem,
+body.dark-mode.devices-page .professional-device-card .device-problem,
+body.technician-dark-mode.devices-page .professional-device-card .device-problem,
+html[data-technician-theme="dark"] body.devices-page .professional-device-card .device-problem {
+    background: #182230 !important;
+    color: #f2f4f7 !important;
+    border-color: #344054 !important;
+}
+
+
+/* =========================================================
+   MESSAGE BOX TEXT
+   ========================================================= */
+
+body.devices-page[data-theme="light"] .professional-device-card .device-problem p {
+    color: #334155 !important;
+}
+
+body.devices-page[data-theme="dark"] .professional-device-card .device-problem p,
+body.dark-mode.devices-page .professional-device-card .device-problem p,
+body.technician-dark-mode.devices-page .professional-device-card .device-problem p,
+html[data-technician-theme="dark"] body.devices-page .professional-device-card .device-problem p {
+    color: #cbd5e1 !important;
+}
+
+
+/* =========================================================
+   DATE / STATUS BOX
+   ========================================================= */
+
+body.devices-page[data-theme="light"] .professional-device-card .device-details {
+    background: #f8fafc !important;
+    color: #172033 !important;
+    border-color: #e2e8f0 !important;
+}
+
+body.devices-page[data-theme="dark"] .professional-device-card .device-details,
+body.dark-mode.devices-page .professional-device-card .device-details,
+body.technician-dark-mode.devices-page .professional-device-card .device-details,
+html[data-technician-theme="dark"] body.devices-page .professional-device-card .device-details {
+    background: #182230 !important;
+    color: #f2f4f7 !important;
+    border-color: #344054 !important;
+}
+
+
+/* =========================================================
+   DATE / STATUS ROW
+   ========================================================= */
+
+body.devices-page[data-theme="light"] .professional-device-card .device-detail-row {
+    border-color: #e2e8f0 !important;
+}
+
+body.devices-page[data-theme="dark"] .professional-device-card .device-detail-row,
+body.dark-mode.devices-page .professional-device-card .device-detail-row,
+body.technician-dark-mode.devices-page .professional-device-card .device-detail-row,
+html[data-technician-theme="dark"] body.devices-page .professional-device-card .device-detail-row {
+    border-color: #344054 !important;
+}
+
+
+/* =========================================================
+   DATE / STATUS LABEL
+   ========================================================= */
+
+body.devices-page[data-theme="light"] .professional-device-card .device-detail-row span {
+    color: #64748b !important;
+}
+
+body.devices-page[data-theme="dark"] .professional-device-card .device-detail-row span,
+body.dark-mode.devices-page .professional-device-card .device-detail-row span,
+body.technician-dark-mode.devices-page .professional-device-card .device-detail-row span,
+html[data-technician-theme="dark"] body.devices-page .professional-device-card .device-detail-row span {
+    color: #98a2b3 !important;
+}
+
+
+/* =========================================================
+   DATE / STATUS VALUE
+   ========================================================= */
+
+body.devices-page[data-theme="light"] .professional-device-card .device-detail-row strong {
+    color: #172033 !important;
+}
+
+body.devices-page[data-theme="dark"] .professional-device-card .device-detail-row strong,
+body.dark-mode.devices-page .professional-device-card .device-detail-row strong,
+body.technician-dark-mode.devices-page .professional-device-card .device-detail-row strong,
+html[data-technician-theme="dark"] body.devices-page .professional-device-card .device-detail-row strong {
+    color: #f2f4f7 !important;
+}
+
+
+/* =========================================================
+   TOP ICON
+   ========================================================= */
+
+body.devices-page[data-theme="light"] .professional-device-card .device-type-icon {
+    background: #eff6ff !important;
+    color: #2563eb !important;
+    border-color: #dbeafe !important;
+}
+
+body.devices-page[data-theme="dark"] .professional-device-card .device-type-icon,
+body.dark-mode.devices-page .professional-device-card .device-type-icon,
+body.technician-dark-mode.devices-page .professional-device-card .device-type-icon,
+html[data-technician-theme="dark"] body.devices-page .professional-device-card .device-type-icon {
+    background: #172554 !important;
+    color: #93c5fd !important;
+    border-color: #1e3a8a !important;
+}
+
+
+/* =========================================================
+   READ / UNREAD STATUS
+   ========================================================= */
+
+body.devices-page[data-theme="light"] .professional-device-card .device-status {
+    background: #eff6ff !important;
+    color: #2563eb !important;
+    border-color: #bfdbfe !important;
+}
+
+body.devices-page[data-theme="dark"] .professional-device-card .device-status,
+body.dark-mode.devices-page .professional-device-card .device-status,
+body.technician-dark-mode.devices-page .professional-device-card .device-status,
+html[data-technician-theme="dark"] body.devices-page .professional-device-card .device-status {
+    background: #172554 !important;
+    color: #93c5fd !important;
+    border-color: #3b82f6 !important;
+}
+
+
+/* =========================================================
+   UNREAD CARD
+   ========================================================= */
+
+body.devices-page[data-theme="light"] .professional-device-card.notification-unread {
+    background: #ffffff !important;
+    border-left-color: #2563eb !important;
+}
+
+body.devices-page[data-theme="dark"] .professional-device-card.notification-unread,
+body.dark-mode.devices-page .professional-device-card.notification-unread,
+body.technician-dark-mode.devices-page .professional-device-card.notification-unread,
+html[data-technician-theme="dark"] body.devices-page .professional-device-card.notification-unread {
+    background: #1d2939 !important;
+    border-left-color: #3b82f6 !important;
+}
+
+
+/* =========================================================
+   SUMMARY CARDS
+   ========================================================= */
+
+body.devices-page[data-theme="light"] .summary-card {
+    background: #ffffff !important;
+    color: #172033 !important;
+    border-color: #e2e8f0 !important;
+}
+
+body.devices-page[data-theme="dark"] .summary-card,
+body.dark-mode.devices-page .summary-card,
+body.technician-dark-mode.devices-page .summary-card,
+html[data-technician-theme="dark"] body.devices-page .summary-card {
+    background: #1d2939 !important;
+    color: #f2f4f7 !important;
+    border-color: #344054 !important;
+}
+
+
+/* SUMMARY TEXT */
+
+body.devices-page[data-theme="light"] .summary-card span {
+    color: #64748b !important;
+}
+
+body.devices-page[data-theme="dark"] .summary-card span,
+body.dark-mode.devices-page .summary-card span,
+body.technician-dark-mode.devices-page .summary-card span,
+html[data-technician-theme="dark"] body.devices-page .summary-card span {
+    color: #98a2b3 !important;
+}
+
+
+/* SUMMARY NUMBER */
+
+body.devices-page[data-theme="light"] .summary-card strong {
+    color: #172033 !important;
+}
+
+body.devices-page[data-theme="dark"] .summary-card strong,
+body.dark-mode.devices-page .summary-card strong,
+body.technician-dark-mode.devices-page .summary-card strong,
+html[data-technician-theme="dark"] body.devices-page .summary-card strong {
+    color: #ffffff !important;
+}
+
+
+/* =========================================================
+   SECTION HEADING
+   ========================================================= */
+
+body.devices-page[data-theme="light"] .section-heading h2 {
+    color: #111827 !important;
+}
+
+body.devices-page[data-theme="dark"] .section-heading h2,
+body.dark-mode.devices-page .section-heading h2,
+body.technician-dark-mode.devices-page .section-heading h2,
+html[data-technician-theme="dark"] body.devices-page .section-heading h2 {
+    color: #ffffff !important;
+}
+
+
+body.devices-page[data-theme="light"] .section-heading p {
+    color: #64748b !important;
+}
+
+body.devices-page[data-theme="dark"] .section-heading p,
+body.dark-mode.devices-page .section-heading p,
+body.technician-dark-mode.devices-page .section-heading p,
+html[data-technician-theme="dark"] body.devices-page .section-heading p {
+    color: #98a2b3 !important;
+}
+
+
+/* =========================================================
+   NOTIFICATION ACTION BUTTONS
+   ========================================================= */
+
+body.devices-page[data-theme="light"] .notification-read-button {
+    background: #2563eb !important;
+    color: #ffffff !important;
+}
+
+body.devices-page[data-theme="dark"] .notification-read-button,
+body.dark-mode.devices-page .notification-read-button,
+body.technician-dark-mode.devices-page .notification-read-button,
+html[data-technician-theme="dark"] body.devices-page .notification-read-button {
+    background: #2563eb !important;
+    color: #ffffff !important;
+}
+
+
+/* =========================================================
+   EXISTING BUTTON STRUCTURE
+   ========================================================= */
+
+.notification-action {
+    margin-top: 18px;
+}
+
+.notification-read-button {
+    border: none;
+    padding: 10px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    transition: 0.2s;
+}
+
+.notification-read-button:hover {
+    opacity: 0.9;
+    transform: translateY(-1px);
+}
+
+.notification-unread {
+    border-left: 5px solid #2563eb;
+}
+
+.notification-filter-active {
+    border: 2px solid #2563eb;
+}
+
+
+/* =========================================================
+   SYSTEM MODE
+   ========================================================= */
+
+@media (prefers-color-scheme: dark) {
+
+    body.devices-page[data-theme="system"] {
+        background: #101828 !important;
+        color: #f2f4f7 !important;
+    }
+
+    body.devices-page[data-theme="system"] .devices-section,
+    body.devices-page[data-theme="system"] .summary-card,
+    body.devices-page[data-theme="system"] .professional-device-card {
+        background: #1d2939 !important;
+        color: #f2f4f7 !important;
+        border-color: #344054 !important;
+    }
+
+    body.devices-page[data-theme="system"] .professional-device-card h3 {
+        color: #ffffff !important;
+    }
+
+    body.devices-page[data-theme="system"] .professional-device-card p {
+        color: #cbd5e1 !important;
+    }
+
+    body.devices-page[data-theme="system"] .professional-device-card .device-problem,
+    body.devices-page[data-theme="system"] .professional-device-card .device-details {
+        background: #182230 !important;
+        color: #f2f4f7 !important;
+        border-color: #344054 !important;
+    }
+}
+
+
+/* =========================================================
+   THEME TRANSITION
+   ========================================================= */
+
+body,
+body * {
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease,
+        border-color 0.2s ease;
+}
+
+</style>
+</head>
+
+
+<body class="devices-page">
+
+
+<div class="devices-wrapper">
+
+
+    <!-- =====================================================
+         HEADER
+         ===================================================== -->
+
+    <div class="devices-header">
+
+        <div>
+
+            <span class="page-badge">
+                NOTIFICATION CENTER
+            </span>
+
+            <h1>
+                Notifications
+            </h1>
+
+            <p>
+                Stay updated about your repair requests and account activity.
+            </p>
+
+        </div>
+
+
+        <div class="device-header-icon">
+            🔔
+        </div>
+
+    </div>
+
+
+
+    <!-- =====================================================
+         NOTIFICATION SUMMARY
+         ===================================================== -->
+
+    <div class="device-summary">
+
+
+        <!-- TOTAL NOTIFICATIONS -->
+
+        <a
+            href="{{ url_for('customer_notifications') }}"
+            class="summary-card summary-card-link
+            {% if not request.args.get('status') %}
+                notification-filter-active
+            {% endif %}"
+        >
+
+            <div class="summary-icon">
+                📋
+            </div>
+
+            <div class="summary-card-content">
+
+                <span>
+                    Total Notifications
+                </span>
+
+                <strong>
+                    {{ total_notifications }}
+                </strong>
+
+            </div>
+
+            <span class="summary-arrow">
+                →
+            </span>
+
+        </a>
+
+
+
+        <!-- UNREAD NOTIFICATIONS -->
+
+        <a
+            href="{{ url_for('customer_notifications', status='unread') }}"
+            class="summary-card summary-card-link
+            {% if request.args.get('status') == 'unread' %}
+                notification-filter-active
+            {% endif %}"
+        >
+
+            <div class="summary-icon">
+                🔵
+            </div>
+
+            <div class="summary-card-content">
+
+                <span>
+                    Unread
+                </span>
+
+                <strong>
+                    {{ unread_notifications }}
+                </strong>
+
+            </div>
+
+            <span class="summary-arrow">
+                →
+            </span>
+
+        </a>
+
+
+    </div>
+
+
+
+    <!-- =====================================================
+         NOTIFICATIONS SECTION
+         ===================================================== -->
+
+    <div class="devices-section">
+
+
+        <!-- SECTION HEADER -->
+
+        <div class="section-heading">
+
+            <div>
+
+                <h2>
+
+                    {% if request.args.get('status') == 'unread' %}
+
+                        Unread Notifications
+
+                    {% else %}
+
+                        Your Notifications
+
+                    {% endif %}
+
+                </h2>
+
+
+                <p>
+
+                    {% if request.args.get('status') == 'unread' %}
+
+                        Notifications that you have not read yet.
+
+                    {% else %}
+
+                        Important updates related to your
+                        Smart Repair System account.
+
+                    {% endif %}
+
+                </p>
+
+            </div>
+
+
+            <span class="device-count">
+
+                {% if request.args.get('status') == 'unread' %}
+
+                    {{ notifications|length }}
+                    Unread
+                    Notification{% if notifications|length != 1 %}s{% endif %}
+
+                {% else %}
+
+                    {{ total_notifications }}
+                    Notification{% if total_notifications != 1 %}s{% endif %}
+
+                {% endif %}
+
+            </span>
+
+
+
+            <!-- =================================================
+                 NOTIFICATION ACTIONS
+                 ================================================= -->
+
+            <div class="notification-actions">
+
+
+                <!-- MARK ALL AS READ -->
+
+                {% if unread_notifications > 0 %}
+
+                    <form
+                        method="POST"
+                        action="{{ url_for('mark_all_customer_notifications_as_read') }}"
+                    >
+
+                        <button
+                            type="submit"
+                            class="notification-control-button notification-read-all"
+                        >
+
+                            ✓ Mark All as Read
+
+                        </button>
+
+                    </form>
+
+                {% endif %}
+
+
+
+                <!-- CLEAR ALL -->
+
+                {% if total_notifications > 0 %}
+
+                    <form
+                        method="POST"
+                        action="{{ url_for('clear_all_customer_notifications') }}"
+                        onsubmit="return confirm(
+                            'Are you sure you want to clear all notifications?'
+                        );"
+                    >
+
+                        <button
+                            type="submit"
+                            class="notification-control-button notification-clear-all"
+                        >
+
+                            🗑️ Clear All
+
+                        </button>
+
+                    </form>
+
+                {% endif %}
+
+
+            </div>
+
+        </div>
+
+
+
+        <!-- =================================================
+             NOTIFICATIONS EXIST
+             ================================================= -->
+
+        {% if notifications %}
+
+
+            <div class="devices-grid">
+
+
+                {% for notification in notifications %}
+
+
+                    <div
+                        class="professional-device-card
+                        {% if not notification.is_read %}
+                            notification-unread
+                        {% endif %}"
+                    >
+
+
+                        <!-- =================================
+                             NOTIFICATION TOP
+                             ================================= -->
+
+                        <div class="device-card-top">
+
+
+                            <div class="device-type-icon">
+
+                                {% if "completed" in notification.title|lower %}
+
+                                    ✅
+
+                                {% elif "cancel" in notification.title|lower %}
+
+                                    ❌
+
+                                {% elif "declined" in notification.title|lower %}
+
+                                    ❌
+
+                                {% elif "accept" in notification.title|lower %}
+
+                                    🔧
+
+                                {% elif "start" in notification.title|lower %}
+
+                                    🔧
+
+                                {% elif "repair" in notification.title|lower %}
+
+                                    🔧
+
+                                {% else %}
+
+                                    🔔
+
+                                {% endif %}
+
+                            </div>
+
+
+
+                            <!-- READ / UNREAD STATUS -->
+
+                            {% if not notification.is_read %}
+
+                                <span class="device-status">
+                                    ● Unread
+                                </span>
+
+                            {% else %}
+
+                                <span class="device-status">
+                                    ✓ Read
+                                </span>
+
+                            {% endif %}
+
+
+                        </div>
+
+
+
+                        <!-- =================================
+                             NOTIFICATION TITLE
+                             ================================= -->
+
+                        <h3>
+                            {{ notification.title }}
+                        </h3>
+
+
+
+                        <!-- =================================
+                             NOTIFICATION MESSAGE
+                             ================================= -->
+
+                        <div class="device-problem">
+
+                            <span>
+                                Notification
+                            </span>
+
+                            <p>
+                                {{ notification.message }}
+                            </p>
+
+                        </div>
+
+
+
+                        <!-- =================================
+                             DATE / STATUS
+                             ================================= -->
+
+                        <div class="device-details">
+
+
+                            <div class="device-detail-row">
+
+                                <span>
+                                    📅 Date
+                                </span>
+
+                                <strong>
+                                    {{ notification.created_at }}
+                                </strong>
+
+                            </div>
+
+
+                            <div class="device-detail-row">
+
+                                <span>
+                                    🔔 Status
+                                </span>
+
+                                <strong>
+
+                                    {% if notification.is_read %}
+
+                                        Read
+
+                                    {% else %}
+
+                                        Unread
+
+                                    {% endif %}
+
+                                </strong>
+
+                            </div>
+
+
+                        </div>
+
+
+
+                        <!-- =================================
+                             MARK AS READ BUTTON
+                             ================================= -->
+
+                        {% if not notification.is_read %}
+
+                            <div class="notification-action">
+
+                                <form
+                                    method="POST"
+                                    action="{{ url_for(
+                                        'mark_notification_as_read',
+                                        notification_id=notification.id
+                                    ) }}"
+                                >
+
+                                    <button
+                                        type="submit"
+                                        class="notification-read-button"
+                                    >
+
+                                        ✓ Mark as Read
+
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                        {% endif %}
+
+
+                    </div>
+
+
+                {% endfor %}
+
+
+            </div>
+
+
+
+        {% else %}
+
+
+            <!-- =================================================
+                 NO NOTIFICATIONS
+                 ================================================= -->
+
+            <div class="professional-empty-state">
+
+
+                <div class="empty-device-icon">
+                    🔔
+                </div>
+
+
+                <h2>
+
+                    {% if request.args.get('status') == 'unread' %}
+
+                        No Unread Notifications
+
+                    {% else %}
+
+                        No Notifications Yet
+
+                    {% endif %}
+
+                </h2>
+
+
+                <p>
+
+                    {% if request.args.get('status') == 'unread' %}
+
+                        You have read all your notifications.
+
+                    {% else %}
+
+                        You don't have any notifications right now.
+                        Updates about your repair requests will appear here.
+
+                    {% endif %}
+
+                </p>
+
+
+            </div>
+
+
+        {% endif %}
+
+
+    </div>
+
+
+
+    <!-- =====================================================
+         FOOTER
+         ===================================================== -->
+
+    <div class="devices-footer">
+
+
+        <a
+            href="{{ url_for('customer_dashboard') }}"
+            class="back-dashboard-button"
+        >
+
+            ← Back to Dashboard
+
+        </a>
+
+
+    </div>
+
+
+</div>
+
+
+</body>
+
+</html>

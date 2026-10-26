@@ -1,0 +1,910 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        {{ overview_title }} | Smart Repair System
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+</head>
+
+
+<body class="devices-page ">
+
+
+<div class="devices-wrapper">
+
+
+    <!-- =====================================================
+         HEADER
+         ===================================================== -->
+
+    <div class="devices-header">
+
+        <div>
+
+            <span class="page-badge">
+                REPAIR MANAGEMENT
+            </span>
+
+            <h1>
+                {{ overview_title }}
+            </h1>
+
+            <p>
+                {{ overview_description }}
+            </p>
+
+        </div>
+
+
+        <div class="device-header-icon">
+
+            {% if selected_status|lower == "completed" %}
+                ✅
+            {% elif selected_status|lower == "pending" %}
+                ⏳
+            {% elif selected_status|lower == "active" %}
+                🔧
+            {% else %}
+                📋
+            {% endif %}
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         SUMMARY BOXES
+         
+         IMPORTANT:
+         COMPLETED PAGE PAR YE 4 BOXES NAHI DIKHENGE.
+         ===================================================== -->
+
+    {% if selected_status|lower != "completed" %}
+
+    <div class="device-summary">
+
+
+        <!-- =================================================
+             TOTAL REQUESTS
+             ================================================= -->
+
+        <a
+            href="{{ url_for('repair_overview') }}"
+            class="summary-card summary-card-link"
+            aria-label="View all repair requests"
+        >
+
+            <div class="summary-icon">
+                📋
+            </div>
+
+            <div>
+
+                <span>
+                    Total Requests
+                </span>
+
+                <strong>
+                    {{ total_requests }}
+                </strong>
+
+            </div>
+
+            <span class="summary-arrow">
+                →
+            </span>
+
+        </a>
+
+
+        <!-- =================================================
+             PENDING REQUESTS
+             ================================================= -->
+
+        <a
+            href="{{ url_for('repair_overview', status='Pending') }}"
+            class="summary-card summary-card-link"
+            aria-label="View pending repair requests"
+        >
+
+            <div class="summary-icon">
+                ⏳
+            </div>
+
+            <div>
+
+                <span>
+                    Pending
+                </span>
+
+                <strong>
+                    {{ pending_requests }}
+                </strong>
+
+            </div>
+
+            <span class="summary-arrow">
+                →
+            </span>
+
+        </a>
+
+
+        <!-- =================================================
+             ACTIVE REPAIRS
+             ================================================= -->
+
+        <a
+            href="{{ url_for('repair_overview', status='active') }}"
+            class="summary-card summary-card-link"
+            aria-label="View active repairs"
+        >
+
+            <div class="summary-icon">
+                🔧
+            </div>
+
+            <div>
+
+                <span>
+                    Active Repairs
+                </span>
+
+                <strong>
+                    {{ accepted_requests + in_progress_requests }}
+                </strong>
+
+            </div>
+
+            <span class="summary-arrow">
+                →
+            </span>
+
+        </a>
+
+
+        <!-- =================================================
+             COMPLETED REPAIRS
+             ================================================= -->
+
+        <a
+            href="{{ url_for('repair_overview', status='Completed') }}"
+            class="summary-card summary-card-link"
+            aria-label="View completed repairs"
+        >
+
+            <div class="summary-icon">
+                ✅
+            </div>
+
+            <div class="completed-summary-content">
+
+
+                <span class="completed-summary-title">
+                      Repairs Completed
+                </span>
+
+                <strong>
+                    {{ completed_requests }}
+                </strong>
+
+            </div>
+
+            <span class="summary-arrow">
+                →
+            </span>
+
+        </a>
+
+
+    </div>
+
+    {% endif %}
+
+
+    <!-- =====================================================
+         COMPLETED PAGE
+         
+         COMPLETED PAR CLICK KARNE KE BAAD:
+         - 4 BOXES NAHI
+         - SIRF COMPLETED REPAIR CONTENT
+         ===================================================== -->
+
+    {% if selected_status|lower == "completed" %}
+
+
+    <div class="devices-section">
+
+
+        <!-- =================================================
+             SECTION HEADER
+             ================================================= -->
+
+        <div class="section-heading">
+
+            <div>
+
+                <h2>
+                    Completed Repair Requests
+                </h2>
+
+                <p>
+                    View the details of your successfully completed repair services.
+                </p>
+
+            </div>
+
+
+            <span class="device-count">
+
+                {{ completed_requests }}
+
+                Repair{% if completed_requests != 1 %}s{% endif %}
+
+            </span>
+
+        </div>
+
+
+        <!-- =================================================
+             COMPLETED REPAIRS AVAILABLE
+             ================================================= -->
+
+        {% if repair_requests %}
+
+
+        <div class="devices-grid">
+
+
+            {% for request in repair_requests %}
+
+
+            <div class="professional-device-card">
+
+
+                <!-- =========================================
+                     CARD TOP
+                     ========================================= -->
+
+                <div class="device-card-top">
+
+
+                    <div class="device-type-icon">
+
+                        {% if request.device_type|lower == "mobile" %}
+                            📱
+
+                        {% elif request.device_type|lower == "laptop" %}
+                            💻
+
+                        {% elif request.device_type|lower == "tablet" %}
+                            📲
+
+                        {% elif request.device_type|lower == "tv" %}
+                            📺
+
+                        {% elif request.device_type|lower == "computer" %}
+                            🖥️
+
+                        {% else %}
+                            ⚙️
+                        {% endif %}
+
+                    </div>
+
+
+                    <span class="device-status">
+                        ● Completed
+                    </span>
+
+
+                </div>
+
+
+                <!-- =========================================
+                     SERVICE NAME
+                     ========================================= -->
+
+                <h3>
+                    {{ request.service_name }}
+                </h3>
+
+
+                <!-- =========================================
+                     DEVICE NAME
+                     ========================================= -->
+
+                <p class="device-type">
+
+                    {% if request.brand %}
+                        {{ request.brand }}
+                    {% endif %}
+
+                    {% if request.model %}
+                        {{ request.model }}
+                    {% endif %}
+
+                    {% if not request.brand and not request.model %}
+                        Electronic Device
+                    {% endif %}
+
+                </p>
+
+
+                <!-- =========================================
+                     DETAILS
+                     ========================================= -->
+
+                <div class="device-details">
+
+
+                    <div class="device-detail-row">
+
+                        <span>
+                            📱 Device
+                        </span>
+
+                        <strong>
+                            {{ request.device_type or "Device" }}
+                        </strong>
+
+                    </div>
+
+
+                    {% if request.brand %}
+
+                    <div class="device-detail-row">
+
+                        <span>
+                            🏷️ Brand
+                        </span>
+
+                        <strong>
+                            {{ request.brand }}
+                        </strong>
+
+                    </div>
+
+                    {% endif %}
+
+
+                    {% if request.model %}
+
+                    <div class="device-detail-row">
+
+                        <span>
+                            💻 Model
+                        </span>
+
+                        <strong>
+                            {{ request.model }}
+                        </strong>
+
+                    </div>
+
+                    {% endif %}
+
+
+                    {% if request.serial_number %}
+
+                    <div class="device-detail-row">
+
+                        <span>
+                            🔢 Serial Number
+                        </span>
+
+                        <strong>
+                            {{ request.serial_number }}
+                        </strong>
+
+                    </div>
+
+                    {% endif %}
+
+
+                    <div class="device-detail-row">
+
+                        <span>
+                            📅 Requested
+                        </span>
+
+                        <strong>
+                            {{ request.requested_at }}
+                        </strong>
+
+                    </div>
+
+
+                    <div class="device-detail-row">
+
+                        <span>
+                            🔧 Status
+                        </span>
+
+                        <strong>
+                            Completed
+                        </strong>
+
+                    </div>
+
+
+                </div>
+
+
+                <!-- =========================================
+                     PROBLEM DESCRIPTION
+                     ========================================= -->
+
+                {% if request.problem_description %}
+
+                <div class="device-problem">
+
+                    <span>
+                        Problem Description
+                    </span>
+
+                    <p>
+                        {{ request.problem_description }}
+                    </p>
+
+                </div>
+
+                {% endif %}
+
+
+                <!-- =========================================
+                     COMPLETION MESSAGE
+                     ========================================= -->
+
+                <div class="review-completed-badge">
+
+                    ✓ Repair Completed Successfully
+
+                </div>
+
+
+            </div>
+
+
+            {% endfor %}
+
+
+        </div>
+
+
+        <!-- =================================================
+             NO COMPLETED REPAIRS
+             ================================================= -->
+
+        {% else %}
+
+
+        <div class="professional-empty-state">
+
+
+            <div class="empty-device-icon">
+                ✅
+            </div>
+
+
+            <h2>
+                No Completed Repairs Yet
+            </h2>
+
+
+            <p>
+                You don't have any completed repair requests yet.
+                Completed services will appear here after a technician
+                successfully finishes your repair.
+            </p>
+
+
+            <a
+                href="{{ url_for('repair_overview') }}"
+                class="add-device-button"
+            >
+                ← View All Requests
+            </a>
+
+
+        </div>
+
+
+        {% endif %}
+
+
+    </div>
+
+
+    <!-- =================================================
+         COMPLETED PAGE FOOTER
+         ================================================= -->
+
+    <div class="devices-footer">
+
+
+        <a
+            href="{{ url_for('repair_overview', status='active') }}"
+            class="back-dashboard-button"
+        >
+            ← Back to Active Repairs
+        </a>
+
+
+        <a
+            href="{{ url_for('customer_dashboard') }}"
+            class="back-dashboard-button"
+        >
+            ← Back to Dashboard
+        </a>
+
+
+    </div>
+
+
+    {% else %}
+
+
+    <!-- =====================================================
+         NORMAL / ACTIVE / PENDING PAGE
+         
+         YE TUMHARA EXISTING WORKING STRUCTURE HAI.
+         ===================================================== -->
+
+    <div class="devices-section">
+
+
+        <div class="section-heading">
+
+            <div>
+
+                <h2>
+                    Your Repair Requests
+                </h2>
+
+                <p>
+                    View the current status and details of your requests.
+                </p>
+
+            </div>
+
+
+            <span class="device-count">
+
+                {% if selected_status|lower == "active" %}
+
+                    {{ accepted_requests + in_progress_requests }}
+
+                    Active Repair{% if (accepted_requests + in_progress_requests) != 1 %}s{% endif %}
+
+                {% elif selected_status|lower == "pending" %}
+
+                    {{ pending_requests }}
+
+                    Pending Request{% if pending_requests != 1 %}s{% endif %}
+
+                {% else %}
+
+                    {{ total_requests }}
+
+                    Request{% if total_requests != 1 %}s{% endif %}
+
+                {% endif %}
+
+            </span>
+
+        </div>
+
+
+        {% if repair_requests %}
+
+
+        <div class="devices-grid">
+
+
+            {% for request in repair_requests %}
+
+
+            <div class="professional-device-card">
+
+
+                <!-- TOP -->
+
+                <div class="device-card-top">
+
+
+                    <div class="device-type-icon">
+
+                        {% if request.device_type|lower == "mobile" %}
+                            📱
+
+                        {% elif request.device_type|lower == "laptop" %}
+                            💻
+
+                        {% elif request.device_type|lower == "tablet" %}
+                            📲
+
+                        {% elif request.device_type|lower == "tv" %}
+                            📺
+
+                        {% elif request.device_type|lower == "computer" %}
+                            🖥️
+
+                        {% else %}
+                            ⚙️
+                        {% endif %}
+
+                    </div>
+
+
+                    <span class="device-status">
+
+                        ● {{ request.status }}
+
+                    </span>
+
+
+                </div>
+
+
+                <!-- SERVICE -->
+
+                <h3>
+                    {{ request.service_name }}
+                </h3>
+
+
+                <!-- DEVICE -->
+
+                <p class="device-type">
+
+                    {% if request.brand %}
+                        {{ request.brand }}
+                    {% endif %}
+
+                    {% if request.model %}
+                        {{ request.model }}
+                    {% endif %}
+
+                    {% if not request.brand and not request.model %}
+                        Electronic Device
+                    {% endif %}
+
+                </p>
+
+
+                <!-- DETAILS -->
+
+                <div class="device-details">
+
+
+                    <div class="device-detail-row">
+
+                        <span>
+                            📱 Device
+                        </span>
+
+                        <strong>
+                            {{ request.device_type or "Device" }}
+                        </strong>
+
+                    </div>
+
+
+                    {% if request.serial_number %}
+
+                    <div class="device-detail-row">
+
+                        <span>
+                            🔢 Serial Number
+                        </span>
+
+                        <strong>
+                            {{ request.serial_number }}
+                        </strong>
+
+                    </div>
+
+                    {% endif %}
+
+
+                    <div class="device-detail-row">
+
+                        <span>
+                            📅 Requested
+                        </span>
+
+                        <strong>
+                            {{ request.requested_at }}
+                        </strong>
+
+                    </div>
+
+
+                    <div class="device-detail-row">
+
+                        <span>
+                            🔧 Status
+                        </span>
+
+                        <strong>
+                            {{ request.status }}
+                        </strong>
+
+                    </div>
+
+
+                </div>
+
+
+                <!-- PROBLEM -->
+
+                {% if request.problem_description %}
+
+                <div class="device-problem">
+
+                    <span>
+                        Problem Description
+                    </span>
+
+                    <p>
+                        {{ request.problem_description }}
+                    </p>
+
+                </div>
+
+                {% endif %}
+
+
+            </div>
+
+
+            {% endfor %}
+
+
+        </div>
+
+
+        {% else %}
+
+
+        <!-- =================================================
+             EMPTY STATE
+             ================================================= -->
+
+        <div class="professional-empty-state">
+
+
+            <div class="empty-device-icon">
+
+                {% if selected_status|lower == "pending" %}
+                    ⏳
+
+                {% elif selected_status|lower == "active" %}
+                    🔧
+
+                {% else %}
+                    📋
+                {% endif %}
+
+            </div>
+
+
+            <h2>
+
+                {% if selected_status|lower == "pending" %}
+
+                    No Pending Requests
+
+                {% elif selected_status|lower == "active" %}
+
+                    No Active Repairs
+
+                {% else %}
+
+                    No Repair Requests Yet
+
+                {% endif %}
+
+            </h2>
+
+
+            <p>
+
+                {% if selected_status|lower == "pending" %}
+
+                    You currently have no pending repair requests.
+
+                {% elif selected_status|lower == "active" %}
+
+                    You currently have no accepted or in-progress repairs.
+
+                {% else %}
+
+                    You haven't submitted any repair requests yet.
+                    Find a repair service and create your first request.
+
+                {% endif %}
+
+            </p>
+
+
+            {% if selected_status|lower == "all" or not selected_status %}
+
+
+            <a
+                href="{{ url_for('repair_services') }}"
+                class="add-device-button"
+            >
+                Find Repair Service →
+            </a>
+
+
+            {% else %}
+
+
+            <a
+                href="{{ url_for('repair_overview') }}"
+                class="add-device-button"
+            >
+                ← View All Requests
+            </a>
+
+
+            {% endif %}
+
+
+        </div>
+
+
+        {% endif %}
+
+
+    </div>
+
+
+    <!-- =====================================================
+         NORMAL PAGE FOOTER
+         ===================================================== -->
+
+    <div class="devices-footer">
+
+
+        <a
+            href="{{ url_for('customer_dashboard') }}"
+            class="back-dashboard-button"
+        >
+            ← Back to Dashboard
+        </a>
+
+
+    </div>
+
+
+    {% endif %}
+
+
+</div>
+
+
+</body>
+
+</html>
+

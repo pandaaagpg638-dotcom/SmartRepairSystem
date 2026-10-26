@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <script>
+(function () {
+
+    /* =====================================================
+       TECHNICIAN THEME ENGINE
+       ===================================================== */
+
+    const THEME_KEY = "technicianTheme";
+    const OLD_THEME_KEY = "technician_theme";
+
+    function getSavedTheme() {
+
+        let theme = localStorage.getItem(THEME_KEY);
+
+        /* Old key support */
+        if (
+            theme !== "light" &&
+            theme !== "dark" &&
+            theme !== "system"
+        ) {
+            theme = localStorage.getItem(OLD_THEME_KEY);
+        }
+
+        if (
+            theme !== "light" &&
+            theme !== "dark" &&
+            theme !== "system"
+        ) {
+            theme = "system";
+        }
+
+        return theme;
+    }
+
+
+    function getActualTheme(theme) {
+
+        if (theme === "system") {
+
+            return window.matchMedia(
+                "(prefers-color-scheme: dark)"
+            ).matches
+                ? "dark"
+                : "light";
+        }
+
+        return theme;
+    }
+
+
+    function applyTechnicianTheme() {
+
+        const savedTheme = getSavedTheme();
+        const actualTheme = getActualTheme(savedTheme);
+
+        /* =========================================
+           HTML THEME
+           ========================================= */
+
+        document.documentElement.setAttribute(
+            "data-technician-theme",
+            actualTheme
+        );
+
+        document.documentElement.setAttribute(
+            "data-technician-saved-theme",
+            savedTheme
+        );
+
+        document.documentElement.setAttribute(
+            "data-theme",
+            actualTheme
+        );
+
+        document.documentElement.style.colorScheme =
+            actualTheme;
+
+
+        /* =========================================
+           BODY THEME
+           ========================================= */
+
+        if (document.body) {
+
+            document.body.setAttribute(
+                "data-technician-theme",
+                actualTheme
+            );
+
+            document.body.setAttribute(
+                "data-theme",
+                actualTheme
+            );
+
+            document.body.classList.remove(
+                "technician-dark-mode",
+                "technician-light-mode"
+            );
+
+            document.body.classList.add(
+                actualTheme === "dark"
+                    ? "technician-dark-mode"
+                    : "technician-light-mode"
+            );
+        }
+    }
+
+
+    /* Apply immediately */
+    applyTechnicianTheme();
+
+
+    /* Apply after page loads */
+    document.addEventListener(
+        "DOMContentLoaded",
+        function () {
+            applyTechnicianTheme();
+        }
+    );
+
+
+    /* =========================================
+       WHEN APPEARANCE IS CHANGED
+       ========================================= */
+
+    window.addEventListener(
+        "storage",
+        function (event) {
+
+            if (
+                event.key === THEME_KEY ||
+                event.key === OLD_THEME_KEY
+            ) {
+                applyTechnicianTheme();
+            }
+
+        }
+    );
+
+
+    /* =========================================
+       SYSTEM MODE
+       ========================================= */
+
+    const systemTheme = window.matchMedia(
+        "(prefers-color-scheme: dark)"
+    );
+
+
+    function systemThemeChanged() {
+
+        if (getSavedTheme() === "system") {
+            applyTechnicianTheme();
+        }
+    }
+
+
+    if (systemTheme.addEventListener) {
+
+        systemTheme.addEventListener(
+            "change",
+            systemThemeChanged
+        );
+
+    } else {
+
+        systemTheme.addListener(
+            systemThemeChanged
+        );
+
+    }
+
+
+})();
+</script>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Home Visits | Smart Repair</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+    <style>
+
+/* =========================================================
+   HOME VISITS - THEME SUPPORT
+   ========================================================= */
+
+/* ---------------------------------------------------------
+   GLOBAL PAGE
+   --------------------------------------------------------- */
+
+html[data-technician-theme="dark"] body,
+body.technician-dark-mode {
+    background: #0f172a !important;
+    color: #e2e8f0 !important;
+}
+
+html[data-technician-theme="dark"] .technician-layout,
+body.technician-dark-mode .technician-layout {
+    background: #0f172a !important;
+}
+
+html[data-technician-theme="dark"] .technician-main,
+body.technician-dark-mode .technician-main {
+    background: transparent !important;
+}
+
+
+/* ---------------------------------------------------------
+   PAGE HEADER
+   --------------------------------------------------------- */
+
+html[data-technician-theme="dark"] .technician-page-header,
+body.technician-dark-mode .technician-page-header {
+    color: #e2e8f0 !important;
+}
+
+html[data-technician-theme="dark"] .technician-page-header h1,
+body.technician-dark-mode .technician-page-header h1 {
+    color: #f8fafc !important;
+}
+
+html[data-technician-theme="dark"] .technician-page-header p,
+body.technician-dark-mode .technician-page-header p {
+    color: #94a3b8 !important;
+}
+
+html[data-technician-theme="dark"] .technician-page-label,
+body.technician-dark-mode .technician-page-label {
+    color: #60a5fa !important;
+}
+
+
+/* ---------------------------------------------------------
+   PAGE COUNT BOX
+   --------------------------------------------------------- */
+
+html[data-technician-theme="dark"] .technician-page-count,
+body.technician-dark-mode .technician-page-count {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25) !important;
+}
+
+html[data-technician-theme="dark"] .technician-page-count strong,
+body.technician-dark-mode .technician-page-count strong {
+    color: #60a5fa !important;
+}
+
+html[data-technician-theme="dark"] .technician-page-count span,
+body.technician-dark-mode .technician-page-count span {
+    color: #cbd5e1 !important;
+}
+
+
+/* ---------------------------------------------------------
+   MAIN DASHBOARD CARD
+   --------------------------------------------------------- */
+
+html[data-technician-theme="dark"] .technician-dashboard-card,
+body.technician-dark-mode .technician-dashboard-card {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.25) !important;
+}
+
+
+/* ---------------------------------------------------------
+   CARD HEADING
+   --------------------------------------------------------- */
+
+html[data-technician-theme="dark"] .technician-card-heading,
+body.technician-dark-mode .technician-card-heading {
+    border-bottom-color: #334155 !important;
+}
+
+html[data-technician-theme="dark"] .technician-card-heading span,
+body.technician-dark-mode .technician-card-heading span {
+    color: #60a5fa !important;
+}
+
+html[data-technician-theme="dark"] .technician-card-heading h3,
+body.technician-dark-mode .technician-card-heading h3 {
+    color: #f8fafc !important;
+}
+
+html[data-technician-theme="dark"] .technician-card-heading p,
+body.technician-dark-mode .technician-card-heading p {
+    color: #94a3b8 !important;
+}
+
+html[data-technician-theme="dark"] .technician-heading-icon,
+body.technician-dark-mode .technician-heading-icon {
+    background: #172554 !important;
+    border-color: #1e40af !important;
+}
+
+
+/* ---------------------------------------------------------
+   REQUEST LIST
+   --------------------------------------------------------- */
+
+html[data-technician-theme="dark"] .technician-request-list,
+body.technician-dark-mode .technician-request-list {
+    background: transparent !important;
+}
+
+
+/* ---------------------------------------------------------
+   REQUEST CARD
+   --------------------------------------------------------- */
+
+html[data-technician-theme="dark"] .technician-request-card,
+body.technician-dark-mode .technician-request-card {
+    background: #172033 !important;
+    border-color: #334155 !important;
+    box-shadow: none !important;
+}
+
+html[data-technician-theme="dark"] .technician-request-card:hover,
+body.technician-dark-mode .technician-request-card:hover {
+    background: #1b2940 !important;
+    border-color: #475569 !important;
+}
+
+
+/* ---------------------------------------------------------
+   REQUEST CARD TOP
+   --------------------------------------------------------- */
+
+html[data-technician-theme="dark"] .technician-request-card-top,
+body.technician-dark-mode .technician-request-card-top {
+    background: #172033 !important;
+    border-bottom-color: #334155 !important;
+}
+
+
+/* ---------------------------------------------------------
+   DEVICE ICON
+   --------------------------------------------------------- */
+
+html[data-technician-theme="dark"] .technician-request-device-icon,
+body.technician-dark-mode .technician-request-device-icon {
+    background: #172554 !important;
+    border-color: #1e40af !important;
+}
+
+
+/* ---------------------------------------------------------
+   DEVICE TEXT
+   --------------------------------------------------------- */
+
+html[data-technician-theme="dark"] .technician-request-device span,
+body.technician-dark-mode .technician-request-device span {
+    color: #60a5fa !important;
+}
+
+html[data-technician-theme="dark"] .technician-request-device h4,
+body.technician-dark-mode .technician-request-device h4 {
+    color: #f8fafc !important;
+}
+
+
+/* ---------------------------------------------------------
+   STATUS
+   --------------------------------------------------------- */
+
+html[data-technician-theme="dark"] .technician-request-status,
+body.technician-dark-mode .technician-request-status {
+    color: #86efac !important;
+    background: #14532d !important;
+    border-color: #166534 !important;
+}
+
+
+/* ---------------------------------------------------------
+   REQUEST BODY
+   --------------------------------------------------------- */
+
+html[data-technician-theme="dark"] .technician-request-card-body,
+body.technician-dark-mode .technician-request-card-body {
+    background: #172033 !important;
+    border-color: #334155 !important;
+}
+
+html[data-technician-theme="dark"] .technician-request-card-body > div,
+body.technician-dark-mode .technician-request-card-body > div {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+}
+
+
+/* ---------------------------------------------------------
+   REQUEST BODY LABELS
+   --------------------------------------------------------- */
+
+html[data-technician-theme="dark"] .technician-request-card-body span,
+body.technician-dark-mode .technician-request-card-body span {
+    color: #60a5fa !important;
+}
+
+
+/* ---------------------------------------------------------
+   REQUEST BODY VALUES
+   --------------------------------------------------------- */
+
+html[data-technician-theme="dark"] .technician-request-card-body strong,
+body.technician-dark-mode .technician-request-card-body strong {
+    color: #f8fafc !important;
+}
+
+
+/* ---------------------------------------------------------
+   REQUEST FOOTER
+   --------------------------------------------------------- */
+
+html[data-technician-theme="dark"] .technician-request-card-footer,
+body.technician-dark-mode .technician-request-card-footer {
+    background: #172033 !important;
+    border-top-color: #334155 !important;
+}
+
+
+/* ---------------------------------------------------------
+   VIEW DETAILS BUTTON
+   --------------------------------------------------------- */
+
+html[data-technician-theme="dark"] .technician-view-button,
+body.technician-dark-mode .technician-view-button {
+    background: #2563eb !important;
+    border-color: #2563eb !important;
+    color: #ffffff !important;
+}
+
+
+/* ---------------------------------------------------------
+   START / ON THE WAY / ARRIVED BUTTON
+   --------------------------------------------------------- */
+
+html[data-technician-theme="dark"] .technician-start-button,
+body.technician-dark-mode .technician-start-button {
+    background: #2563eb !important;
+    border-color: #2563eb !important;
+    color: #ffffff !important;
+}
+
+
+/* ---------------------------------------------------------
+   EMPTY STATE
+   --------------------------------------------------------- */
+
+html[data-technician-theme="dark"] .technician-empty-state,
+body.technician-dark-mode .technician-empty-state {
+    background: #172033 !important;
+    border-color: #334155 !important;
+    color: #e2e8f0 !important;
+}
+
+html[data-technician-theme="dark"] .technician-empty-state > div,
+body.technician-dark-mode .technician-empty-state > div {
+    background: #172554 !important;
+}
+
+html[data-technician-theme="dark"] .technician-empty-state h3,
+body.technician-dark-mode .technician-empty-state h3 {
+    color: #f8fafc !important;
+}
+
+html[data-technician-theme="dark"] .technician-empty-state p,
+body.technician-dark-mode .technician-empty-state p {
+    color: #94a3b8 !important;
+}
+
+
+/* ---------------------------------------------------------
+   BACK TO DASHBOARD
+   --------------------------------------------------------- */
+
+html[data-technician-theme="dark"] .home-visit-back-btn,
+body.technician-dark-mode .home-visit-back-btn {
+    background: #1e293b !important;
+    border-color: #475569 !important;
+    color: #e2e8f0 !important;
+}
+
+html[data-technician-theme="dark"] .home-visit-back-btn:hover,
+body.technician-dark-mode .home-visit-back-btn:hover {
+    background: #273449 !important;
+    border-color: #64748b !important;
+}
+
+
+/* ---------------------------------------------------------
+   FORM / BUTTON SAFETY
+   --------------------------------------------------------- */
+
+html[data-technician-theme="dark"] .technician-action-form,
+body.technician-dark-mode .technician-action-form {
+    background: transparent !important;
+}
+
+
+/* ---------------------------------------------------------
+   INPUT / SELECT SAFETY IF PRESENT
+   --------------------------------------------------------- */
+
+html[data-technician-theme="dark"] input,
+html[data-technician-theme="dark"] select,
+html[data-technician-theme="dark"] textarea,
+body.technician-dark-mode input,
+body.technician-dark-mode select,
+body.technician-dark-mode textarea {
+    background: #111827 !important;
+    color: #e2e8f0 !important;
+    border-color: #334155 !important;
+}
+
+
+/* ---------------------------------------------------------
+   SYSTEM MODE
+   --------------------------------------------------------- */
+
+/*
+   IMPORTANT:
+   System mode is already converted by the technician theme
+   JavaScript into either dark or light.
+
+   Therefore:
+   System + Windows Dark  -> dark selectors above
+   System + Windows Light -> normal light CSS
+*/
+
+
+/* ---------------------------------------------------------
+   DARK SCROLLBAR
+   --------------------------------------------------------- */
+
+html[data-technician-theme="dark"] body::-webkit-scrollbar,
+body.technician-dark-mode::-webkit-scrollbar {
+    width: 10px;
+}
+
+html[data-technician-theme="dark"] body::-webkit-scrollbar-track,
+body.technician-dark-mode::-webkit-scrollbar-track {
+    background: #0f172a;
+}
+
+html[data-technician-theme="dark"] body::-webkit-scrollbar-thumb,
+body.technician-dark-mode::-webkit-scrollbar-thumb {
+    background: #334155;
+    border-radius: 10px;
+}
+
+html[data-technician-theme="dark"] body::-webkit-scrollbar-thumb:hover,
+body.technician-dark-mode::-webkit-scrollbar-thumb:hover {
+    background: #475569;
+}
+
+
+/* ---------------------------------------------------------
+   DARK MODE TEXT SAFETY
+   --------------------------------------------------------- */
+
+html[data-technician-theme="dark"] .technician-main * ,
+body.technician-dark-mode .technician-main * {
+    --dark-text-primary: #f8fafc;
+    --dark-text-secondary: #94a3b8;
+}
+
+/* =========================================================
+   HOME VISITS - FORCE TECHNICIAN DARK MODE
+   ========================================================= */
+
+html[data-technician-theme="dark"],
+html[data-technician-theme="dark"] body {
+    background: #0f172a !important;
+    color: #e2e8f0 !important;
+}
+
+html[data-technician-theme="dark"] .technician-layout {
+    min-height: 100vh;
+    background: #0f172a !important;
+}
+
+html[data-technician-theme="dark"] .technician-main {
+    background: #0f172a !important;
+}
+
+html[data-technician-theme="dark"] .technician-dashboard-card {
+    background: #1e293b !important;
+    color: #e2e8f0 !important;
+}
+
+html[data-technician-theme="dark"] .technician-card-heading {
+    background: #1e293b !important;
+}
+
+html[data-technician-theme="dark"] .technician-empty-state {
+    background: #172033 !important;
+    color: #e2e8f0 !important;
+}
+
+html[data-technician-theme="dark"] .technician-empty-state h3 {
+    color: #f8fafc !important;
+}
+
+html[data-technician-theme="dark"] .technician-empty-state p {
+    color: #94a3b8 !important;
+}
+
+html[data-technician-theme="dark"] .home-visit-back-wrapper {
+    background: transparent !important;
+}
+
+html[data-technician-theme="dark"] .home-visit-back-btn {
+    background: #1e293b !important;
+    color: #f8fafc !important;
+    border-color: #475569 !important;
+}
+
+html[data-technician-theme="dark"] .home-visit-back-btn:hover {
+    background: #334155 !important;
+    color: #ffffff !important;
+}
+
+</style>
+
+</head>
+
+
+<body>
+
+<div class="technician-layout">
+
+
+    <!-- =====================================================
+         MAIN CONTENT
+         ===================================================== -->
+
+    <main class="technician-main">
+
+
+        <!-- =================================================
+             PAGE HEADER
+             ================================================= -->
+
+        <div class="technician-page-header">
+
+            <div>
+
+                <span class="technician-page-label">
+                    HOME SERVICE
+                </span>
+
+                <h1>
+                    Home Visits
+                </h1>
+
+                <p>
+                    Manage accepted Home Visit repair requests.
+                </p>
+
+            </div>
+
+
+            <div class="technician-page-count">
+
+                <strong>
+                    {{ home_visit_count }}
+                </strong>
+
+                <span>
+                    Home Visits
+                </span>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- =================================================
+             HOME VISIT LIST
+             ================================================= -->
+
+        <section class="technician-dashboard-card">
+
+
+            <!-- =================================================
+                 CARD HEADING
+                 ================================================= -->
+
+            <div class="technician-card-heading">
+
+                <div>
+
+                    <span>
+                        HOME VISIT REQUESTS
+                    </span>
+
+                    <h3>
+                        Accepted Home Visits
+                    </h3>
+
+                    <p>
+                        These requests have been accepted by you.
+                    </p>
+
+                </div>
+
+
+                <div class="technician-heading-icon">
+                    🏠
+                </div>
+
+            </div>
+
+
+
+            <!-- =================================================
+                 REQUESTS
+                 ================================================= -->
+
+            {% if home_visits %}
+
+                <div class="technician-request-list">
+
+
+                    {% for repair in home_visits %}
+
+                        <article
+                            class="technician-request-card"
+                        >
+
+
+                            <!-- =================================
+                                 REQUEST TOP
+                                 ================================= -->
+
+                            <div
+                                class="technician-request-card-top"
+                            >
+
+                                <div
+                                    class="technician-request-device"
+                                >
+
+                                    <div
+                                        class="technician-request-device-icon"
+                                    >
+                                        🏠
+                                    </div>
+
+
+                                    <div>
+
+                                        <span>
+                                            HOME VISIT
+                                        </span>
+
+                                        <h4>
+                                            {{ repair.device_type or 'Device' }}
+                                        </h4>
+
+                                    </div>
+
+                                </div>
+
+
+                                <span
+                                    class="technician-request-status"
+                                >
+                                    {{ repair.status }}
+                                </span>
+
+                            </div>
+
+
+
+                            <!-- =================================
+                                 REQUEST BODY
+                                 ================================= -->
+
+                            <div
+                                class="technician-request-card-body"
+                            >
+
+
+                                <div>
+
+                                    <span>
+                                        CUSTOMER
+                                    </span>
+
+                                    <strong>
+                                        {{ repair.customer_name }}
+                                    </strong>
+
+                                </div>
+
+
+                                <div>
+
+                                    <span>
+                                        SERVICE
+                                    </span>
+
+                                    <strong>
+                                        {{ repair.service_name }}
+                                    </strong>
+
+                                </div>
+
+
+                                <div>
+
+                                    <span>
+                                        PREFERRED DATE
+                                    </span>
+
+                                    <strong>
+                                        {{ repair.preferred_date }}
+                                    </strong>
+
+                                </div>
+
+
+                                <div>
+
+                                    <span>
+                                        PREFERRED TIME
+                                    </span>
+
+                                    <strong>
+                                        {{ repair.preferred_time }}
+                                    </strong>
+
+                                </div>
+
+
+                            </div>
+
+
+
+<!-- =================================
+     HOME VISIT ACTIONS
+     ================================= -->
+
+<div class="technician-request-card-footer">
+
+    <!-- VIEW DETAILS -->
+
+<a
+    href="{{ url_for(
+        'technician_repair_request_details',
+        request_id=repair.id
+    ) }}"
+    class="technician-view-button"
+>
+    
+    <span class="view-details-text">View Details</span>
+    <span class="button-arrow">→</span>
+</a>
+
+    {% set progress = (
+        repair.service_progress or ''
+    )|trim|lower %}
+
+
+    {% if progress in ['', 'waiting'] %}
+
+        <!-- ON THE WAY -->
+
+        <form
+            method="POST"
+            action="{{ url_for(
+                'technician_home_visit_on_the_way',
+                request_id=repair.id
+            ) }}"
+            class="technician-action-form"
+        >
+
+            <button
+                type="submit"
+                class="technician-start-button"
+            >
+                
+                <span>On the Way</span>
+                <span class="button-arrow">→</span>
+            </button>
+
+        </form>
+
+
+    {% elif progress == 'on the way' %}
+
+        <!-- ARRIVED -->
+
+        <form
+            method="POST"
+            action="{{ url_for(
+                'technician_home_visit_arrived',
+                request_id=repair.id
+            ) }}"
+            class="technician-action-form"
+        >
+
+            <button
+                type="submit"
+                class="technician-start-button"
+            >
+                
+                <span>Arrived</span>
+                <span class="button-arrow">→</span>
+            </button>
+
+        </form>
+
+    {% endif %}
+
+</div>
+                                
+
+
+                        </article>
+
+                    {% endfor %}
+
+                </div>
+
+
+
+                <!-- =================================================
+                     BACK TO DASHBOARD
+                     ================================================= -->
+
+                <div class="home-visit-back-wrapper">
+
+                    <a
+                        href="{{ url_for('technician_dashboard') }}"
+                        class="home-visit-back-btn"
+                    >
+                        ← Back to Dashboard
+                    </a>
+
+                </div>
+
+
+            {% else %}
+
+
+                <!-- =================================================
+                     EMPTY STATE
+                     ================================================= -->
+
+                <div class="technician-empty-state">
+
+                    <div>
+                        🏠
+                    </div>
+
+                    <h3>
+                        No Home Visits
+                    </h3>
+
+                    <p>
+                        You currently have no accepted Home Visit requests.
+                    </p>
+
+                </div>
+
+
+                <div class="home-visit-back-wrapper">
+
+                    <a
+                        href="{{ url_for('technician_dashboard') }}"
+                        class="home-visit-back-btn"
+                    >
+                        ← Back to Dashboard
+                    </a>
+
+                </div>
+
+
+            {% endif %}
+
+
+        </section>
+
+
+    </main>
+
+</div>
+
+
+</body>
+
+</html>

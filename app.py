@@ -44,6 +44,9 @@ MAIL_PASSWORD = os.getenv(
     ""
 ).strip().replace(" ", "")
 
+print("EMAIL CONFIGURED:", bool(MAIL_USERNAME))
+print("APP PASSWORD CONFIGURED:", bool(MAIL_PASSWORD))
+
 app.secret_key = "smart-repair-system-secret-key"
 
 # =========================================================
@@ -116,12 +119,14 @@ Smart Repair System
         )
 
 def send_registration_otp_email(
+
     to_email,
     full_name,
     otp,
     role,
     expires_at
-):
+    ):
+
     import smtplib
     import ssl
     from email.message import EmailMessage
@@ -135,9 +140,7 @@ def send_registration_otp_email(
         )
 
     message = EmailMessage()
-    message["Subject"] = (
-        "Smart Repair System - Account Verification OTP"
-    )
+    message["Subject"] = "Smart Repair System - Account Verification OTP"
     message["From"] = sender_email
     message["To"] = to_email
 
@@ -1221,6 +1224,33 @@ def login():
             return redirect(
                 url_for("login")
             )
+                # =================================================
+        # STEP 4 - CHECK EMAIL OTP VERIFICATION
+        # =================================================
+
+        cursor.execute(
+            """
+            SELECT verified
+            FROM registration_otps
+            WHERE user_id = %s
+            ORDER BY created_at DESC, id DESC
+            LIMIT 1
+            """,
+            (user["id"],)
+        )
+
+        otp_record = cursor.fetchone()
+
+        if not otp_record or not bool(otp_record.get("verified")):
+
+            print("LOGIN BLOCKED: EMAIL OTP NOT VERIFIED")
+
+            flash(
+                "Please verify your email with OTP before logging in.",
+                "error"
+            )
+
+            return redirect(url_for("login"))
 
 
         # =================================================
@@ -1501,6 +1531,7 @@ def register_customer():
 
     try:
 
+
         connection = get_db_connection()
 
         cursor = connection.cursor(
@@ -1525,19 +1556,69 @@ def register_customer():
             )
         )
 
+
         existing_user = cursor.fetchone()
 
-
         if existing_user:
+            user_id = existing_user["id"]
+
+            cursor.execute(
+                """
+                SELECT verified
+                FROM registration_otps
+                WHERE user_id = %s
+                ORDER BY created_at DESC, id DESC
+                LIMIT 1
+                """,
+                (user_id,)
+            )
+            otp_record = cursor.fetchone()
+
+            # If already verified, do not register again
+            if otp_record and bool(otp_record.get("verified")):
+                flash(
+                    "Your customer account is already verified. Please login.",
+                    "error"
+                )
+                return redirect(url_for("register"))
+
+    # Account exists but email is not verified: generate a fresh OTP
+            otp = str(random.randint(100000, 999999))
+            expires_at = datetime.now() + timedelta(minutes=10)
+            cursor.execute(
+                "DELETE FROM registration_otps WHERE user_id = %s",
+                (user_id,)
+            )
+
+            cursor.execute(
+                """
+                INSERT INTO registration_otps
+                (user_id, otp, expires_at, verified)
+                VALUES (%s, %s, %s, FALSE)
+                """,
+                (user_id, otp, expires_at)
+            )
+
+            send_registration_otp_email(
+                email,
+                full_name,
+                otp,
+                "Customer",
+                expires_at
+            )
+
+            connection.commit()
+
+            session["registration_user_id"] = user_id
+            session["registration_email"] = email
+            session["registration_role"] = "customer"
 
             flash(
-                "A customer account with this email already exists.",
-                "error"
+                "Your email is not verified. A new OTP has been sent to your email.",
+                "success"
             )
 
-            return redirect(
-                url_for("register")
-            )
+            return redirect(url_for("verify_registration"))
 
 
         # -------------------------------------------------
@@ -1718,13 +1799,12 @@ def register_customer():
                 "verify_registration"
             )
         )
-
-
+        
+        
     except mysql.connector.Error as error:
-
         if connection:
 
-            connection.rollback()
+                connection.rollback()
 
 
         print(
@@ -1763,6 +1843,8 @@ def register_customer():
             "Unable to send verification OTP. Please try again.",
             "error"
         )
+
+        print("OTP EMAIL ERROR:", repr(error))
 
 
         return redirect(
@@ -2007,6 +2089,7 @@ def register_technician():
 
         cursor = connection.cursor(
             dictionary=True
+
         )
 
 
@@ -2030,17 +2113,75 @@ def register_technician():
 
         existing_user = cursor.fetchone()
 
-
         if existing_user:
+            user_id = existing_user["id"]
+
+            # Check whether technician email is verified
+            cursor.execute(
+                """
+                SELECT verified
+                FROM registration_otps
+                WHERE user_id = %s
+                LIMIT 1
+                """,
+                (user_id,)
+            )
+
+            otp_record = cursor.fetchone()
+
+            # If already verified, do not register again
+            if otp_record and bool(otp_record.get("verified")):
+                flash(
+                    "Your technician account is already verified. Please login.",
+                    "error"
+                )
+                return redirect(url_for("register"))
+
+            # Generate a new OTP for an unverified account
+            otp = str(random.randint(100000, 999999))
+            expires_at = datetime.now() + timedelta(minutes=10)
+
+            # Delete the previous OTP
+            cursor.execute(
+                """
+                DELETE FROM registration_otps
+                WHERE user_id = %s
+                """,
+                (user_id,)
+            )
+
+            # Save the new OTP
+            cursor.execute(
+                """
+                INSERT INTO registration_otps
+                (user_id, otp, expires_at, verified)
+                VALUES (%s, %s, %s, FALSE)
+                """,
+                (user_id, otp, expires_at)
+            )
+
+            # Send the new OTP to the technician
+            send_registration_otp_email(
+                email,
+                full_name,
+                otp,
+                "Technician",
+                expires_at
+            )
+
+            connection.commit()
+
+            # Save registration session
+            session["registration_user_id"] = user_id
+            session["registration_email"] = email
+            session["registration_role"] = "technician"
 
             flash(
-                "A technician account with this email already exists.",
-                "error"
+                "Your email is not verified. A new OTP has been sent to your email.",
+                "success"
             )
 
-            return redirect(
-                url_for("register")
-            )
+            return redirect(url_for("verify_registration"))
 
 
         # -------------------------------------------------
